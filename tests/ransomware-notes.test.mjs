@@ -115,12 +115,16 @@ test("plain text, URLs, onion addresses, long values, and HTML source are preser
   assert.equal(crlf?.rawContent, "First note\r\nSecond paragraph\r\n");
 });
 
-test("invalid UTF-8 is decoded for presentation without changing the source-byte hash", () => {
+test("invalid UTF-8 is decoded deterministically without changing the source-byte hash", () => {
   const source = Buffer.from([0x93, 0x54, 0x65, 0x73, 0x74, 0x94]);
   const decoded = decodeNoteBuffer(source);
   assert.equal(decoded.encoding, "windows-1252");
   assert(decoded.warning);
   assert.equal(decoded.text, "“Test”");
+
+  const apostrophe = decodeNoteBuffer(Buffer.from([0x63, 0x61, 0x6e, 0x92, 0x74]));
+  assert.equal(apostrophe.encoding, "windows-1252");
+  assert.equal(apostrophe.text, "can’t");
 });
 
 test("unsafe relative paths are rejected", () => {

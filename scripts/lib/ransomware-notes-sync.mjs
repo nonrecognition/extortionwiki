@@ -49,6 +49,16 @@ const FAMILY_DISPLAY_OVERRIDES = Object.freeze({
   wa: "WA"
 });
 
+// ICU 77 (used by Node 22.16 on Cloudflare Pages) maps the Windows-1252
+// punctuation range to C1 controls, while newer ICU releases use the actual
+// Windows-1252 code points. Keep archival decoding independent of host ICU.
+const WINDOWS_1252_C1_CODE_UNITS = Object.freeze([
+  0x20ac, 0x0081, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021,
+  0x02c6, 0x2030, 0x0160, 0x2039, 0x0152, 0x008d, 0x017d, 0x008f,
+  0x0090, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014,
+  0x02dc, 0x2122, 0x0161, 0x203a, 0x0153, 0x009d, 0x017e, 0x0178
+]);
+
 function toPosix(value) {
   return value.split(sep).join("/");
 }
@@ -135,8 +145,30 @@ function declaredEncoding(buffer) {
   return null;
 }
 
+function decodeWindows1252(buffer) {
+  const chunkSize = 8192;
+  let decoded = "";
+  for (let offset = 0; offset < buffer.length; offset += chunkSize) {
+    const end = Math.min(offset + chunkSize, buffer.length);
+    const codeUnits = [];
+    for (let index = offset; index < end; index += 1) {
+      const byte = buffer[index];
+      codeUnits.push(
+        byte >= 0x80 && byte <= 0x9f
+          ? WINDOWS_1252_C1_CODE_UNITS[byte - 0x80]
+          : byte
+      );
+    }
+    decoded += String.fromCharCode(...codeUnits);
+  }
+  return decoded;
+}
+
 function decodeWith(label, buffer) {
-  return new TextDecoder(label).decode(buffer).replace(/^\uFEFF/u, "");
+  const decoded = label === "windows-1252"
+    ? decodeWindows1252(buffer)
+    : new TextDecoder(label).decode(buffer);
+  return decoded.replace(/^\uFEFF/u, "");
 }
 
 function legacyEncoding(buffer) {

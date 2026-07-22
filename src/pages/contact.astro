@@ -1,0 +1,99 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageTabs from "../components/PageTabs.astro";
+
+const sessionId = "05b56c4c050234e772b73f08f27eb2f56a3e5c74d952e23e6b8e2fdebf9102d30a";
+---
+
+<BaseLayout
+  title="Contact us"
+  description="Contact extortion.wiki through its official Session ID for archive corrections, attribution questions, and security reports."
+>
+  <article class="knowledge-page article-page contact-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Contact us</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>Contact us</h1>
+      <PageTabs kind="special" informationHref="#contact-information" />
+      <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
+      <p class="page-lead">
+        Contact the archive about corrections, broken references, attribution or licensing questions, and site security. Session is currently the only official contact channel.
+      </p>
+      <nav class="page-meta" aria-label="Contact information">
+        <span>Contact channel: Session</span>
+        <span>No email or web form</span>
+        <span>Use the complete ID shown below</span>
+      </nav>
+    </header>
+
+    <div class="archive-notice archive-notice--neutral">
+      <h2>Official contact channel</h2>
+      <p>extortion.wiki currently accepts contact only through the Session ID published on this page. Accounts using another identifier are not official archive contacts.</p>
+    </div>
+
+    <div class="article-body">
+      <section id="session-contact" aria-labelledby="session-contact-title">
+        <h2 id="session-contact-title">Contact via Session</h2>
+        <p>Open Session, start a new message, and enter the complete identifier below.</p>
+        <div class="contact-method" data-pagefind-ignore="all">
+          <h3>extortion.wiki Session ID</h3>
+          <code class="contact-session-id">{sessionId}</code>
+          <div class="contact-copy-tools">
+            <button class="text-button" type="button" data-copy-session-id data-session-id={sessionId}>Copy Session ID</button>
+            <span class="contact-copy-feedback" data-contact-copy-feedback role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <p class="interface-note">The identifier remains selectable for manual copying if clipboard access is unavailable.</p>
+      </section>
+
+      <section id="report-details" aria-labelledby="report-details-title">
+        <h2 id="report-details-title">What to include</h2>
+        <p>For a correction or broken-link report, include enough detail for the issue to be reproduced:</p>
+        <ul>
+          <li>the extortion.wiki page URL;</li>
+          <li>the actor, family, archive ID, record ID, or source filename involved;</li>
+          <li>what appears to be wrong and the expected result; and</li>
+          <li>a reliable source supporting the correction, when available.</li>
+        </ul>
+        <p>For a site-security report, describe the affected route and observed behavior. Do not send credentials, private victim information, active malware samples, or exploit payloads.</p>
+      </section>
+
+      <section id="contact-boundaries" aria-labelledby="contact-boundaries-title">
+        <h2 id="contact-boundaries-title">Contact boundaries</h2>
+        <p>
+          This channel is for the archive itself. extortion.wiki does not contact ransomware operators, negotiate demands, arrange payments, recover files, or provide emergency incident response. If an organization is facing an active incident, use qualified incident-response, legal, insurance, and law-enforcement channels appropriate to its jurisdiction.
+        </p>
+      </section>
+    </div>
+  </article>
+
+  <div slot="right-rail" class="rail-stack" id="contact-information">
+    <section class="metadata-panel" aria-labelledby="contact-information-title">
+      <h2 id="contact-information-title">Contact information</h2>
+      <table class="metadata-table">
+        <caption class="visually-hidden">Official extortion.wiki contact information</caption>
+        <tbody>
+          <tr><th scope="row">Channel</th><td>Session</td></tr>
+          <tr><th scope="row">Status</th><td>Only official contact channel</td></tr>
+          <tr><th scope="row">Session ID</th><td><code class="contact-session-id contact-session-id--compact">{sessionId}</code></td></tr>
+          <tr><th scope="row">Scope</th><td>Archive corrections, attribution, licensing, and site security</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <nav class="rail-page-tools" aria-labelledby="contact-related-title">
+      <h2 id="contact-related-title">Related pages</h2>
+      <ul>
+        <li><a href="/about/">About extortion.wiki</a></li>
+        <li><a href="/updates/">Updates and changelog</a></li>
+        <li><a href="/methodology/">Archive methodology</a></li>
+        <li><a href="/attribution/">Dataset and attribution</a></li>
+        <li><a href="/legal/">Legal and research use</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <script is:inline type="module" src="/scripts/contact.js"></script>
+</BaseLayout>

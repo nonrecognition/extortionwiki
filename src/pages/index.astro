@@ -1,0 +1,163 @@
+---
+import DataTable from "../components/DataTable.astro";
+import GlobalSearch from "../components/GlobalSearch.astro";
+import PageTabs from "../components/PageTabs.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getDataset } from "../lib/dataset";
+import { formatDate, formatDateTime, formatNumber } from "../lib/format";
+
+import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+const dataset = getDataset();
+const recent = dataset.conversations.slice(0, 12);
+const notesDataset = getRansomwareNotesDataset();
+const datedRecords = dataset.conversations.filter((conversation) => conversation.date !== null);
+const earliestRecord = datedRecords.at(-1) ?? null;
+const latestRecord = datedRecords.at(0) ?? null;
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const actorGroups = alphabet
+  .map((letter) => ({
+    letter,
+    actors: dataset.actors.filter((actor) => actor.name.toLocaleUpperCase().startsWith(letter))
+  }))
+  .filter((group) => group.actors.length > 0);
+---
+
+<BaseLayout title="extortion.wiki" description="Search two primary corpora: documented ransomware negotiations and archived ransomware notes.">
+  <article class="knowledge-page home-page">
+    <header class="page-header page-header--home">
+      <h1>extortion.wiki</h1>
+      <PageTabs kind="main" sourceHref="https://github.com/Casualtek/Ransomchats" informationHref="/attribution/" />
+      <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
+      <p class="page-subtitle">Ransomware Negotiations and Notes Research Archive</p>
+      <nav class="page-meta" aria-label="Page tools">
+        <a href="/about/">About this archive</a>
+        <a href="/attribution/">Dataset snapshot</a>
+        <a href="/updates/">Archive updates</a>
+        <span>Snapshots {formatDate(dataset.sourceUpdatedAt)} / {formatDate(new Date(notesDataset.source.snapshotAt))}</span>
+      </nav>
+    </header>
+
+    <section class="lead-section" aria-labelledby="archive-introduction-title">
+      <h2 class="visually-hidden" id="archive-introduction-title">Archive introduction</h2>
+      <p class="page-lead">extortion.wiki contains two searchable primary-source corpora: documented ransomware negotiations and archived ransomware notes. Both support research, incident response, journalism, and historical analysis while retaining separate provenance, routes, search filters, and statistics.</p>
+      <p>Records are presented in normalized static documents. Claims remain claims, URLs remain inert, and inconsistent source data is documented rather than quietly transformed into confidence.</p>
+    </section>
+
+    <aside class="archive-notice archive-notice--warning" aria-labelledby="home-warning-title">
+      <h2 id="home-warning-title">Research notice</h2>
+    <section class="content-section archive-collections" aria-labelledby="archive-collections-title">
+      <h2 id="archive-collections-title">Archive collections</h2>
+      <div class="data-table-region" tabindex="0" role="region" aria-label="Primary archive collections">
+        <table class="archive-table archive-collections-table">
+          <caption>Two independently attributed and counted primary corpora</caption>
+          <thead><tr><th scope="col">Collection</th><th scope="col">Description</th><th scope="col">Records</th><th scope="col">Browse</th><th scope="col">Search</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">Ransomware negotiations</th>
+              <td>Documented conversations between ransomware operators and victims.</td>
+              <td class="mono">{formatNumber(dataset.statistics.conversations)} negotiations</td>
+              <td><a href="/records/">Browse negotiations</a></td>
+              <td><a href="/search/?corpus=negotiation">Search negotiations</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Ransomware notes</th>
+              <td>Archived ransom demands and instructions collected across ransomware families.</td>
+              <td class="mono">{formatNumber(notesDataset.statistics.notes)} notes</td>
+              <td><a href="/notes/">Browse ransomware notes</a></td>
+              <td><a href="/notes/search/">Search ransomware notes</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+      <p>These records contain coercive criminal communications and may include threats, offensive language, personal-data references, and unsafe locations. The archive preserves them for research. It does not endorse them, activate their links, or provide customer support for criminals.</p>
+    </aside>
+
+    <section class="homepage-search content-section" aria-labelledby="archive-search-title">
+      <h2 id="archive-search-title">Search the archive</h2>
+      <GlobalSearch
+        inputId="homepage-query"
+        placeholder="Search negotiations, notes, actors, filenames, or identifiers…"
+        buttonLabel="Search"
+        label="Search all archive material"
+        prominent
+      />
+      <p class="interface-note">The query runs locally against the static Pagefind index. Nobody receives your search, including us.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="archive-overview-title">
+      <h2 id="archive-overview-title">Negotiation archive overview</h2>
+      <div class="data-table-region" tabindex="0" role="region" aria-label="Archive overview">
+        <table class="archive-table overview-table">
+          <caption>Current normalized Ransomchats negotiation snapshot</caption>
+          <tbody>
+            <tr><th scope="row">Threat actors</th><td>{formatNumber(dataset.statistics.actors)}</td><th scope="row">Negotiations</th><td>{formatNumber(dataset.statistics.conversations)}</td></tr>
+            <tr><th scope="row">Messages</th><td>{formatNumber(dataset.statistics.messages)}</td><th scope="row">Dated records</th><td>{formatNumber(dataset.statistics.datedConversations)}</td></tr>
+            <tr><th scope="row">Earliest dated record</th><td>{earliestRecord ? formatDate(earliestRecord.date) : "Not recorded"}</td><th scope="row">Latest dated record</th><td>{latestRecord ? formatDate(latestRecord.date) : "Not recorded"}</td></tr>
+            <tr><th scope="row">Source dataset</th><td><a href="/attribution/">Casualtek/Ransomchats</a></td><th scope="row">Dataset snapshot</th><td>{formatDateTime(dataset.sourceUpdatedAt)}</td></tr>
+            <tr><th scope="row">Validation status</th><td><span class="record-status">Validated at build</span></td><th scope="row">Normalization issues</th><td>{formatNumber(dataset.issues.length)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="recent-records-title">
+      <div class="section-heading-row">
+        <h2 id="recent-records-title">Recently indexed records</h2>
+        <a href="/records/">Browse all records</a>
+      </div>
+      <DataTable conversations={recent} caption="Twelve most recent dated or indexed negotiation records" id="recent-records" showActor />
+    </section>
+
+    <section class="content-section" aria-labelledby="actor-index-title">
+      <div class="section-heading-row">
+        <h2 id="actor-index-title">Threat actor index</h2>
+        <a href="/actors/">Browse directory and statistics</a>
+      </div>
+      <nav class="index-navigation" aria-label="Jump to threat actor initial">
+        <span class="index-navigation__label">Contents</span>
+        {alphabet.map((letter) => {
+          const available = actorGroups.some((group) => group.letter === letter);
+          return available
+            ? <a href={"#actors-" + letter}>{letter}</a>
+            : <span aria-disabled="true">{letter}</span>;
+        })}
+      </nav>
+      <div class="actor-category-index">
+        {actorGroups.map((group) => (
+          <section id={"actors-" + group.letter} aria-labelledby={"actors-" + group.letter + "-title"}>
+            <h3 id={"actors-" + group.letter + "-title"}>{group.letter}</h3>
+            <ul>
+              {group.actors.map((actor) => (
+                <li><a href={actor.path}>{actor.name}</a> <span>({formatNumber(actor.conversations.length)} records)</span></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <section class="content-section archive-notes" aria-labelledby="archive-notes-title">
+      <h2 id="archive-notes-title">Archive notices</h2>
+      <div class="archive-notes-grid">
+        <section>
+          <h3>Methodology</h3>
+          <p>Zod validates the JSON during the static Astro build. Message order and line breaks survive; locations written inside transcripts remain inert. The input remains JSON, including when it behaves more like a suggestion. <a href="/methodology/">Read the methodology.</a></p>
+        </section>
+        <section>
+          <h3>Known limitations</h3>
+          <p>The corpus is selective, some dates come from filenames, and actor labels reproduce upstream classifications. Counts describe this snapshot, not ransomware prevalence. Software remains unable to repair missing history through confidence.</p>
+        </section>
+        <section>
+          <h3>Dataset attribution</h3>
+          <p>Negotiations come from Casualtek/Ransomchats; ransomware notes come from Zscaler ThreatLabz. <a href="/attribution/">Both source records, snapshots, and licenses</a> remain visible, and their statistics are never combined.</p>
+        </section>
+        <section>
+          <h3>Legal use</h3>
+          <p>Use this material only for legitimate journalism, scholarship, defensive security, and public-interest research. <a href="/legal/">Review the handling notice.</a></p>
+        </section>
+      </div>
+    </section>
+  </article>
+  <script is:inline type="module" src="/scripts/tables.js"></script>
+</BaseLayout>

@@ -1,0 +1,87 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageTabs from "../components/PageTabs.astro";
+import { getDataset } from "../lib/dataset";
+import { formatDateTime } from "../lib/format";
+
+const dataset = getDataset();
+---
+
+<BaseLayout title="Legal and research use" description="Legal, safety, and research-use conditions for the extortion.wiki archive." pagefindIgnore>
+  <article class="knowledge-page article-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Legal</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>Legal and research-use disclaimer</h1>
+      <PageTabs kind="article" sourceHref="https://github.com/Casualtek/Ransomchats" informationHref="/attribution/" />
+      <p class="site-origin">From extortion.wiki, the ransomware negotiation research archive</p>
+      <p class="page-lead">This archive is provided for cybersecurity research, journalism, historical documentation, incident response, and education. It documents coercion. It does not facilitate payment, contact threat actors, or provide operational guidance for committing extortion.</p>
+      <nav class="page-meta" aria-label="Page tools">
+        <a href="/methodology/">Methodology</a>
+        <a href="/attribution/">Dataset provenance</a>
+        <span>Snapshot {formatDateTime(dataset.sourceUpdatedAt)}</span>
+      </nav>
+    </header>
+
+    <div class="archive-notice archive-notice--warning">
+      <h2>Handling notice</h2>
+      <p>Records contain coercive criminal communications. External locations and artifacts named in transcripts are untrusted and intentionally non-interactive.</p>
+    </div>
+
+    <div class="article-body">
+      <section id="no-endorsement">
+        <h2>No endorsement or operational service</h2>
+        <p>extortion.wiki is not affiliated with any threat actor. It does not broker negotiations, facilitate payments, offer access to criminal services, or endorse statements in the dataset. Names and claims are reproduced only as archival classifications and primary-source communications.</p>
+      </section>
+
+      <section id="sensitive-material">
+        <h2>Sensitive and potentially inaccurate material</h2>
+        <p>Transcripts may contain threats, profanity, personal-data references, cryptocurrency addresses, onion addresses, file-sharing locations, malware-related terminology, and unverified allegations. Source redactions are preserved, but no archive can guarantee that every sensitive detail was removed. Do not use the material to identify, contact, harass, or further victimize affected organizations or individuals.</p>
+      </section>
+
+      <section id="safe-handling">
+        <h2>Safe handling</h2>
+        <p>Transcript links are intentionally inert. Do not visit infrastructure or retrieve artifacts referenced in a record unless you have explicit authorization, an isolated research environment, and appropriate legal and organizational controls. Treat all external locations and files mentioned in criminal communications as untrusted.</p>
+      </section>
+
+      <section id="no-advice">
+        <h2>No advice or warranty</h2>
+        <p>The archive is provided “as is” without warranty. It is not legal advice, incident-response advice, sanctions guidance, or a substitute for qualified counsel and law-enforcement coordination. Laws and regulatory obligations vary by jurisdiction and change over time.</p>
+      </section>
+
+      <section id="corrections">
+        <h2>Corrections and source boundaries</h2>
+        <p>extortion.wiki presents a static snapshot of upstream datasets. Archive corrections may be submitted through the <a href="/contact/">official Session contact channel</a>. Questions about original collection, redaction, or transcript provenance should also be evaluated against the respective upstream source. Analytical conclusions remain the responsibility of the researcher.</p>
+      </section>
+
+      <section id="references">
+        <h2>Related documentation</h2>
+        <ul>
+          <li><a href="/methodology/">Archive methodology and normalization policy</a></li>
+          <li><a href="/attribution/">Dataset attribution and license</a></li>
+          <li><a href="/contact/">Contact extortion.wiki</a></li>
+          <li><a href="https://github.com/Casualtek/Ransomchats" rel="noreferrer">Upstream source repository</a></li>
+        </ul>
+      </section>
+    </div>
+  </article>
+
+  <div slot="right-rail" class="rail-stack">
+    <nav class="rail-page-tools" aria-labelledby="legal-tools-title">
+      <h2 id="legal-tools-title">Tools</h2>
+      <ul>
+        <li><a href="#references">Related documentation</a></li>
+        <li><a href="/attribution/">Page information</a></li>
+        <li><a href="https://github.com/Casualtek/Ransomchats" rel="noreferrer">Source repository</a></li>
+        <li><a href="/methodology/">Archive methodology</a></li>
+      </ul>
+    </nav>
+    <section class="rail-section" aria-labelledby="legal-page-info-title">
+      <h2 id="legal-page-info-title">Page information</h2>
+      <p>Applies to the complete extortion.wiki archive and all generated transcript routes.</p>
+      <p>Dataset snapshot: <span class="mono">{formatDateTime(dataset.sourceUpdatedAt)}</span></p>
+    </section>
+  </div>
+</BaseLayout>

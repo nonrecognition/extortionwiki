@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "2bbf5b4ecda84837c4a71af1a99c6821920f051a",
+  "generatedAt": "2026-07-22T11:47:35.683Z",
+  "summary": {
+    "filesDiscovered": 333,
+    "imported": 332,
+    "skipped": 1,
+    "warnings": 6
+  },
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "non-utf8-decoding",
+      "sourcePath": "antefrigus/qmtbf-readme.txt",
+      "family": "Antefrigus",
+      "filename": "qmtbf-readme.txt",
+      "bytes": 2879,
+      "reason": "Invalid UTF-8 source decoded as windows-1252; original bytes remain in the local snapshot."
+    },
+    {
+      "severity": "warning",
+      "code": "non-utf8-decoding",
+      "sourcePath": "azov/RESTORE_FILES.txt",
+      "family": "Azov",
+      "filename": "RESTORE_FILES.txt",
+      "bytes": 2610,
+      "reason": "UTF-16LE source decoded for presentation; original bytes remain in the local snapshot."
+    },
+    {
+      "severity": "warning",
+      "code": "non-utf8-decoding",
+      "sourcePath": "braincipher/[id].README_2.txt",
+      "family": "Braincipher",
+      "filename": "[id].README_2.txt",
+      "bytes": 5746,
+      "reason": "Invalid UTF-8 source decoded as windows-1252; original bytes remain in the local snapshot."
+    },
+    {
+      "severity": "skipped",
+      "code": "unsupported-format",
+      "sourcePath": "darkpower/readme.pdf",
+      "family": "Darkpower",
+      "filename": "readme.pdf",
+      "bytes": 542582,
+      "reason": "Unsupported file format .pdf; raw bytes remain in the local source snapshot."
+    },
+    {
+      "severity": "warning",
+      "code": "non-utf8-decoding",
+      "sourcePath": "gandcrab/RFNCW-DECRYPT.txt",
+      "family": "Gandcrab",
+      "filename": "RFNCW-DECRYPT.txt",
+      "bytes": 2902,
+      "reason": "UTF-16LE source decoded for presentation; original bytes remain in the local snapshot."
+    },
+    {
+      "severity": "warning",
+      "code": "non-utf8-decoding",
+      "sourcePath": "ransomhouse/White_Rabbit.txt",
+      "family": "Ransomhouse",
+      "filename": "White_Rabbit.txt",
+      "bytes": 13134,
+      "reason": "UTF-16LE source decoded for presentation; original bytes remain in the local snapshot."
+    },
+    {
+      "severity": "warning",
+      "code": "non-utf8-decoding",
+      "sourcePath": "suncrypt/suncrypt.html",
+      "family": "Suncrypt",
+      "filename": "suncrypt.html",
+      "bytes": 11140,
+      "reason": "Invalid UTF-8 source decoded as windows-1251; original bytes remain in the local snapshot."
+    }
+  ]
+}

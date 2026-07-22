@@ -1,0 +1,101 @@
+---
+import ContentAdvisory from "../../../../components/ContentAdvisory.astro";
+import PageTabs from "../../../../components/PageTabs.astro";
+import RecordStatus from "../../../../components/RecordStatus.astro";
+import TranscriptMessage from "../../../../components/TranscriptMessage.astro";
+import TranscriptMetadata from "../../../../components/TranscriptMetadata.astro";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import type { Conversation } from "../../../../lib/dataset";
+import { getDataset } from "../../../../lib/dataset";
+import { formatDate, formatNumber } from "../../../../lib/format";
+
+export function getStaticPaths() {
+  return getDataset().conversations.map((conversation) => ({
+    params: { actor: conversation.actorSlug, conversation: conversation.slug },
+    props: { conversation }
+  }));
+}
+
+interface Props {
+  conversation: Conversation;
+}
+
+const { conversation } = Astro.props;
+const actor = getDataset().actors.find((candidate) => candidate.slug === conversation.actorSlug);
+const position = actor?.conversations.findIndex((candidate) => candidate.slug === conversation.slug) ?? -1;
+const previous = actor && position > 0 ? actor.conversations[position - 1] ?? null : null;
+const next = actor && position >= 0 && position < actor.conversations.length - 1
+  ? actor.conversations[position + 1] ?? null
+  : null;
+---
+
+<BaseLayout title={conversation.actorName + " — " + conversation.chatId} description={"Preserved ransomware negotiation transcript attributed to " + conversation.actorName + ", containing " + conversation.messages.length + " messages."}>
+  <article class="knowledge-page transcript-page" data-pagefind-body>
+    <span class="visually-hidden" data-pagefind-filter="corpus" data-pagefind-meta="corpus">negotiation</span>
+    <span class="visually-hidden" data-pagefind-meta="type">Negotiation</span>
+    <span class="visually-hidden" data-pagefind-filter="actor" data-pagefind-meta="actor">{conversation.actorName}</span>
+    <span class="visually-hidden" data-pagefind-filter="year" data-pagefind-meta="year">{conversation.year}</span>
+    <span class="visually-hidden" data-pagefind-meta="record">{conversation.chatId}</span>
+    <span class="visually-hidden" data-pagefind-meta="date">{conversation.dateIso ?? "Date not recorded"}</span>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">extortion.wiki</a></li>
+        <li><a href="/records/">All records</a></li>
+        <li><a href={"/actors/" + conversation.actorSlug + "/"}>{conversation.actorName}</a></li>
+        <li aria-current="page">{conversation.chatId}</li>
+      </ol>
+    </nav>
+
+    <header class="page-header transcript-header">
+      <div class="transcript-title-row">
+        <h1 data-pagefind-meta="title">{conversation.actorName} — <span class="mono">{conversation.chatId}</span></h1>
+        <RecordStatus dated={conversation.date !== null} />
+      </div>
+      <PageTabs kind="record" sourceHref={conversation.sourceUrl ?? undefined} informationHref="#record-information" />
+      <p class="site-origin">From extortion.wiki, the ransomware negotiation research archive</p>
+      <p class="page-lead">A validated static rendering of {formatNumber(conversation.messages.length)} messages in source-array order. Transcript text is preserved without editorial additions.</p>
+      <nav class="page-meta" aria-label="Transcript page tools">
+        {previous ? <a href={previous.path} rel="prev">← Previous record</a> : <span>No previous record</span>}
+        <a href={"/actors/" + conversation.actorSlug + "/"}>Actor collection</a>
+        {next ? <a href={next.path} rel="next">Next record →</a> : <span>No next record</span>}
+        <a href="#record-information">Record information</a>
+        {conversation.sourceUrl && <a href={conversation.sourceUrl} rel="noreferrer">Source JSON</a>}
+      </nav>
+    </header>
+
+    <dl class="record-summary-strip">
+      <div><dt>Actor</dt><dd><a href={"/actors/" + conversation.actorSlug + "/"}>{conversation.actorName}</a></dd></div>
+      <div><dt>Record date</dt><dd>{formatDate(conversation.date)}</dd></div>
+      <div><dt>Messages</dt><dd>{formatNumber(conversation.messages.length)}</dd></div>
+      <div><dt>Participants</dt><dd>{conversation.parties.join(", ")}</dd></div>
+    </dl>
+
+    <ContentAdvisory />
+
+    <section class="transcript-document" aria-labelledby="message-sequence-title">
+      <header class="transcript-document-heading">
+        <div>
+          <h2 id="message-sequence-title">Preserved messages</h2>
+        </div>
+        <p><span class="sender-key sender-key--actor">Actor / other</span> <span class="sender-key sender-key--victim">Victim</span></p>
+      </header>
+      <p class="interface-note">Select a message number for a stable citation link. Text remains selectable; hard-wrapped source lines are joined for reading, intentional blank-line paragraph breaks remain, and written URLs remain inert.</p>
+      <ol class="transcript" aria-label="Negotiation messages">
+        {conversation.messages.map((message) => <TranscriptMessage message={message} />)}
+      </ol>
+    </section>
+
+    <nav class="record-bottom-navigation" aria-label="Adjacent transcript records">
+      {previous ? <a href={previous.path} rel="prev">← Previous: <span class="mono">{previous.chatId}</span></a> : <span>Beginning of collection</span>}
+      <a href={"/actors/" + conversation.actorSlug + "/"}>Return to {conversation.actorName}</a>
+      {next ? <a href={next.path} rel="next">Next: <span class="mono">{next.chatId}</span> →</a> : <span>End of collection</span>}
+    </nav>
+  </article>
+
+  <div slot="right-rail" class="rail-stack" id="record-information">
+    <TranscriptMetadata conversation={conversation} previous={previous} next={next} />
+  </div>
+
+  <script is:inline type="module" src="/scripts/transcript.js"></script>
+</BaseLayout>

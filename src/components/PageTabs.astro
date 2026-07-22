@@ -1,0 +1,43 @@
+---
+interface Props {
+  kind?: "main" | "category" | "article" | "record" | "special";
+  sourceHref?: string | undefined;
+  informationHref?: string | undefined;
+}
+
+const {
+  kind = "article",
+  sourceHref,
+  informationHref = "/attribution/"
+} = Astro.props;
+const labels = {
+  main: "Main page",
+  category: "Category",
+  article: "Article",
+  record: "Transcript",
+  special: "Special page"
+};
+const isExternalSource = sourceHref?.startsWith("http");
+---
+
+<nav class="page-tabs" aria-label="Page views and tools" data-pagefind-ignore="all">
+  <div class="page-tabs__group">
+    <span class="page-tab page-tab--active" aria-current="page">{labels[kind]}</span>
+    <a class="page-tab" href="/about/">About</a>
+  </div>
+  <div class="page-tabs__group page-tabs__group--tools">
+    <span class="page-tab page-tab--active" aria-current="page">Read</span>
+    {sourceHref && <a class="page-tab" href={sourceHref} rel={isExternalSource ? "noreferrer" : undefined}>View source</a>}
+    <a class="page-tab" href={informationHref}>Page information</a>
+    <details class="page-tools-dropdown">
+      <summary>Tools</summary>
+      <ul>
+        <li><a href="/search/">Search archive</a></li>
+        <li><a href="/updates/">Archive updates</a></li>
+        <li><a href="/attribution/">Dataset attribution</a></li>
+        <li><a href="/legal/">Research use</a></li>
+        <li><a href="/notes/">Ransomware notes</a></li>
+      </ul>
+    </details>
+  </div>
+</nav>

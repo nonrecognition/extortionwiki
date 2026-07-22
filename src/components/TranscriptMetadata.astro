@@ -1,0 +1,60 @@
+---
+import CitationControl from "./CitationControl.astro";
+import type { Conversation } from "../lib/dataset";
+import { formatDate, formatNumber } from "../lib/format";
+
+interface Props {
+  conversation: Conversation;
+  previous: Conversation | null;
+  next: Conversation | null;
+}
+
+const { conversation, previous, next } = Astro.props;
+const firstMessage = String(conversation.messages.at(0)?.sequence ?? 1).padStart(3, "0");
+const lastMessage = String(conversation.messages.at(-1)?.sequence ?? 1).padStart(3, "0");
+const citation = [
+  "extortion.wiki",
+  conversation.actorName + ": " + conversation.chatId,
+  "Casualtek/Ransomchats negotiation archive",
+  "https://extortion.wiki" + conversation.path
+].join(". ") + ".";
+---
+
+<section class="record-infobox" aria-labelledby="record-metadata-title" data-pagefind-ignore="all">
+  <h2 id="record-metadata-title">Record information</h2>
+  <table class="record-metadata-table">
+    <caption class="visually-hidden">Archive record metadata</caption>
+    <tbody>
+      <tr><th scope="row">Actor</th><td><a href={"/actors/" + conversation.actorSlug + "/"}>{conversation.actorName}</a></td></tr>
+      <tr><th scope="row">Record ID</th><td class="mono">{conversation.chatId}</td></tr>
+      <tr><th scope="row">Source filename</th><td class="mono">{conversation.filename}</td></tr>
+      <tr><th scope="row">Record date</th><td>{formatDate(conversation.date)}</td></tr>
+      <tr><th scope="row">Participants</th><td>{conversation.parties.join(", ")}</td></tr>
+      <tr><th scope="row">Message count</th><td>{formatNumber(conversation.messages.length)}</td></tr>
+      <tr>
+        <th scope="row">Source file</th>
+        <td>{conversation.sourceUrl ? <a href={conversation.sourceUrl} rel="noreferrer">Open source JSON</a> : <span>No source URL is available. The archive declines to invent one.</span>}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <nav class="record-utilities" aria-label="Transcript utilities">
+    <h3>Record tools</h3>
+    <a href={"#msg-" + firstMessage}>First message</a>
+    <a href={"#msg-" + lastMessage}>Last message</a>
+    <button class="link-button" type="button" data-print-transcript>Print record</button>
+    <CitationControl citation={citation} />
+  </nav>
+
+  <nav class="record-navigation" aria-label="Adjacent records">
+    <h3>Record navigation</h3>
+    {previous ? <a href={previous.path} rel="prev">← Previous: <span class="mono">{previous.chatId}</span></a> : <span>← No previous record</span>}
+    {next ? <a href={next.path} rel="next">Next: <span class="mono">{next.chatId}</span> →</a> : <span>No next record →</span>}
+  </nav>
+
+  <div class="citation-text">
+    <h3>Citation</h3>
+    <code>{citation}</code>
+    <span class="citation-feedback" data-citation-feedback role="status" aria-live="polite"></span>
+  </div>
+</section>

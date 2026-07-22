@@ -1,0 +1,106 @@
+---
+import EmptyState from "../../components/EmptyState.astro";
+import FilterBar from "../../components/FilterBar.astro";
+import PageTabs from "../../components/PageTabs.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getDataset } from "../../lib/dataset";
+import { formatDate, formatNumber } from "../../lib/format";
+
+const dataset = getDataset();
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const availableInitials = new Set(dataset.actors.map((actor) => actor.name.slice(0, 1).toLocaleUpperCase()));
+---
+
+<BaseLayout title="Threat actor directory" description="Alphabetical listing of source-attributed actor classifications in the extortion.wiki archive.">
+  <article class="knowledge-page directory-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Threat actors</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>Threat actor directory</h1>
+      <PageTabs kind="category" sourceHref="https://github.com/Casualtek/Ransomchats" informationHref="/attribution/" />
+      <p class="site-origin">From extortion.wiki, the ransomware negotiation research archive</p>
+      <p class="page-lead">An alphabetical index of actor classifications in the current source snapshot. The names make records findable; they do not convert upstream labels into independent attribution.</p>
+      <nav class="page-meta" aria-label="Page tools">
+        <span>{formatNumber(dataset.statistics.actors)} actors</span>
+        <span>{formatNumber(dataset.statistics.conversations)} records</span>
+        <a href="/methodology/#limitations">Attribution policy</a>
+      </nav>
+    </header>
+
+    <p class="archive-notice archive-notice--neutral">Names reproduce classifications in Casualtek/Ransomchats. Treat them as index terms, not verdicts.</p>
+
+    <nav class="index-navigation" aria-label="Jump to actor initial">
+      <span class="index-navigation__label">A–Z</span>
+      {alphabet.map((letter) => availableInitials.has(letter)
+        ? <a href={"#actor-" + letter}>{letter}</a>
+        : <span aria-disabled="true">{letter}</span>)}
+    </nav>
+
+    <FilterBar label="Filter this directory" targetId="actor-directory-table" emptyStateId="actor-directory-empty">
+      <div class="filter-field filter-field--wide">
+        <label for="actor-directory-filter">Threat actor</label>
+        <input id="actor-directory-filter" type="search" data-filter-text placeholder="Filter by actor name" autocomplete="off" />
+      </div>
+    </FilterBar>
+
+    <div class="listing-toolbar">
+      <p><strong>Total:</strong> {formatNumber(dataset.statistics.actors)} actors in this category</p>
+      <p class="directory-sort-links">
+        <span>Sort by:</span>
+        <button type="button" data-sort-table="actor-directory-table" data-sort-key="actor">Name</button>
+        <button type="button" data-sort-table="actor-directory-table" data-sort-key="conversations">Conversations</button>
+        <button type="button" data-sort-table="actor-directory-table" data-sort-key="messages">Messages</button>
+        <button type="button" data-sort-table="actor-directory-table" data-sort-key="first">Earliest</button>
+        <button type="button" data-sort-table="actor-directory-table" data-sort-key="last">Latest</button>
+      </p>
+    </div>
+
+    <div class="archive-table-frame data-table-frame">
+      <div class="data-table-region" tabindex="0" role="region" aria-label="Threat actor directory">
+        <table class="archive-table data-table actor-directory-table" id="actor-directory-table" data-sortable-table>
+          <caption>Threat actors represented in the current corpus</caption>
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="actor">Threat actor</button></th>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="conversations">Conversations</button></th>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="messages">Messages</button></th>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="first">Earliest dated record</button></th>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="last">Latest dated record</button></th>
+              <th scope="col">Dataset coverage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dataset.actors.map((actor, index) => {
+              const initial = actor.name.slice(0, 1).toLocaleUpperCase();
+              const previousInitial = dataset.actors[index - 1]?.name.slice(0, 1).toLocaleUpperCase();
+              const datedCount = actor.conversations.filter((conversation) => conversation.date !== null).length;
+              return (
+                <tr
+                  id={initial !== previousInitial ? "actor-" + initial : undefined}
+                  data-table-row
+                  data-actor={actor.name.toLocaleLowerCase()}
+                  data-conversations={actor.conversations.length}
+                  data-messages={actor.messageCount}
+                  data-first={actor.firstDate?.valueOf() ?? -1}
+                  data-last={actor.latestDate?.valueOf() ?? -1}
+                  data-search={actor.name.toLocaleLowerCase()}
+                >
+                  <th scope="row"><a href={actor.path}>{actor.name}</a></th>
+                  <td class="number-cell">{formatNumber(actor.conversations.length)}</td>
+                  <td class="number-cell">{formatNumber(actor.messageCount)}</td>
+                  <td>{formatDate(actor.firstDate)}</td>
+                  <td>{formatDate(actor.latestDate)}</td>
+                  <td>{formatNumber(datedCount)} of {formatNumber(actor.conversations.length)} records dated</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <EmptyState id="actor-directory-empty" title="No matching actors" message="No actor names match this filter. Remove it before blaming the directory." hidden />
+  </article>
+  <script is:inline type="module" src="/scripts/tables.js"></script>
+</BaseLayout>

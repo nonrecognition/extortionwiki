@@ -1,0 +1,14 @@
+---
+interface Props {
+  title: string;
+  message: string;
+  id?: string;
+  hidden?: boolean;
+}
+const { title, message, id, hidden = false } = Astro.props;
+---
+
+<div class="archive-empty" id={id} hidden={hidden}>
+  <h2>{title}</h2>
+  <p>{message}</p>
+</div>

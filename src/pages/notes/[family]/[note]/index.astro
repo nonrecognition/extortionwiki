@@ -1,0 +1,204 @@
+---
+import CitationControl from "../../../../components/CitationControl.astro";
+import PageTabs from "../../../../components/PageTabs.astro";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getDataset } from "../../../../lib/dataset";
+import { formatDate, formatDateTime, formatNumber } from "../../../../lib/format";
+import {
+  formatNoteFormat,
+  getNegotiationActorSlugForFamily,
+  getRansomwareNotesDataset,
+  noteContentForDisplay,
+  noteHasDisplayEscapes,
+  type RansomwareNote,
+  type RansomwareNoteFamily
+} from "../../../../lib/ransomware-notes";
+
+export function getStaticPaths() {
+  return getRansomwareNotesDataset().families.flatMap((family) =>
+    family.notes.map((note) => ({
+      params: { family: family.slug, note: note.noteSlug },
+      props: { family, note }
+    }))
+  );
+}
+
+interface Props {
+  family: RansomwareNoteFamily;
+  note: RansomwareNote;
+}
+
+const { family, note } = Astro.props;
+const notesDataset = getRansomwareNotesDataset();
+const notePosition = family.notes.findIndex((candidate) => candidate.id === note.id);
+const previousNote = notePosition > 0 ? family.notes[notePosition - 1] ?? null : null;
+const nextNote = notePosition >= 0 && notePosition < family.notes.length - 1
+  ? family.notes[notePosition + 1] ?? null
+  : null;
+const actorSlug = getNegotiationActorSlugForFamily(family.slug);
+const relatedActor = actorSlug
+  ? getDataset().actors.find((actor) => actor.slug === actorSlug) ?? null
+  : null;
+const relatedPreview = relatedActor?.conversations.slice(0, 10) ?? [];
+const hasDisplayEscapes = noteHasDisplayEscapes(note.rawContent);
+const displayContent = noteContentForDisplay(note.rawContent);
+const isMarkup = note.format === "html" || note.format === "hta";
+const citation = [
+  "extortion.wiki",
+  note.family + ": " + note.filename,
+  "Ransomware note " + note.id,
+  "ThreatLabz/ransomware_notes snapshot " + note.sourceCommit,
+  "https://extortion.wiki" + note.path
+].join(". ") + ".";
+---
+
+<BaseLayout
+  title={note.family + " — " + note.filename}
+  description={"Escaped archived ransomware-note source for " + note.filename + ", associated with " + note.family + "."}
+>
+  <article class="knowledge-page note-detail-page">
+    <span class="visually-hidden" data-pagefind-filter="corpus" data-pagefind-meta="corpus">ransomware-note</span>
+    <span class="visually-hidden" data-pagefind-filter="family" data-pagefind-meta="family">{note.family}</span>
+    <span class="visually-hidden" data-pagefind-filter="format" data-pagefind-meta="format">{note.extension}</span>
+    <span class="visually-hidden" data-pagefind-meta="filename">{note.filename}</span>
+    <span class="visually-hidden" data-pagefind-meta="archive-id">{note.id}</span>
+    <span class="visually-hidden" data-pagefind-meta="type">Ransomware note</span>
+    <span class="visually-hidden" data-pagefind-meta="title">{note.family} — {note.filename}</span>
+    <div class="visually-hidden note-search-index" data-pagefind-body aria-hidden="true">{note.normalizedSearchText}</div>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb" data-pagefind-ignore="all">
+      <ol>
+        <li><a href="/">extortion.wiki</a></li>
+        <li><a href="/notes/">Ransomware notes</a></li>
+        <li><a href={family.path}>{family.name}</a></li>
+        <li aria-current="page">{note.filename}</li>
+      </ol>
+    </nav>
+
+    <header class="page-header" data-pagefind-ignore="all">
+      <h1>Ransomware note</h1>
+      <PageTabs kind="record" sourceHref={note.sourceUrl} informationHref="#note-information" />
+      <p class="site-origin">From extortion.wiki, the ransomware notes archive</p>
+      <dl class="note-title-details">
+        <div><dt>Family</dt><dd><a href={family.path}>{note.family}</a></dd></div>
+        <div><dt>Original file</dt><dd class="mono">{note.filename}</dd></div>
+        <div><dt>Source snapshot</dt><dd><a class="mono" href={notesDataset.source.commitUrl} rel="noreferrer">{note.sourceCommit.slice(0, 12)}</a></dd></div>
+        <div><dt>Archive ID</dt><dd class="mono">{note.id}</dd></div>
+      </dl>
+      <p class="page-lead">A byte-attributed static rendering of the archived source text. Content is escaped, selectable, and inert; extortion.wiki does not execute markup, activate source URLs, submit forms, or load external resources from this document.</p>
+      <nav class="page-meta" aria-label="Ransomware note page tools">
+        {previousNote ? <a href={previousNote.path} rel="prev">← Previous note</a> : <span>No previous note</span>}
+        <a href={family.path}>Back to {family.name}</a>
+        {nextNote ? <a href={nextNote.path} rel="next">Next note →</a> : <span>No next note</span>}
+        <a href="#note-information">Note information</a>
+        <a href={note.sourceUrl} rel="noreferrer">Upstream source</a>
+      </nav>
+    </header>
+
+    {isMarkup && (
+      <aside class="archive-notice archive-notice--warning" aria-labelledby="markup-source-warning-title" data-pagefind-ignore="all">
+        <h2 id="markup-source-warning-title">Archived source view</h2>
+        <p>This {note.extension} file is displayed only as escaped source text. Scripts, styles, forms, event handlers, images, frames, and remote resources are not interpreted or loaded.</p>
+      </aside>
+    )}
+
+    {hasDisplayEscapes && (
+      <aside class="archive-notice archive-notice--neutral" aria-labelledby="control-source-warning-title" data-pagefind-ignore="all">
+        <h2 id="control-source-warning-title">Control-character notation</h2>
+        <p>Non-renderable C0 control bytes are shown as explicit <span class="mono">\uNNNN</span> notation in the viewer. The exact original bytes and SHA-256 hash remain preserved in the local source snapshot.</p>
+      </aside>
+    )}
+
+    <section class="note-document" aria-labelledby="archived-note-body-title" data-pagefind-ignore="all">
+      <div class="transcript-document-heading">
+        <div>
+          <h2 id="archived-note-body-title">{isMarkup ? "Archived source" : "Archived note body"}</h2>
+          <p class="table-secondary">{formatNoteFormat(note.format)} · original whitespace retained</p>
+        </div>
+        <p><a href="#note-information">Source and hash</a></p>
+      </div>
+      <pre class="note-source-viewer" tabindex="0" aria-label={"Archived source text from " + note.filename}><code>{displayContent}</code></pre>
+    </section>
+
+    {relatedActor && (
+      <section class="content-section" aria-labelledby="note-negotiations-title" data-pagefind-ignore="all">
+        <div class="section-heading-row">
+          <h2 id="note-negotiations-title">Related negotiation records</h2>
+          <a href={relatedActor.path}>View all {formatNumber(relatedActor.conversations.length)} records</a>
+        </div>
+        <p>An explicit alias maps the note family <strong>{note.family}</strong> to the Ransomchats actor label <strong>{relatedActor.name}</strong>. This relationship does not merge either corpus or its statistics.</p>
+        <div class="data-table-region" tabindex="0" role="region" aria-label={"Negotiation records explicitly mapped to " + note.family}>
+          <table class="archive-table">
+            <caption>Up to ten negotiation records from the mapped actor collection</caption>
+            <thead><tr><th scope="col">Record ID</th><th scope="col">Indexed date</th><th scope="col">Messages</th><th scope="col">Threat actor</th></tr></thead>
+            <tbody>
+              {relatedPreview.map((conversation) => (
+                <tr>
+                  <th scope="row"><a class="mono" href={conversation.path}>{conversation.chatId}</a></th>
+                  <td>{formatDate(conversation.date)}</td>
+                  <td class="mono">{formatNumber(conversation.messages.length)}</td>
+                  <td><a href={relatedActor.path}>{relatedActor.name}</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    <nav class="record-bottom-navigation" aria-label="Adjacent ransomware notes" data-pagefind-ignore="all">
+      <span>{previousNote ? <a href={previousNote.path} rel="prev">← {previousNote.filename}</a> : "← No previous note"}</span>
+      <a href={family.path}>{family.name} notes</a>
+      <span>{nextNote ? <a href={nextNote.path} rel="next">{nextNote.filename} →</a> : "No next note →"}</span>
+    </nav>
+  </article>
+
+  <div slot="right-rail" class="rail-stack">
+    <section class="record-infobox" id="note-information" aria-labelledby="note-information-title" data-pagefind-ignore="all">
+      <h2 id="note-information-title">Note information</h2>
+      <table class="record-metadata-table">
+        <caption class="visually-hidden">Archived ransomware note metadata</caption>
+        <tbody>
+          <tr><th scope="row">Ransomware family</th><td><a href={family.path}>{note.family}</a></td></tr>
+          <tr><th scope="row">Original filename</th><td class="mono">{note.filename}</td></tr>
+          <tr><th scope="row">Archive identifier</th><td class="mono">{note.id}</td></tr>
+          <tr><th scope="row">Original format</th><td>{formatNoteFormat(note.format)} ({note.extension})</td></tr>
+          <tr><th scope="row">Source encoding</th><td class="mono">{note.sourceEncoding}</td></tr>
+          <tr><th scope="row">Control notation</th><td>{hasDisplayEscapes ? "Non-renderable controls shown as \\uNNNN" : "Not required"}</td></tr>
+          <tr><th scope="row">Byte length</th><td>{formatNumber(note.byteLength)}</td></tr>
+          <tr><th scope="row">Content hash</th><td><code class="hash-value">{note.contentHash}</code></td></tr>
+          <tr><th scope="row">Upstream path</th><td class="mono">{note.sourcePath}</td></tr>
+          <tr><th scope="row">Upstream commit</th><td><a class="mono" href={notesDataset.source.commitUrl} rel="noreferrer">{note.sourceCommit}</a></td></tr>
+          <tr><th scope="row">Dataset snapshot</th><td>{formatDateTime(new Date(notesDataset.source.snapshotAt))}</td></tr>
+          <tr><th scope="row">Imported</th><td>{formatDateTime(new Date(note.importedAt))}</td></tr>
+          <tr><th scope="row">Source repository</th><td><a href={note.sourceUrl} rel="noreferrer">ThreatLabz/ransomware_notes</a></td></tr>
+        </tbody>
+      </table>
+      <nav class="record-utilities" aria-label="Ransomware note tools">
+        <h3>Note tools</h3>
+        <a href="#archived-note-body-title">Archived note body</a>
+        <a href={note.sourceUrl} rel="noreferrer">View upstream source</a>
+        <button class="link-button" type="button" data-print-transcript>Print note</button>
+        <CitationControl citation={citation} />
+      </nav>
+      <nav class="record-navigation" aria-label="Adjacent note navigation">
+        <h3>Note navigation</h3>
+        {previousNote ? <a href={previousNote.path} rel="prev">← Previous: <span class="mono">{previousNote.filename}</span></a> : <span>← No previous note</span>}
+        {nextNote ? <a href={nextNote.path} rel="next">Next: <span class="mono">{nextNote.filename}</span> →</a> : <span>No next note →</span>}
+      </nav>
+      <div class="citation-text">
+        <h3>Stable internal citation</h3>
+        <code>{citation}</code>
+        <span class="citation-feedback" data-citation-feedback role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="rail-section" aria-labelledby="note-provenance-title" data-pagefind-ignore="all">
+      <h2 id="note-provenance-title">Dataset provenance</h2>
+      <p>Collected upstream by Zscaler ThreatLabz and rendered independently by extortion.wiki from a versioned local snapshot.</p>
+      <p><a href="/attribution/#threatlabz-source-record">Attribution and preserved license</a></p>
+    </section>
+  </div>
+
+  <script is:inline type="module" src="/scripts/transcript.js"></script>
+</BaseLayout>

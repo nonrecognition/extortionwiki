@@ -1,0 +1,36 @@
+---
+import type { ArchiveMessage } from "../lib/dataset";
+import { normalizeTranscriptText } from "../lib/transcript-text.mjs";
+
+interface Props {
+  message: ArchiveMessage;
+}
+
+const { message } = Astro.props;
+const isVictim = message.party.trim().toLocaleLowerCase() === "victim";
+const messageNumber = String(message.sequence).padStart(3, "0");
+const messageId = "msg-" + messageNumber;
+const paragraphs = normalizeTranscriptText(message.content).split("\n\n");
+---
+
+<li
+  id={messageId}
+  class:list={["archived-message", "transcript-message", { "transcript-message-victim": isVictim }]}
+  data-message-party={isVictim ? "victim" : "threat-actor"}
+>
+  <header class="message-header">
+    <a class="message-number" href={"#" + messageId} aria-label={"Link to message " + message.sequence}>Message {messageNumber}</a>
+    <span class="message-sender">
+      <span class="metadata-label">From</span>
+      <strong>{message.party}</strong>
+      <span class="message-role">{isVictim ? "Victim" : "Actor / other"}</span>
+    </span>
+    <span class="message-date">
+      <span class="metadata-label">Date</span>
+      {message.timestamp ? <time>{message.timestamp}</time> : <span>Not recorded</span>}
+    </span>
+  </header>
+  <div class="message-content">
+    {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+</li>

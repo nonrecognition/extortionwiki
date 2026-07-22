@@ -1,0 +1,184 @@
+---
+import CitationControl from "../../../components/CitationControl.astro";
+import DataTable from "../../../components/DataTable.astro";
+import EmptyState from "../../../components/EmptyState.astro";
+import PageTabs from "../../../components/PageTabs.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { getDataset } from "../../../lib/dataset";
+import { formatDateTime, formatNumber } from "../../../lib/format";
+import {
+  formatNoteFormat,
+  formatSourceStatus,
+  getNegotiationActorSlugForFamily,
+  getRansomwareNotesDataset,
+  shortContentHash,
+  type RansomwareNoteFamily
+} from "../../../lib/ransomware-notes";
+
+export function getStaticPaths() {
+  return getRansomwareNotesDataset().families.map((family) => ({
+    params: { family: family.slug },
+    props: { family }
+  }));
+}
+
+interface Props {
+  family: RansomwareNoteFamily;
+}
+
+const { family } = Astro.props;
+const notesDataset = getRansomwareNotesDataset();
+const negotiationDataset = getDataset();
+const familyPosition = notesDataset.families.findIndex((candidate) => candidate.slug === family.slug);
+const firstFamily = notesDataset.families.at(0) ?? null;
+const previousFamily = familyPosition > 0 ? notesDataset.families[familyPosition - 1] ?? null : null;
+const nextFamily = familyPosition >= 0 && familyPosition < notesDataset.families.length - 1
+  ? notesDataset.families[familyPosition + 1] ?? null
+  : null;
+const actorSlug = getNegotiationActorSlugForFamily(family.slug);
+const relatedActor = actorSlug
+  ? negotiationDataset.actors.find((actor) => actor.slug === actorSlug) ?? null
+  : null;
+const familyIssues = notesDataset.issues.filter((issue) => issue.sourcePath.split("/")[0] === family.sourceDirectory);
+const skippedIssues = familyIssues.filter((issue) => issue.severity === "skipped");
+const sourceFamilyUrl = notesDataset.source.repository + "/tree/" + notesDataset.source.commit + "/" + encodeURIComponent(family.sourceDirectory);
+const citation = [
+  "extortion.wiki",
+  family.name + " ransomware notes",
+  "ThreatLabz/ransomware_notes snapshot " + notesDataset.source.commit,
+  "https://extortion.wiki" + family.path
+].join(". ") + ".";
+---
+
+<BaseLayout
+  title={family.name + " ransomware notes"}
+  description={"Archived ransomware notes associated with " + family.name + " in the ThreatLabz/ransomware_notes snapshot."}
+  pagefindIgnore
+>
+  <article class="knowledge-page note-family-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li><a href="/notes/">Ransomware notes</a></li><li aria-current="page">{family.name}</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>{family.name}</h1>
+      <PageTabs kind="category" sourceHref={sourceFamilyUrl} informationHref="#family-provenance" />
+      <p class="site-origin">From extortion.wiki, the ransomware notes archive</p>
+      <p class="page-lead">{formatNumber(family.supportedFiles)} archived {family.supportedFiles === 1 ? "note" : "notes"} associated with the upstream family directory <span class="mono">{family.sourceDirectory}</span>. The family label follows ThreatLabz; any link to negotiation records uses an explicit archive alias mapping.</p>
+      <nav class="page-meta actor-pagination" aria-label="Adjacent ransomware-note families">
+        {firstFamily && firstFamily.slug !== family.slug ? <a href={firstFamily.path}>↑ First family: {firstFamily.name}</a> : <span>First family in index</span>}
+        {previousFamily ? <a href={previousFamily.path} rel="prev">← {previousFamily.name}</a> : <span>No previous family</span>}
+        <a href="/notes/">Family directory</a>
+        {nextFamily ? <a href={nextFamily.path} rel="next">{nextFamily.name} →</a> : <span>No next family</span>}
+      </nav>
+    </header>
+
+    <section class="content-section" aria-labelledby="family-notes-title">
+      <div class="section-heading-row">
+        <h2 id="family-notes-title">Archived note files</h2>
+        <span>{formatNumber(family.supportedFiles)} supported · {formatNumber(family.skippedFiles)} skipped</span>
+      </div>
+      {family.notes.length > 0 ? (
+        <div class="data-table-region" tabindex="0" role="region" aria-label={family.name + " archived note files"}>
+          <table class="archive-table data-table">
+            <caption>{family.name} ransomware note files</caption>
+            <thead><tr><th scope="col">Original filename</th><th scope="col">File type</th><th scope="col">Content hash</th><th scope="col">Source</th><th scope="col">Internal archive</th></tr></thead>
+            <tbody>
+              {family.notes.map((note) => (
+                <tr>
+                  <th scope="row" class="mono">{note.filename}</th>
+                  <td>{formatNoteFormat(note.format)} <span class="table-secondary">({note.extension})</span></td>
+                  <td><code class="hash-value" title={note.contentHash}>{shortContentHash(note.contentHash)}</code></td>
+                  <td><a href={note.sourceUrl} rel="noreferrer">Upstream file</a></td>
+                  <td><a href={note.path}>Read archived source</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <EmptyState title="No supported note files" message="This upstream family directory is retained in the snapshot, but its files are unsupported for safe text rendering. The skipped file remains documented below." />
+      )}
+    </section>
+
+    {skippedIssues.length > 0 && (
+      <section class="content-section" aria-labelledby="family-skipped-title">
+        <h2 id="family-skipped-title">Skipped source files</h2>
+        <div class="archive-notice archive-notice--neutral">
+          <p>No source file is silently discarded. These files remain byte-for-byte in the local dataset snapshot but do not receive document-viewer pages.</p>
+        </div>
+        <div class="data-table-region" tabindex="0" role="region" aria-label={family.name + " skipped source files"}>
+          <table class="archive-table">
+            <caption>Validation findings for unsupported or malformed source files</caption>
+            <thead><tr><th scope="col">Source path</th><th scope="col">Validation code</th><th scope="col">Reason</th></tr></thead>
+            <tbody>
+              {skippedIssues.map((issue) => (
+                <tr><th scope="row" class="mono">{issue.sourcePath}</th><td class="mono">{issue.code}</td><td>{issue.reason}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    {relatedActor && (
+      <section class="content-section" aria-labelledby="family-negotiations-title">
+        <div class="section-heading-row">
+          <h2 id="family-negotiations-title">Negotiation records</h2>
+          <a href={relatedActor.path}>Threat actor page: {relatedActor.name}</a>
+        </div>
+        <p>An explicit archive alias maps the ThreatLabz family <strong>{family.name}</strong> to the Ransomchats actor label <strong>{relatedActor.name}</strong>. Note and negotiation counts remain separate.</p>
+        <DataTable conversations={relatedActor.conversations} caption={"Negotiation records explicitly mapped to " + family.name} id={"family-negotiations-" + family.slug} />
+      </section>
+    )}
+
+    <section class="content-section" id="family-provenance" aria-labelledby="family-provenance-title">
+      <h2 id="family-provenance-title">Dataset provenance and citation</h2>
+      <div class="data-table-region" tabindex="0" role="region" aria-label={family.name + " dataset provenance"}>
+        <table class="archive-table definition-table">
+          <caption>Stable family archive information</caption>
+          <tbody>
+            <tr><th scope="row">Upstream collector</th><td>Zscaler ThreatLabz</td></tr>
+            <tr><th scope="row">Source repository</th><td><a href={notesDataset.source.repository} rel="noreferrer">ThreatLabz/ransomware_notes</a></td></tr>
+            <tr><th scope="row">Source directory</th><td><a class="mono" href={sourceFamilyUrl} rel="noreferrer">{family.sourceDirectory}</a></td></tr>
+            <tr><th scope="row">Snapshot commit</th><td><a class="mono" href={notesDataset.source.commitUrl} rel="noreferrer">{notesDataset.source.commit}</a></td></tr>
+            <tr><th scope="row">Dataset snapshot</th><td>{formatDateTime(new Date(notesDataset.source.snapshotAt))}</td></tr>
+            <tr><th scope="row">Synchronization time</th><td>{formatDateTime(new Date(notesDataset.source.importedAt))}</td></tr>
+            <tr><th scope="row">Source status</th><td>{formatSourceStatus(family.sourceStatus)}</td></tr>
+            <tr><th scope="row">License</th><td><a href="/attribution/#threatlabz-license-notice">{notesDataset.source.license.spdx}; preserved notice</a></td></tr>
+            <tr><th scope="row">Stable internal citation</th><td><code class="citation-inline">{citation}</code> <CitationControl citation={citation} /></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <span class="citation-feedback" data-citation-feedback role="status" aria-live="polite"></span>
+    </section>
+  </article>
+
+  <div slot="right-rail" class="rail-stack">
+    <section class="metadata-panel" aria-labelledby="family-information-title">
+      <h2 id="family-information-title">{family.name}</h2>
+      <table class="metadata-table">
+        <caption class="visually-hidden">Ransomware-note family information</caption>
+        <tbody>
+          <tr><th scope="row">Archive type</th><td>Ransomware-note family</td></tr>
+          <tr><th scope="row">Archived notes</th><td>{formatNumber(family.supportedFiles)}</td></tr>
+          <tr><th scope="row">File formats</th><td>{family.formats.join(", ") || "None supported"}</td></tr>
+          <tr><th scope="row">Skipped files</th><td>{formatNumber(family.skippedFiles)}</td></tr>
+          <tr><th scope="row">Source status</th><td>{formatSourceStatus(family.sourceStatus)}</td></tr>
+          <tr><th scope="row">Related negotiations</th><td>{relatedActor ? formatNumber(relatedActor.conversations.length) : "No explicit mapping"}</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <nav class="rail-page-tools" aria-labelledby="family-tools-title">
+      <h2 id="family-tools-title">Tools</h2>
+      <ul>
+        <li><a href="#family-notes-title">Archived notes</a></li>
+        {relatedActor && <li><a href="#family-negotiations-title">Negotiation records</a></li>}
+        <li><a href="#family-provenance">Dataset provenance</a></li>
+        <li><a href="/notes/search/">Search ransomware notes</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <script is:inline type="module" src="/scripts/transcript.js"></script>
+</BaseLayout>

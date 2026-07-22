@@ -1,0 +1,82 @@
+---
+import GlobalSearch from "../../../components/GlobalSearch.astro";
+import PageTabs from "../../../components/PageTabs.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { formatNumber } from "../../../lib/format";
+import { getRansomwareNotesDataset } from "../../../lib/ransomware-notes";
+
+const notesDataset = getRansomwareNotesDataset();
+const formats = Object.keys(notesDataset.statistics.formats).sort();
+---
+
+<BaseLayout title="Search ransomware notes" description="Local full-text search restricted to archived ransomware notes." pagefindIgnore>
+  <article class="knowledge-page search-page notes-search-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li><a href="/notes/">Ransomware notes</a></li><li aria-current="page">Search</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>Search ransomware notes</h1>
+      <PageTabs kind="special" sourceHref="/methodology/#search-method" informationHref="/methodology/#search-method" />
+      <p class="site-origin">From extortion.wiki, the ransomware notes archive</p>
+      <p class="page-lead">Search normalized text across {formatNumber(notesDataset.statistics.notes)} archived notes from {formatNumber(notesDataset.statistics.families)} ransomware-family directories. Results are restricted to the ransomware-notes corpus.</p>
+      <nav class="page-meta" aria-label="Page tools">
+        <a href="/notes/">Browse ransomware notes</a>
+        <a href="/search/?corpus=negotiation">Search negotiations</a>
+        <a href="/search/">Search all archive material</a>
+      </nav>
+    </header>
+
+    <section class="search-interface" aria-labelledby="search-interface-title">
+      <h2 id="search-interface-title">Search the notes collection</h2>
+      <GlobalSearch
+        action="/notes/search/"
+        formId="archive-search"
+        inputId="search-query"
+        fixedCorpus="ransomware-note"
+        placeholder="Search note text, URLs, onion addresses, filenames, or identifiers…"
+        buttonLabel="Search notes"
+        label="Search terms"
+        prominent
+      />
+      <fieldset class="search-filters">
+        <legend>Refine note results</legend>
+        <div class="filter-field">
+          <label for="family-filter">Ransomware family</label>
+          <select id="family-filter" name="family">
+            <option value="">All families</option>
+            {notesDataset.families.filter((family) => family.supportedFiles > 0).map((family) => <option value={family.name}>{family.name}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="format-filter">Source format</label>
+          <select id="format-filter" name="format">
+            <option value="">All supported formats</option>
+            {formats.map((format) => <option value={format}>{format}</option>)}
+          </select>
+        </div>
+      </fieldset>
+      <p class="interface-note">Pagefind searches a derived plain-text field. Result excerpts never interpret archived markup; the exact escaped source is available on each result page.</p>
+    </section>
+
+    <div class="search-status-line">
+      <p class="search-status" id="search-status" role="status" aria-live="polite">Loading the local ransomware-notes index…</p>
+      <div class="active-filters" id="active-filters" aria-label="Active filters"></div>
+    </div>
+
+    <section class="search-results-section" aria-labelledby="search-results-title">
+      <h2 id="search-results-title">Ransomware-note search results</h2>
+      <div class="archive-search-results search-results" id="search-results" aria-label="Ransomware-note search results">
+        <p class="search-instructions">Search exact words or phrases from ransom demands and instructions, then narrow results by family or original file extension. You can also <a href="/notes/">browse the family directory</a>.</p>
+      </div>
+    </section>
+
+    <noscript>
+      <div class="archive-notice archive-notice--warning">
+        <h2>Full-text search needs JavaScript</h2>
+        <p>Pagefind cannot run without it. Every supported note remains available through the <a href="/notes/">ransomware family directory</a>.</p>
+      </div>
+    </noscript>
+  </article>
+  <script is:inline type="module" src="/scripts/search.js"></script>
+</BaseLayout>

@@ -1,0 +1,178 @@
+---
+import PageTabs from "../components/PageTabs.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getDataset } from "../lib/dataset";
+import { formatDate, formatNumber } from "../lib/format";
+import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+
+const dataset = getDataset();
+const notesDataset = getRansomwareNotesDataset();
+---
+
+<BaseLayout
+  title="About extortion.wiki"
+  description="What the extortion.wiki archive preserves, what it does not do, and who maintains it."
+>
+  <article class="knowledge-page article-page about-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">extortion.wiki</a></li>
+        <li aria-current="page">About</li>
+      </ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>About extortion.wiki</h1>
+      <PageTabs
+        kind="article"
+        sourceHref="https://github.com/Casualtek/Ransomchats"
+        informationHref="#page-information"
+      />
+      <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
+      <p class="page-lead">
+        extortion.wiki preserves documented ransomware negotiations and ransomware notes as two stable, searchable, independently attributed corpora. It is an archive, not a service desk for either side of a crime.
+      </p>
+      <nav class="page-meta" aria-label="Page information">
+        <span>Independent archive</span>
+        <span>{formatNumber(dataset.statistics.conversations)} negotiations</span>
+        <span>{formatNumber(notesDataset.statistics.notes)} ransomware notes</span>
+        <span>Snapshots {formatDate(dataset.sourceUpdatedAt)} / {formatDate(new Date(notesDataset.source.snapshotAt))}</span>
+      </nav>
+    </header>
+
+    <div class="article-body">
+      <section id="what-this-is" aria-labelledby="what-this-is-title">
+        <h2 id="what-this-is-title">What this is</h2>
+        <p>
+          extortion.wiki is an independent interface for browsing documented ransomware negotiations and archived ransom demands. Separate static pipelines make both collections stable and searchable without merging their statistics or rewriting primary-source content.
+        </p>
+      </section>
+
+      <section id="what-this-is-not" aria-labelledby="what-this-is-not-title">
+        <h2 id="what-this-is-not-title">What this is not</h2>
+        <p>
+          This is not a ransomware marketplace, negotiation service, threat-actor fan page, or interactive crime
+          simulator. The archive displays historical source material. Humanity has already supplied enough
+          interaction.
+        </p>
+      </section>
+
+      <section id="preservation" aria-labelledby="preservation-title">
+        <h2 id="preservation-title">Why preserve the records</h2>
+        <p>
+          Negotiation transcripts document dialogue and pressure tactics; ransom notes document demands, instructions, addresses, and campaign language. Both are easy to lose, mislabel, duplicate, or abandon in a folder named "final-final-2." Preservation reduces that particular form of scholarship.
+        </p>
+      </section>
+
+      <section id="maintainers" aria-labelledby="maintainers-title">
+        <h2 id="maintainers-title">Maintainers</h2>
+        <p>
+          The public archive is maintained under two pseudonymous handles and one involuntary volunteer. The
+          portraits are deliberately non-biographical visual identifiers. The third maintainer is you. This was
+          decided without a meeting, which already makes the governance process unusually efficient.
+        </p>
+
+        <div class="maintainer-gallery" aria-label="extortion.wiki maintainers">
+          <figure class="wiki-thumbnail">
+            <a href="/assets/team/pjx.webp" aria-label="Open the full portrait for pjx">
+              <img
+                src="/assets/team/pjx.webp"
+                width="480"
+                height="480"
+                loading="lazy"
+                decoding="async"
+                alt="Orange tabby cat wearing tiny round glasses at an archive desk"
+              />
+            </a>
+            <figcaption>
+              <strong>pjx</strong>
+              <span class="maintainer-role">Archive maintainer</span>
+              <p>Maintains the public interface and occasionally convinces CSS to remain where it was placed.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="wiki-thumbnail">
+            <a href="/assets/team/82dd1dc2b5d6.webp" aria-label="Open the full portrait for 82dd1dc2b5d6">
+              <img
+                src="/assets/team/82dd1dc2b5d6.webp"
+                width="480"
+                height="480"
+                loading="lazy"
+                decoding="async"
+                alt="Black-and-white cat wearing a crooked bow tie with a paper folder on its head"
+              />
+            </a>
+            <figcaption>
+              <strong>82dd1dc2b5d6</strong>
+              <span class="maintainer-role">Archive maintainer</span>
+              <p>Maintains the corpus and reproducible build process because apparently file formats do not normalize themselves.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="wiki-thumbnail">
+            <a href="/images/maintainers/you.jpg" aria-label="Open the full portrait for you">
+              <img
+                src="/images/maintainers/you.jpg"
+                width="480"
+                height="480"
+                loading="lazy"
+                decoding="async"
+                alt="A person pointing at themselves"
+              />
+            </a>
+            <figcaption>
+              <strong>you</strong>
+              <span class="maintainer-role">Archive maintainer, technically</span>
+              <p>You didn't apply. You weren't hired. You're just still here. That's the whole process.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="attribution" aria-labelledby="attribution-title">
+        <h2 id="attribution-title">Attribution</h2>
+        <p>
+          Negotiation data comes from Casualtek/Ransomchats; ransomware notes come from Zscaler ThreatLabz. <a href="/attribution/">Both source records and preserved license notices</a> remain attached. extortion.wiki provides an independent reading and search interface and does not claim authorship of either collection.
+        </p>
+      </section>
+
+      <section id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">Contact and corrections</h2>
+        <p>
+          Contact the archive through its <a href="/contact/">official Session channel</a>. A useful correction includes the page URL, actor, record ID, message number, source filename, and expected result. Check the <a href="/methodology/">methodology</a>, <a href="/attribution/">dataset record</a>, and <a href="/legal/">research-use notice</a> first. "It looks wrong" is a mood, not a reproducible report.
+        </p>
+      </section>
+    </div>
+  </article>
+
+  <div slot="right-rail" class="rail-stack" id="page-information">
+    <section class="metadata-panel" aria-labelledby="about-information-title">
+      <h2 id="about-information-title">extortion.wiki</h2>
+      <table class="metadata-table">
+        <caption class="visually-hidden">Archive information</caption>
+        <tbody>
+          <tr><th scope="row">Type</th><td>Research archive</td></tr>
+          <tr><th scope="row">Maintainers</th><td>3, by broad definition</td></tr>
+          <tr><th scope="row">Negotiations</th><td>{formatNumber(dataset.statistics.conversations)}</td></tr>
+          <tr><th scope="row">Messages</th><td>{formatNumber(dataset.statistics.messages)}</td></tr>
+          <tr><th scope="row">Ransomware notes</th><td>{formatNumber(notesDataset.statistics.notes)}</td></tr>
+          <tr><th scope="row">Note families</th><td>{formatNumber(notesDataset.statistics.families)}</td></tr>
+          <tr><th scope="row">Sources</th><td><a href="/attribution/">Ransomchats and ThreatLabz</a></td></tr>
+          <tr><th scope="row">Build</th><td>Static Astro documents</td></tr>
+          <tr><th scope="row">Status</th><td>Current</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <nav class="rail-page-tools" aria-labelledby="about-tools-title">
+      <h2 id="about-tools-title">Related pages</h2>
+      <ul>
+        <li><a href="/methodology/">Methodology</a></li>
+        <li><a href="/attribution/">Dataset and attribution</a></li>
+        <li><a href="/legal/">Legal and research use</a></li>
+        <li><a href="/contact/">Contact us</a></li>
+        <li><a href="/updates/">Updates and changelog</a></li>
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>

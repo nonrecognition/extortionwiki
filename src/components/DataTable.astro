@@ -1,0 +1,60 @@
+---
+import type { Conversation } from "../lib/dataset";
+import { formatDate, formatNumber } from "../lib/format";
+
+interface Props {
+  conversations: Conversation[];
+  caption: string;
+  id: string;
+  showActor?: boolean;
+}
+
+const { conversations, caption, id, showActor = false } = Astro.props;
+---
+
+<div class="archive-table-frame data-table-frame">
+  <div class="data-table-region" tabindex="0" role="region" aria-label={caption}>
+    <table class="archive-table data-table" id={id} data-sortable-table>
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="date">Indexed date</button></th>
+          {showActor && <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="actor">Threat actor</button></th>}
+          <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="record">Record ID</button></th>
+          <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="messages">Messages</button></th>
+          <th scope="col">Participants</th>
+          <th scope="col">Source</th>
+          <th scope="col">Archive status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {conversations.map((conversation) => (
+          <tr
+            data-table-row
+            data-date={conversation.date?.valueOf() ?? -1}
+            data-year={conversation.year}
+            data-actor={conversation.actorName.toLocaleLowerCase()}
+            data-record={conversation.chatId.toLocaleLowerCase()}
+            data-messages={conversation.messages.length}
+            data-source={conversation.sourceUrl ? "linked" : "local"}
+            data-search={[conversation.chatId, conversation.actorName, conversation.parties.join(" ")].join(" ").toLocaleLowerCase()}
+          >
+            <td data-label="Indexed date">{conversation.dateIso ? <time datetime={conversation.dateIso}>{formatDate(conversation.date)}</time> : <span class="table-secondary">Not recorded</span>}</td>
+            {showActor && <td data-label="Threat actor"><a href={"/actors/" + conversation.actorSlug + "/"}>{conversation.actorName}</a></td>}
+            <th scope="row" data-label="Record ID">
+              <a class="record-id-link mono" href={conversation.path}>{conversation.chatId}</a>
+            </th>
+            <td data-label="Messages" class="mono">{formatNumber(conversation.messages.length)}</td>
+            <td data-label="Participants" class="table-secondary">{conversation.parties.join(", ")}</td>
+            <td data-label="Source">
+              {conversation.sourceUrl
+                ? <a href={conversation.sourceUrl} rel="noreferrer">JSON</a>
+                : <span class="table-secondary">No source URL</span>}
+            </td>
+            <td data-label="Archive status"><span class="record-status">Indexed</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>

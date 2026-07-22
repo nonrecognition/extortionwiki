@@ -1,0 +1,14 @@
+---
+interface Props {
+  label: string;
+  targetId: string;
+  emptyStateId?: string;
+}
+const { label, targetId, emptyStateId } = Astro.props;
+---
+
+<fieldset class="archive-filter-bar" data-table-controller={targetId} data-empty-state={emptyStateId}>
+  <legend>{label}</legend>
+  <div class="archive-filter-controls"><slot /></div>
+  <output class="filter-summary" data-filter-summary aria-live="polite"></output>
+</fieldset>

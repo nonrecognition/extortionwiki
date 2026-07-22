@@ -1,0 +1,85 @@
+---
+import { getDataset } from "../lib/dataset";
+import { formatDate, formatNumber } from "../lib/format";
+import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const dataset = getDataset();
+const notesDataset = getRansomwareNotesDataset();
+const sourceItems = [
+  { href: "/", label: "Main page" },
+  { href: "/actors/", label: "Threat actors" },
+  { href: "/records/", label: "Negotiation records" },
+  { href: "/notes/", label: "Ransomware notes" },
+  { href: "/search/", label: "Search archive" },
+  { href: "/about/", label: "About" },
+  { href: "/updates/", label: "Updates" },
+  { href: "/methodology/", label: "Methodology" },
+  { href: "/attribution/", label: "Dataset" },
+  { href: "/legal/", label: "Legal" },
+  { href: "/contact/", label: "Contact us" }
+];
+const items = sourceItems.map((item) => ({
+  ...item,
+  active: item.href === "/"
+    ? currentPath === "/"
+    : item.href === "/records/"
+      ? currentPath.startsWith("/records/") || currentPath.startsWith("/negotiations/")
+      : currentPath.startsWith(item.href)
+}));
+---
+
+<header class="global-header" data-pagefind-ignore="all">
+  <div class="global-header__inner">
+    <div class="header-brand-area">
+      <a class="main-menu-glyph" href="#site-navigation" aria-label="Jump to main navigation"><i></i><i></i><i></i></a>
+      <a class="site-identity" href="/" aria-label="extortion.wiki archive home">
+        <img
+          class="site-identity__logo"
+          src="/assets/branding/extortion-wiki-logo.png"
+          alt="extortion.wiki logo"
+          width="30"
+          height="30"
+          decoding="async"
+        />
+        <span class="site-identity__text">
+          <strong>extortion.wiki</strong>
+          <small>THE RANSOMWARE DOCUMENTARY ARCHIVE</small>
+        </span>
+      </a>
+    </div>
+
+    <form class="header-search" action="/search/" method="get" role="search">
+      <label class="visually-hidden" for="header-query">Search extortion.wiki</label>
+      <span class="header-search__icon" aria-hidden="true"></span>
+      <input id="header-query" name="q" type="search" placeholder="Search extortion.wiki" required />
+      <button type="submit">Search</button>
+    </form>
+
+    <nav class="header-utilities" aria-label="Utility navigation">
+      <a href="/about/">About</a>
+      <a href="/attribution/">Dataset</a>
+      <a href="/updates/">Updates</a>
+      <a href="/contact/">Contact</a>
+      <span class="archive-health"><span aria-hidden="true"></span> Archive current</span>
+    </nav>
+
+    <details class="mobile-navigation">
+      <summary>Menu</summary>
+      <nav aria-label="Mobile navigation">
+        <ul>
+          {items.map((item) => (
+            <li><a href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a></li>
+          ))}
+          <li><a href="https://github.com/Casualtek/Ransomchats" rel="noreferrer">Negotiation source</a></li>
+          <li><a href={notesDataset.source.repository} rel="noreferrer">Ransomware-notes source</a></li>
+        </ul>
+      </nav>
+      <p>{formatNumber(dataset.statistics.conversations)} negotiations · {formatNumber(notesDataset.statistics.notes)} notes · snapshots {formatDate(dataset.sourceUpdatedAt)} / {formatDate(new Date(notesDataset.source.snapshotAt))}</p>
+    </details>
+  </div>
+</header>

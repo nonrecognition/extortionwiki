@@ -1,0 +1,186 @@
+---
+import { getDataset } from "../lib/dataset";
+import { formatDate } from "../lib/format";
+import { getRansomwareNoteFamilyForActor, getRansomwareNotesDataset } from "../lib/ransomware-notes";
+import { getSiteUpdates } from "../lib/site-updates";
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const dataset = getDataset();
+const notesDataset = getRansomwareNotesDataset();
+const siteUpdates = getSiteUpdates();
+const items = [
+  { href: "/", label: "Main page" },
+  { href: "/actors/", label: "Threat actors" },
+  { href: "/records/", label: "Negotiation records" },
+  { href: "/notes/", label: "Ransomware notes" },
+  { href: "/search/", label: "Search archive" }
+].map((item) => ({
+  ...item,
+  active: item.href === "/"
+    ? currentPath === "/"
+    : item.href === "/records/"
+      ? currentPath.startsWith("/records/") || currentPath.startsWith("/negotiations/")
+      : currentPath.startsWith(item.href)
+}));
+
+const researchItems = [
+  { href: "/about/", label: "About extortion.wiki" },
+  { href: "/updates/", label: "Updates and changelog" },
+  { href: "/methodology/", label: "Methodology" },
+  { href: "/attribution/", label: "Dataset and attribution" },
+  { href: "/legal/", label: "Legal and research use" },
+  { href: "/contact/", label: "Contact us" }
+].map((item) => ({ ...item, active: currentPath.startsWith(item.href) }));
+
+const actorPathMatch = currentPath.match(/^\/actors\/([^/]+)\/$/);
+const actorNoteFamily = actorPathMatch ? getRansomwareNoteFamilyForActor(actorPathMatch[1] ?? "") : null;
+let contents = [{ href: "#main-content", label: "Beginning" }];
+if (currentPath === "/") {
+  contents.push(
+    { href: "#archive-collections-title", label: "Archive collections" },
+    { href: "#archive-search-title", label: "Search the archive" },
+    { href: "#archive-overview-title", label: "Negotiation overview" },
+    { href: "#recent-records-title", label: "Recently indexed records" },
+    { href: "#actor-index-title", label: "Threat actor index" },
+    { href: "#archive-notes-title", label: "Archive notices" }
+  );
+} else if (currentPath === "/actors/") {
+  contents.push({ href: "#actor-directory-table", label: "Actor directory" });
+} else if (currentPath === "/records/") {
+  contents.push({ href: "#complete-record-index", label: "Record collection" });
+} else if (currentPath.startsWith("/actors/")) {
+  if (actorNoteFamily && actorNoteFamily.notes.length > 0) {
+    contents.push({ href: "#actor-ransomware-notes-title", label: "Ransomware notes" });
+  }
+  contents.push(
+    { href: "#actor-message-search-title", label: "Search this collection" },
+    { href: "#actor-records-title", label: "Negotiation records" }
+  );
+} else if (currentPath.startsWith("/negotiations/")) {
+  contents.push(
+    { href: "#message-sequence-title", label: "Preserved messages" },
+    { href: "#record-information", label: "Record information" }
+  );
+} else if (currentPath === "/notes/") {
+  contents.push(
+    { href: "#notes-search-title", label: "Search ransomware notes" },
+    { href: "#notes-overview-title", label: "Archive overview" },
+    { href: "#family-index-title", label: "Alphabetical family index" },
+    { href: "#recent-notes-title", label: "Recently imported notes" },
+    { href: "#family-directory-title", label: "Family directory" }
+  );
+} else if (currentPath === "/notes/search/") {
+  contents.push(
+    { href: "#search-interface-title", label: "Search the notes collection" },
+    { href: "#search-results-title", label: "Search results" }
+  );
+} else if (/^\/notes\/[^/]+\/[^/]+\/$/.test(currentPath)) {
+  contents.push(
+    { href: "#archived-note-body-title", label: "Archived note body" },
+    { href: "#note-information", label: "Note information" }
+  );
+} else if (/^\/notes\/[^/]+\/$/.test(currentPath)) {
+  contents.push(
+    { href: "#family-notes-title", label: "Archived note files" },
+    { href: "#family-provenance", label: "Dataset provenance" }
+  );
+} else if (currentPath === "/search/") {
+  contents.push(
+    { href: "#search-interface-title", label: "Search the collection" },
+    { href: "#search-results-title", label: "Search results" }
+  );
+} else if (currentPath === "/about/") {
+  contents.push(
+    { href: "#what-this-is", label: "What this is" },
+    { href: "#what-this-is-not", label: "What this is not" },
+    { href: "#preservation", label: "Why preserve the records" },
+    { href: "#maintainers", label: "Maintainers" },
+    { href: "#attribution", label: "Attribution" },
+    { href: "#contact", label: "Contact and corrections" }
+  );
+} else if (currentPath === "/updates/") {
+  contents.push(
+    { href: "#changelog-policy", label: "Changelog policy" },
+    { href: "#update-log", label: "Update log" },
+    ...siteUpdates.entries.map((entry) => ({ href: "#" + entry.id, label: entry.title }))
+  );
+} else if (currentPath === "/methodology/") {
+  contents.push(
+    { href: "#ingestion", label: "Build-time ingestion" },
+    { href: "#normalization", label: "Normalization policy" },
+    { href: "#chronology", label: "Dates and chronology" },
+    { href: "#search-method", label: "Search construction" },
+    { href: "#security", label: "Document safety" },
+    { href: "#limitations", label: "Known limitations" },
+    { href: "#references", label: "References" }
+  );
+} else if (currentPath === "/attribution/") {
+  contents.push(
+    { href: "#source-record", label: "Ransomchats source" },
+    { href: "#threatlabz-source-record", label: "ThreatLabz notes source" },
+    { href: "#citation-boundary", label: "Attribution boundary" },
+    { href: "#normalization-record", label: "Archive processing" },
+    { href: "#limitations", label: "Known limitations" },
+    { href: "#license-notice", label: "Ransomchats license" },
+    { href: "#threatlabz-license-notice", label: "ThreatLabz license" },
+    { href: "#revision-record", label: "Revision information" }
+  );
+} else if (currentPath === "/legal/") {
+  contents.push(
+    { href: "#no-endorsement", label: "No endorsement" },
+    { href: "#sensitive-material", label: "Sensitive material" },
+    { href: "#safe-handling", label: "Safe handling" },
+    { href: "#no-advice", label: "No advice or warranty" },
+    { href: "#corrections", label: "Source boundaries" },
+    { href: "#references", label: "Related documentation" }
+  );
+} else if (currentPath === "/contact/") {
+  contents.push(
+    { href: "#session-contact", label: "Contact via Session" },
+    { href: "#report-details", label: "What to include" },
+    { href: "#contact-boundaries", label: "Contact boundaries" }
+  );
+}
+---
+
+<aside class="site-sidebar" id="site-navigation" data-pagefind-ignore="all">
+  <nav class="sidebar-navigation" aria-label="Primary navigation">
+    <section class="sidebar-contents" aria-labelledby="sidebar-contents-title">
+      <h2 id="sidebar-contents-title">Contents</h2>
+      <ol>
+        {contents.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="sidebar-explore-title">
+      <h2 id="sidebar-explore-title">Navigation</h2>
+      <ul>
+        {items.map((item) => (
+          <li><a href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="sidebar-research-title">
+      <h2 id="sidebar-research-title">Research</h2>
+      <ul>
+        {researchItems.map((item) => (
+          <li><a href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a></li>
+        ))}
+        <li><a href="https://github.com/Casualtek/Ransomchats" rel="noreferrer">Negotiation source</a></li>
+        <li><a href={notesDataset.source.repository} rel="noreferrer">Ransomware-notes source</a></li>
+      </ul>
+    </section>
+
+    <p class="sidebar-revision">
+      Negotiations snapshot<br /><span>{formatDate(dataset.sourceUpdatedAt)}</span><br />
+      Notes snapshot<br /><span>{formatDate(new Date(notesDataset.source.snapshotAt))}</span>
+    </p>
+  </nav>
+</aside>

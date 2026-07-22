@@ -1,0 +1,34 @@
+---
+import { getDataset } from "../lib/dataset";
+import { formatDate } from "../lib/format";
+import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+
+const dataset = getDataset();
+const notesDataset = getRansomwareNotesDataset();
+const buildDate = new Date();
+---
+
+<footer class="site-footer" data-pagefind-ignore="all">
+  <div class="site-footer__inner">
+    <p>
+      <strong>extortion.wiki</strong><br />
+      An independent static interface for the <a href="/records/">Ransomchats negotiations</a> and <a href="/notes/">ThreatLabz ransomware notes</a> corpora.
+    </p>
+    <nav aria-label="Footer navigation">
+      <a href="/records/">Negotiation records</a>
+      <a href="/notes/">Ransomware notes</a>
+      <a href="/search/">Search archive</a>
+      <a href="/about/">About</a>
+      <a href="/updates/">Updates</a>
+      <a href="/attribution/">Dataset attribution</a>
+      <a href="/methodology/">Methodology</a>
+      <a href="/legal/">Legal</a>
+      <a href="/contact/">Contact us</a>
+      <a href="/sitemap.xml">Sitemap</a>
+    </nav>
+    <p class="site-footer__revision">
+      Static by design. No accounts, no tracking, and archived source URLs remain inert.<br />
+      Negotiations snapshot {formatDate(dataset.sourceUpdatedAt)} · Notes snapshot {formatDate(new Date(notesDataset.source.snapshotAt))} · Static build {formatDate(buildDate)}
+    </p>
+  </div>
+</footer>

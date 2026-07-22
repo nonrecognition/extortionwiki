@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/ThreatLabz/ransomware_notes",
+  "commit": "2bbf5b4ecda84837c4a71af1a99c6821920f051a",
+  "snapshotAt": "2026-06-26T15:27:53-07:00",
+  "importedAt": "2026-07-22T11:47:35.683Z",
+  "filesDiscovered": 333,
+  "supportedFiles": 332,
+  "skippedFiles": 1,
+  "generatedDataset": "data/generated/ransomware-notes.json",
+  "validationReport": "data/generated/ransomware-notes-validation.json"
+}

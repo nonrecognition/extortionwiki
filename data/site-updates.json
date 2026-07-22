@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "2026-07-22-public-changelog",
+      "date": "2026-07-22",
+      "title": "Public changelog introduced",
+      "summary": "Site and dataset changes now have a permanent, searchable record inside extortion.wiki.",
+      "changes": [
+        {
+          "kind": "added",
+          "area": "Infrastructure",
+          "description": "Added a statically generated Updates and changelog page backed by a versioned, Zod-validated manifest."
+        },
+        {
+          "kind": "changed",
+          "area": "Navigation",
+          "description": "Exposed the changelog through the desktop and mobile header, sidebar, footer, homepage, page tools, and sitemap."
+        }
+      ],
+      "links": [
+        { "label": "Contact the archive", "href": "/contact/" },
+        { "label": "Archive methodology", "href": "/methodology/" }
+      ]
+    },
+    {
+      "id": "2026-07-22-ransomware-notes-archive",
+      "date": "2026-07-22",
+      "title": "Ransomware notes added as a first-class archive",
+      "summary": "ThreatLabz/ransomware_notes became a separate primary corpus alongside ransomware negotiations.",
+      "changes": [
+        {
+          "kind": "data",
+          "area": "Ransomware notes",
+          "description": "Imported 332 supported notes across 221 ransomware-family directories from pinned upstream commit 2bbf5b4ecda84837c4a71af1a99c6821920f051a."
+        },
+        {
+          "kind": "added",
+          "area": "Routes",
+          "description": "Generated static archive, family, note-detail, and notes-only search routes from the normalized local snapshot."
+        },
+        {
+          "kind": "added",
+          "area": "Search",
+          "description": "Indexed ransomware notes in Pagefind with corpus, family, filename, format, and archive-identifier metadata."
+        },
+        {
+          "kind": "added",
+          "area": "Cross-linking",
+          "description": "Connected explicitly mapped ransomware-note families with matching threat actors and negotiation records without merging corpus statistics."
+        },
+        {
+          "kind": "security",
+          "area": "Document safety",
+          "description": "Rendered original note bodies as escaped, selectable source text so archived HTML, scripts, forms, and remote resources cannot execute or load."
+        },
+        {
+          "kind": "added",
+          "area": "Validation",
+          "description": "Added schema, path, encoding, hash, duplicate, route, attribution, search-metadata, and build validation for the notes snapshot."
+        }
+      ],
+      "links": [
+        { "label": "Browse ransomware notes", "href": "/notes/" },
+        { "label": "Dataset attribution", "href": "/attribution/" }
+      ]
+    }
+  ]
+}

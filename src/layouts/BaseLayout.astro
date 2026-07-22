@@ -1,0 +1,68 @@
+---
+import "../styles/global.css";
+import AppHeader from "../components/AppHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteNavigation from "../components/SiteNavigation.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  pagefindIgnore?: boolean;
+  pagefindType?: string;
+  pagefindCorpus?: string;
+}
+
+const {
+  title,
+  description,
+  pagefindIgnore = false,
+  pagefindType,
+  pagefindCorpus
+} = Astro.props;
+const siteName = "extortion.wiki";
+const pageTitle = title === siteName ? title : `${title} — ${siteName}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const hasRightRail = Astro.slots.has("right-rail");
+const isNegotiation = /^\/negotiations\/[^/]+\/[^/]+\/$/.test(Astro.url.pathname);
+const isNote = /^\/notes\/[^/]+\/[^/]+\/$/.test(Astro.url.pathname);
+const isActor = /^\/actors\/[^/]+\/$/.test(Astro.url.pathname);
+const effectivePagefindType = pagefindType ?? (
+  isNegotiation ? "Negotiation" : isNote ? "Ransomware note" : isActor ? "Threat actor" : "Research page"
+);
+const effectivePagefindCorpus = pagefindCorpus ?? (
+  isNegotiation ? "negotiation" : isNote ? "ransomware-note" : "reference"
+);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/assets/branding/extortion-wiki-logo.png" type="image/png" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <AppHeader currentPath={Astro.url.pathname} />
+    <div class:list={["site-workspace", { "site-workspace--with-rail": hasRightRail }]}>
+      <SiteNavigation currentPath={Astro.url.pathname} />
+      <main id="main-content" data-pagefind-ignore={pagefindIgnore ? "all" : undefined} data-pagefind-body={!pagefindIgnore && !isNegotiation && !isNote ? true : undefined} tabindex="-1">
+        <span class="visually-hidden" data-pagefind-meta="type">{effectivePagefindType}</span>
+        <span class="visually-hidden" data-pagefind-filter="corpus" data-pagefind-meta="corpus">{effectivePagefindCorpus}</span>
+        <slot />
+      </main>
+      {hasRightRail && (
+        <aside class="page-metadata-rail" aria-label="Page information">
+          <slot name="right-rail" />
+        </aside>
+      )}
+    </div>
+    <SiteFooter />
+  </body>
+</html>

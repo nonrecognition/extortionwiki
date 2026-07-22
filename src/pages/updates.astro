@@ -1,0 +1,121 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageTabs from "../components/PageTabs.astro";
+import { formatDate, formatNumber } from "../lib/format";
+import {
+  formatSiteUpdateKind,
+  getSiteUpdates,
+  siteUpdateDate
+} from "../lib/site-updates";
+
+const updates = getSiteUpdates();
+const entries = updates.entries;
+const latestEntry = entries.at(0);
+if (!latestEntry) throw new Error("The site-updates manifest has no entries.");
+const changeCount = entries.reduce((total, entry) => total + entry.changes.length, 0);
+const areas = [...new Set(entries.flatMap((entry) => entry.changes.map((change) => change.area)))]
+  .sort((left, right) => left.localeCompare(right));
+---
+
+<BaseLayout
+  title="Updates and changelog"
+  description="A chronological record of dataset, archive, interface, safety, and documentation changes published by extortion.wiki."
+>
+  <article class="knowledge-page article-page changelog-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Updates</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>Updates and changelog</h1>
+      <PageTabs kind="special" informationHref="#updates-information" />
+      <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
+      <p class="page-lead">
+        A chronological record of published changes across both archive corpora and the site that presents them. Dataset imports, interface changes, corrections, safety work, documentation edits, and removals are recorded separately rather than disappearing into a deploy.
+      </p>
+      <nav class="page-meta" aria-label="Changelog information">
+        <span>{formatNumber(entries.length)} changelog entries</span>
+        <span>{formatNumber(changeCount)} recorded changes</span>
+        <span>Latest update {formatDate(siteUpdateDate(latestEntry.date))}</span>
+      </nav>
+    </header>
+
+    <section class="archive-notice archive-notice--neutral" id="changelog-policy" aria-labelledby="changelog-policy-title">
+      <h2 id="changelog-policy-title">Changelog policy</h2>
+      <p>Every published site or dataset change receives a dated entry in the versioned changelog manifest. Entries describe what changed; corpus counts and source provenance remain authoritative on their respective archive and attribution pages.</p>
+    </section>
+
+    <div class="article-body article-body--wide">
+      <section id="update-log" aria-labelledby="update-log-title">
+        <h2 id="update-log-title">Update log</h2>
+        <p>Entries are shown newest first. Each heading has a stable fragment identifier and may be linked directly.</p>
+
+        <div class="changelog-list">
+          {entries.map((entry) => (
+            <article class="changelog-entry" id={entry.id}>
+              <header class="changelog-entry__header">
+                <p class="changelog-entry__date">
+                  <time datetime={entry.date}>{formatDate(siteUpdateDate(entry.date))}</time>
+                </p>
+                <h3><a href={"#" + entry.id}>{entry.title}</a></h3>
+                <p class="changelog-entry__summary">{entry.summary}</p>
+              </header>
+
+              <dl class="changelog-changes">
+                {entry.changes.map((change) => (
+                  <div class="changelog-change">
+                    <dt>
+                      <span class={"changelog-change__kind changelog-change__kind--" + change.kind}>{formatSiteUpdateKind(change.kind)}</span>
+                      <span class="changelog-change__area">{change.area}</span>
+                    </dt>
+                    <dd>{change.description}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              {entry.links.length > 0 && (
+                <nav class="changelog-entry__links" aria-label={"Related pages for " + entry.title} data-pagefind-ignore="all">
+                  {entry.links.map((link) => (
+                    <a href={link.href} rel={link.href.startsWith("https://") ? "noreferrer" : undefined}>{link.label}</a>
+                  ))}
+                </nav>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <div slot="right-rail" class="rail-stack" id="updates-information">
+    <section class="metadata-panel" aria-labelledby="updates-information-title">
+      <h2 id="updates-information-title">Changelog information</h2>
+      <table class="metadata-table">
+        <caption class="visually-hidden">Current changelog information</caption>
+        <tbody>
+          <tr><th scope="row">Entries</th><td>{formatNumber(entries.length)}</td></tr>
+          <tr><th scope="row">Changes</th><td>{formatNumber(changeCount)}</td></tr>
+          <tr><th scope="row">Latest</th><td>{formatDate(siteUpdateDate(latestEntry.date))}</td></tr>
+          <tr><th scope="row">Order</th><td>Newest first</td></tr>
+          <tr><th scope="row">Schema</th><td>Version {updates.schemaVersion}</td></tr>
+          <tr><th scope="row">Source</th><td><code>data/site-updates.json</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="rail-section" aria-labelledby="update-areas-title">
+      <h2 id="update-areas-title">Recorded areas</h2>
+      <p>{areas.join(" · ")}</p>
+    </section>
+
+    <nav class="rail-page-tools" aria-labelledby="updates-related-title">
+      <h2 id="updates-related-title">Related pages</h2>
+      <ul>
+        <li><a href="/attribution/">Dataset and attribution</a></li>
+        <li><a href="/methodology/">Archive methodology</a></li>
+        <li><a href="/contact/">Contact and corrections</a></li>
+        <li><a href="/legal/">Legal and research use</a></li>
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>

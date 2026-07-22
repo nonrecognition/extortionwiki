@@ -1,0 +1,8 @@
+---
+interface Props {
+  citation: string;
+}
+const { citation } = Astro.props;
+---
+
+<button class="text-button" type="button" data-copy-citation data-citation={citation}>Copy citation</button>

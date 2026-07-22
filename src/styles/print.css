@@ -1,0 +1,116 @@
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    color: #000000;
+    background: #ffffff;
+    font-size: 10pt;
+  }
+
+  .global-header,
+  .site-sidebar,
+  .site-footer,
+  .page-metadata-rail,
+  .skip-link,
+  .breadcrumbs,
+  .page-tabs,
+  .page-meta,
+  .archive-filter-bar,
+  .listing-toolbar,
+  .record-bottom-navigation,
+  .record-utilities,
+  .record-navigation,
+  .sender-key {
+    display: none !important;
+  }
+
+  .site-workspace,
+  .site-workspace--with-rail {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  .page-header {
+    margin-bottom: 5mm;
+  }
+
+  .page-header h1 {
+    font-size: 22pt;
+  }
+
+  .record-summary-strip {
+    break-inside: avoid;
+  }
+
+  .archive-notice {
+    color: #000000;
+    background: #ffffff;
+    border-color: #777777;
+  }
+
+  .transcript-document,
+  .note-document {
+    margin-top: 8mm;
+  }
+
+  .archived-message {
+    margin-bottom: 5mm;
+    border-color: #777777;
+    break-inside: avoid;
+  }
+
+  .message-header,
+  .transcript-message-victim .message-header {
+    color: #000000;
+    background: #eeeeee;
+    border-color: #999999;
+  }
+
+  .message-content {
+    max-width: none;
+    padding: 4mm;
+    font-size: 10.5pt;
+  }
+
+  }
+  .archive-table thead th {
+    position: static;
+
+  .note-source-viewer {
+    max-height: none;
+    overflow: visible;
+    color: #000000;
+    background: #ffffff;
+    border-color: #777777;
+  }
+
+  .data-table-region,
+  .license-text {
+    overflow: visible;
+  }
+
+  a,
+  a:visited {
+    color: #000000;
+  }
+
+  .article-body {
+    max-width: none;
+  }
+
+  h2,
+  h3,
+  .archived-message,
+  table,
+  pre {
+    break-after: avoid;
+  }
+}

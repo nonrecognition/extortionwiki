@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Record not found" description="The requested extortion.wiki archive record was not found." pagefindIgnore>
+  <article class="knowledge-page not-found-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Page not found</li></ol>
+    </nav>
+    <header class="page-header">
+      <h1>Record not found</h1>
+      <p class="page-lead">The requested page is not in this archive. It may have moved, never existed, or been copied from a URL assembled with unnecessary confidence.</p>
+    </header>
+    <section class="content-section" aria-labelledby="continue-browsing-title">
+      <h2 id="continue-browsing-title">Continue browsing</h2>
+      <ul>
+        <li><a href="/">Return to the archive</a></li>
+        <li><a href="/search/">Search all records</a></li>
+        <li><a href="/actors/">Browse threat actors</a></li>
+      </ul>
+    </section>
+  </article>
+</BaseLayout>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://extortion.wiki/sitemap.xml

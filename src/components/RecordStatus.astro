@@ -1,0 +1,10 @@
+---
+interface Props {
+  dated: boolean;
+}
+const { dated } = Astro.props;
+---
+
+<span class:list={["record-status", { "record-status-undated": !dated }]}>
+  {dated ? "Dated record" : "Date not recorded"}
+</span>

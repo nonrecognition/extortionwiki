@@ -1,0 +1,33 @@
+---
+interface Props {
+  query?: string;
+  placeholder?: string;
+  buttonLabel?: string;
+  inputId?: string;
+  formId?: string;
+  label?: string;
+  prominent?: boolean;
+  action?: string;
+  fixedCorpus?: string;
+}
+
+const {
+  query = "",
+  placeholder = "Search messages, actors, or record IDs",
+  buttonLabel = "Search",
+  inputId = "global-query",
+  formId,
+  label = "Search the negotiation archive",
+  prominent = false,
+  action = "/search/",
+  fixedCorpus
+} = Astro.props;
+---
+
+<form class:list={["archive-search-form", { "archive-search-form--prominent": prominent }]} id={formId} action={action} method="get" role="search" data-fixed-corpus={fixedCorpus}>
+  <label for={inputId}>{label}</label>
+  <div class="archive-search-row">
+    <input id={inputId} name="q" type="search" value={query} placeholder={placeholder} autocomplete="off" spellcheck="false" required />
+    <button type="submit">{buttonLabel}</button>
+  </div>
+</form>

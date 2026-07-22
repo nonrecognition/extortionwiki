@@ -1,0 +1,107 @@
+---
+import GlobalSearch from "../components/GlobalSearch.astro";
+import PageTabs from "../components/PageTabs.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getDataset } from "../lib/dataset";
+import { formatNumber } from "../lib/format";
+import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+
+const dataset = getDataset();
+const notesDataset = getRansomwareNotesDataset();
+const noteFormats = Object.keys(notesDataset.statistics.formats).sort();
+---
+
+<BaseLayout title="Search" description="Local full-text search across extortion.wiki negotiation and ransomware-note archives." pagefindIgnore>
+  <article class="knowledge-page search-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Search</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>Search archive</h1>
+      <PageTabs kind="special" sourceHref="/methodology/#search-method" informationHref="/methodology/#search-method" />
+      <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
+      <p class="page-lead">Search all indexed archive material, or restrict results to {formatNumber(dataset.statistics.conversations)} ransomware negotiations or {formatNumber(notesDataset.statistics.notes)} ransomware notes. Each corpus retains independent filters and statistics.</p>
+      <nav class="page-meta" aria-label="Page tools">
+        <a href="/actors/">Browse by actor</a>
+        <a href="/records/">Browse negotiation records</a>
+        <a href="/notes/">Browse ransomware notes</a>
+        <a href="/notes/search/">Search notes only</a>
+        <a href="/methodology/#search-method">Search methodology</a>
+      </nav>
+    </header>
+
+    <section class="search-interface" aria-labelledby="search-interface-title">
+      <h2 id="search-interface-title">Search the collection</h2>
+      <GlobalSearch
+        formId="archive-search"
+        inputId="search-query"
+        placeholder="Search negotiations, ransomware notes, actors, or research pages…"
+        buttonLabel="Search"
+        label="Search terms"
+        prominent
+      />
+      <fieldset class="search-filters">
+        <legend>Refine results</legend>
+        <div class="filter-field">
+          <label for="corpus-filter">Archive corpus</label>
+          <select id="corpus-filter" name="corpus">
+            <option value="">All archive material</option>
+            <option value="negotiation">Ransomware negotiations</option>
+            <option value="ransomware-note">Ransomware notes</option>
+            <option value="reference">Threat actors and research pages</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="actor-filter">Threat actor</label>
+          <select id="actor-filter" name="actor">
+            <option value="">All actors</option>
+            {dataset.actors.map((actor) => <option value={actor.name}>{actor.name}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="year-filter">Record year</label>
+          <select id="year-filter" name="year">
+            <option value="">All years</option>
+            {dataset.years.map((year) => <option value={year}>{year}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="family-filter">Note family</label>
+          <select id="family-filter" name="family">
+            <option value="">All note families</option>
+            {notesDataset.families.filter((family) => family.supportedFiles > 0).map((family) => <option value={family.name}>{family.name}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="format-filter">Note format</label>
+          <select id="format-filter" name="format">
+            <option value="">All note formats</option>
+            {noteFormats.map((format) => <option value={format}>{format}</option>)}
+          </select>
+        </div>
+      </fieldset>
+      <p class="interface-note">The query runs locally against the static Pagefind index. Archived markup is searched as normalized plain text and never executed.</p>
+    </section>
+
+    <div class="search-status-line">
+      <p class="search-status" id="search-status" role="status" aria-live="polite">Searching the local index…</p>
+      <div class="active-filters" id="active-filters" aria-label="Active filters"></div>
+    </div>
+
+    <section class="search-results-section" aria-labelledby="search-results-title">
+      <h2 id="search-results-title">Search results</h2>
+      <div class="archive-search-results search-results" id="search-results" aria-label="Search results">
+        <p class="search-instructions">Results identify their document type: Negotiation, Ransomware note, Threat actor, or Research page. You can also <a href="/records/">browse negotiation records</a> or <a href="/notes/">browse ransomware notes</a>.</p>
+      </div>
+    </section>
+
+    <noscript>
+      <div class="archive-notice archive-notice--warning">
+        <h2>Full-text search needs JavaScript</h2>
+        <p>Pagefind cannot run without it. Browse the <a href="/records/">negotiation record collection</a> or <a href="/notes/">ransomware-note family directory</a> instead.</p>
+      </div>
+    </noscript>
+  </article>
+  <script is:inline type="module" src="/scripts/search.js"></script>
+</BaseLayout>

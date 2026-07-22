@@ -1,0 +1,67 @@
+---
+import DataTable from "../../components/DataTable.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import FilterBar from "../../components/FilterBar.astro";
+import PageTabs from "../../components/PageTabs.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getDataset } from "../../lib/dataset";
+import { formatDate, formatNumber } from "../../lib/format";
+
+const dataset = getDataset();
+---
+
+<BaseLayout title="All records" description="Complete listing of validated negotiation records in the extortion.wiki archive.">
+  <article class="knowledge-page directory-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">All records</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>All negotiation records</h1>
+      <PageTabs kind="category" sourceHref="https://github.com/Casualtek/Ransomchats" informationHref="/attribution/" />
+      <p class="site-origin">From extortion.wiki, the ransomware negotiation research archive</p>
+      <p class="page-lead">Every validated negotiation record in the current dataset snapshot, listed without recommendations, personalization, or other attempts to become a platform.</p>
+      <nav class="page-meta" aria-label="Page tools">
+        <span>{formatNumber(dataset.statistics.conversations)} records</span>
+        <span>{formatNumber(dataset.statistics.messages)} messages</span>
+        <a href="/attribution/">Source information</a>
+      </nav>
+    </header>
+
+    <FilterBar label="Filter the record collection" targetId="complete-record-index" emptyStateId="record-index-empty">
+      <div class="filter-field filter-field--wide">
+        <label for="record-index-filter">Record or participant</label>
+        <input id="record-index-filter" type="search" data-filter-text placeholder="Filter record IDs or participant labels" autocomplete="off" />
+      </div>
+      <div class="filter-field">
+        <label for="record-index-actor">Threat actor</label>
+        <select id="record-index-actor" data-filter-actor>
+          <option value="">All actors</option>
+          {dataset.actors.map((actor) => <option value={actor.name.toLocaleLowerCase()}>{actor.name}</option>)}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="record-index-year">Record year</label>
+        <select id="record-index-year" data-filter-year>
+          <option value="">All years</option>
+          {dataset.years.map((year) => <option value={year}>{year}</option>)}
+        </select>
+      </div>
+    </FilterBar>
+
+    <div class="listing-toolbar">
+      <p><strong>Collection:</strong> {formatNumber(dataset.statistics.conversations)} items · snapshot {formatDate(dataset.sourceUpdatedAt)}</p>
+      <p class="directory-sort-links">
+        <span>Sort by:</span>
+        <button type="button" data-sort-table="complete-record-index" data-sort-key="date">Date</button>
+        <button type="button" data-sort-table="complete-record-index" data-sort-key="actor">Actor</button>
+        <button type="button" data-sort-table="complete-record-index" data-sort-key="record">Record ID</button>
+        <button type="button" data-sort-table="complete-record-index" data-sort-key="messages">Messages</button>
+      </p>
+    </div>
+
+    <DataTable conversations={dataset.conversations} caption="Complete negotiation record collection" id="complete-record-index" showActor />
+    <EmptyState id="record-index-empty" title="No matching records" message="No records match the current filters. Remove one before blaming the archive." hidden />
+  </article>
+  <script is:inline type="module" src="/scripts/tables.js"></script>
+</BaseLayout>

@@ -1,0 +1,231 @@
+---
+import EmptyState from "../../components/EmptyState.astro";
+import FilterBar from "../../components/FilterBar.astro";
+import GlobalSearch from "../../components/GlobalSearch.astro";
+import PageTabs from "../../components/PageTabs.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getDataset } from "../../lib/dataset";
+import { formatDateTime, formatNumber } from "../../lib/format";
+import {
+  formatSourceStatus,
+  getNegotiationActorSlugForFamily,
+  getRansomwareNotesDataset
+} from "../../lib/ransomware-notes";
+
+const notesDataset = getRansomwareNotesDataset();
+const negotiationDataset = getDataset();
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const familyGroups = alphabet
+  .map((letter) => ({
+    letter,
+    families: notesDataset.families.filter((family) => family.name.toLocaleUpperCase().startsWith(letter))
+  }))
+  .filter((group) => group.families.length > 0);
+const recentNotes = [...notesDataset.notes]
+  .sort((left, right) =>
+    right.importedAt.localeCompare(left.importedAt) ||
+    left.family.localeCompare(right.family) ||
+    left.filename.localeCompare(right.filename)
+  )
+  .slice(0, 12);
+const relatedByFamily = new Map(notesDataset.families.map((family) => {
+  const actorSlug = getNegotiationActorSlugForFamily(family.slug);
+  const actor = actorSlug
+    ? negotiationDataset.actors.find((candidate) => candidate.slug === actorSlug) ?? null
+    : null;
+  return [family.slug, actor];
+}));
+const formatSummary = Object.entries(notesDataset.statistics.formats)
+  .map(([extension, count]) => `${extension} (${formatNumber(count)})`)
+  .join(", ");
+---
+
+<BaseLayout
+  title="Ransomware notes"
+  description="Browse and search a static archive of ransomware notes collected by Zscaler ThreatLabz."
+  pagefindType="Research page"
+  pagefindCorpus="reference"
+>
+  <article class="knowledge-page notes-index-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Ransomware notes</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>Ransomware notes</h1>
+      <PageTabs kind="category" sourceHref={notesDataset.source.repository} informationHref="/attribution/#threatlabz-source-record" />
+      <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
+      <p class="page-lead">A static, family-organized view of ransom demands and instructions collected by Zscaler ThreatLabz. This corpus is browsed, counted, and searched separately from ransomware negotiation records.</p>
+      <nav class="page-meta" aria-label="Page tools">
+        <a href="/notes/search/">Search ransomware notes</a>
+        <a href="#family-directory-title">Browse families</a>
+        <a href="/attribution/#threatlabz-source-record">Dataset provenance</a>
+        <span>Snapshot {formatDateTime(new Date(notesDataset.source.snapshotAt))}</span>
+      </nav>
+    </header>
+
+    <aside class="archive-notice archive-notice--neutral" aria-labelledby="notes-attribution-title">
+      <h2 id="notes-attribution-title">Dataset attribution</h2>
+      <p>Original note files are from <a href={notesDataset.source.repository} rel="noreferrer">ThreatLabz/ransomware_notes</a>. ThreatLabz is the upstream collector; extortion.wiki independently generates this static archive view from a versioned local snapshot at commit <a class="mono" href={notesDataset.source.commitUrl} rel="noreferrer">{notesDataset.source.commit.slice(0, 12)}</a>. The upstream MIT notice is preserved in <a href="/attribution/#threatlabz-license-notice">Dataset and attribution</a>.</p>
+    </aside>
+
+    <section class="homepage-search content-section" aria-labelledby="notes-search-title">
+      <h2 id="notes-search-title">Search ransomware notes</h2>
+      <GlobalSearch
+        action="/notes/search/"
+        inputId="notes-index-query"
+        placeholder="Search note text, family, filename, addresses, or identifiers…"
+        buttonLabel="Search notes"
+        label="Search the ransomware-notes corpus"
+        prominent
+      />
+      <p class="interface-note">Search uses normalized plain text for excerpts. The exact archived source remains available on every note page, with URLs and markup kept inert.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="notes-overview-title">
+      <h2 id="notes-overview-title">Archive overview</h2>
+      <div class="data-table-region" tabindex="0" role="region" aria-label="Ransomware notes archive overview">
+        <table class="archive-table overview-table">
+          <caption>ThreatLabz ransomware-notes snapshot</caption>
+          <tbody>
+            <tr><th scope="row">Ransomware families</th><td>{formatNumber(notesDataset.statistics.families)}</td><th scope="row">Archived notes</th><td>{formatNumber(notesDataset.statistics.notes)}</td></tr>
+            <tr><th scope="row">Supported files</th><td>{formatNumber(notesDataset.statistics.supportedFiles)}</td><th scope="row">Skipped or malformed files</th><td>{formatNumber(notesDataset.statistics.skippedFiles)}</td></tr>
+            <tr><th scope="row">Supported formats</th><td colspan="3">{formatSummary}</td></tr>
+            <tr><th scope="row">Dataset snapshot</th><td>{formatDateTime(new Date(notesDataset.source.snapshotAt))}</td><th scope="row">Synchronized</th><td>{formatDateTime(new Date(notesDataset.source.importedAt))}</td></tr>
+            <tr><th scope="row">Upstream commit</th><td colspan="3"><a class="mono" href={notesDataset.source.commitUrl} rel="noreferrer">{notesDataset.source.commit}</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="family-index-title">
+      <h2 id="family-index-title">Alphabetical family index</h2>
+      <nav class="index-navigation" aria-label="Jump to ransomware family initial">
+        <span class="index-navigation__label">Contents</span>
+        {alphabet.map((letter) => {
+          const available = familyGroups.some((group) => group.letter === letter);
+          return available
+            ? <a href={"#note-families-" + letter}>{letter}</a>
+            : <span aria-disabled="true">{letter}</span>;
+        })}
+      </nav>
+      <div class="actor-category-index note-family-index">
+        {familyGroups.map((group) => (
+          <section id={"note-families-" + group.letter} aria-labelledby={"note-families-" + group.letter + "-title"}>
+            <h3 id={"note-families-" + group.letter + "-title"}>{group.letter}</h3>
+            <ul>
+              {group.families.map((family) => (
+                <li><a href={family.path}>{family.name}</a> <span>({formatNumber(family.supportedFiles)} notes)</span></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="recent-notes-title">
+      <div class="section-heading-row">
+        <h2 id="recent-notes-title">Recently imported notes</h2>
+        <span class="table-secondary">Synchronized {formatDateTime(new Date(notesDataset.source.importedAt))}</span>
+      </div>
+      <div class="data-table-region" tabindex="0" role="region" aria-label="Recently imported ransomware notes">
+        <table class="archive-table">
+          <caption>Twelve notes from the current import, ordered by family and filename</caption>
+          <thead><tr><th scope="col">Ransomware family</th><th scope="col">Original filename</th><th scope="col">Format</th><th scope="col">Archive ID</th></tr></thead>
+          <tbody>
+            {recentNotes.map((note) => (
+              <tr>
+                <td><a href={"/notes/" + note.familySlug + "/"}>{note.family}</a></td>
+                <th scope="row"><a class="mono" href={note.path}>{note.filename}</a></th>
+                <td>{note.extension}</td>
+                <td class="mono">{note.id}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="family-directory-title">
+      <h2 id="family-directory-title">Ransomware family directory</h2>
+      <FilterBar label="Filter ransomware families" targetId="notes-family-table" emptyStateId="notes-family-empty">
+        <div class="filter-field filter-field--wide">
+          <label for="notes-family-filter">Family, format, or source status</label>
+          <input id="notes-family-filter" type="search" data-filter-text placeholder="Filter the family directory" autocomplete="off" />
+        </div>
+      </FilterBar>
+      <div class="listing-toolbar">
+        <p><strong>Directory:</strong> {formatNumber(notesDataset.statistics.families)} families · {formatNumber(notesDataset.statistics.notes)} notes</p>
+      </div>
+      <div class="data-table-region" tabindex="0" role="region" aria-label="Sortable ransomware family directory">
+        <table class="archive-table data-table" id="notes-family-table" data-sortable-table>
+          <caption>Ransomware families represented in the ThreatLabz snapshot</caption>
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="family">Ransomware family</button></th>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="notes">Archived notes</button></th>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="formats">File formats</button></th>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="related">Related negotiations</button></th>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="status">Source status</button></th>
+            </tr>
+          </thead>
+          <tbody>
+            {notesDataset.families.map((family) => {
+              const actor = relatedByFamily.get(family.slug) ?? null;
+              return (
+                <tr
+                  data-table-row
+                  data-family={family.name.toLocaleLowerCase()}
+                  data-notes={family.supportedFiles}
+                  data-formats={family.formats.join(" ")}
+                  data-related={actor?.conversations.length ?? 0}
+                  data-status={family.sourceStatus}
+                  data-search={[family.name, family.formats.join(" "), family.sourceStatus].join(" ").toLocaleLowerCase()}
+                >
+                  <th scope="row"><a href={family.path}>{family.name}</a></th>
+                  <td class="mono">{formatNumber(family.supportedFiles)}</td>
+                  <td>{family.formats.length > 0 ? family.formats.join(", ") : <span class="table-secondary">No supported format</span>}</td>
+                  <td>
+                    {actor
+                      ? <a href={actor.path}>{formatNumber(actor.conversations.length)} records</a>
+                      : <span class="table-secondary">No mapped actor</span>}
+                  </td>
+                  <td>{formatSourceStatus(family.sourceStatus)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <EmptyState id="notes-family-empty" title="No matching families" message="No ransomware families match the current directory filter." hidden />
+    </section>
+  </article>
+
+  <div slot="right-rail" class="rail-stack">
+    <section class="metadata-panel" aria-labelledby="notes-dataset-information-title">
+      <h2 id="notes-dataset-information-title">Ransomware notes</h2>
+      <table class="metadata-table">
+        <caption class="visually-hidden">Ransomware notes dataset information</caption>
+        <tbody>
+          <tr><th scope="row">Families</th><td>{formatNumber(notesDataset.statistics.families)}</td></tr>
+          <tr><th scope="row">Notes</th><td>{formatNumber(notesDataset.statistics.notes)}</td></tr>
+          <tr><th scope="row">Skipped</th><td>{formatNumber(notesDataset.statistics.skippedFiles)}</td></tr>
+          <tr><th scope="row">Collector</th><td>Zscaler ThreatLabz</td></tr>
+          <tr><th scope="row">License</th><td>{notesDataset.source.license.spdx}</td></tr>
+          <tr><th scope="row">Snapshot</th><td>{formatDateTime(new Date(notesDataset.source.snapshotAt))}</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <nav class="rail-page-tools" aria-labelledby="notes-tools-title">
+      <h2 id="notes-tools-title">Tools</h2>
+      <ul>
+        <li><a href="/notes/search/">Search ransomware notes</a></li>
+        <li><a href="#family-directory-title">Family directory</a></li>
+        <li><a href="/records/">Negotiation records</a></li>
+        <li><a href="/attribution/#threatlabz-source-record">Dataset attribution</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <script is:inline type="module" src="/scripts/tables.js"></script>
+</BaseLayout>

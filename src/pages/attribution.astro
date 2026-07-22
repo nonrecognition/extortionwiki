@@ -1,0 +1,134 @@
+---
+import license from "../../LICENSE?raw";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageTabs from "../components/PageTabs.astro";
+import { getDataset } from "../lib/dataset";
+import { formatDateTime, formatNumber } from "../lib/format";
+import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+
+const dataset = getDataset();
+const notesDataset = getRansomwareNotesDataset();
+---
+
+<BaseLayout title="Dataset and attribution" description="Provenance, snapshots, processing boundaries, and preserved license terms for both extortion.wiki primary corpora.">
+  <article class="knowledge-page article-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Dataset</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1 data-pagefind-meta="title">Dataset and attribution</h1>
+      <PageTabs kind="article" informationHref="#source-record" />
+      <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
+      <p class="page-lead">extortion.wiki provides independent static browsing interfaces for two separately sourced corpora: Casualtek/Ransomchats negotiations and Zscaler ThreatLabz ransomware notes. Attribution, snapshots, validation, routes, search filters, and statistics remain corpus-specific.</p>
+      <nav class="page-meta" aria-label="Page tools">
+        <a href="#source-record">Ransomchats source</a>
+        <a href="#threatlabz-source-record">ThreatLabz notes source</a>
+        <a href="#license-notice">Preserved licenses</a>
+      </nav>
+    </header>
+
+    <div class="article-body article-body--wide">
+      <section id="source-record">
+        <h2>Ransomchats source record</h2>
+        <div class="data-table-region" tabindex="0" role="region" aria-label="Ransomchats dataset provenance">
+          <table class="archive-table definition-table">
+            <caption>Ransomware negotiation dataset provenance</caption>
+            <tbody>
+              <tr><th scope="row">Dataset</th><td><a href="https://github.com/Casualtek/Ransomchats" rel="noreferrer">Casualtek/Ransomchats on GitHub</a></td></tr>
+              <tr><th scope="row">Maintainer</th><td>Valéry Marchive</td></tr>
+              <tr><th scope="row">Snapshot</th><td>{formatDateTime(dataset.sourceUpdatedAt)}</td></tr>
+              <tr><th scope="row">License</th><td>MIT License</td></tr>
+              <tr><th scope="row">Archive size</th><td>{formatNumber(dataset.statistics.actors)} actors · {formatNumber(dataset.statistics.conversations)} negotiations · {formatNumber(dataset.statistics.messages)} messages</td></tr>
+              <tr><th scope="row">Local handling</th><td>Parsed, validated, and normalized during the static build; transcript messages retain their source-array order and text.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Casualtek/Ransomchats collects real-world ransomware negotiations for public research and documents its approach to victim anonymization in the upstream repository.</p>
+      </section>
+
+      <section id="threatlabz-source-record">
+        <h2>ThreatLabz ransomware-notes source record</h2>
+        <div class="data-table-region" tabindex="0" role="region" aria-label="ThreatLabz ransomware-notes dataset provenance">
+          <table class="archive-table definition-table">
+            <caption>Ransomware notes dataset provenance</caption>
+            <tbody>
+              <tr><th scope="row">Dataset</th><td><a href={notesDataset.source.repository} rel="noreferrer">ThreatLabz/ransomware_notes on GitHub</a></td></tr>
+              <tr><th scope="row">Upstream collector</th><td>Zscaler ThreatLabz</td></tr>
+              <tr><th scope="row">Snapshot commit</th><td><a class="mono" href={notesDataset.source.commitUrl} rel="noreferrer">{notesDataset.source.commit}</a></td></tr>
+              <tr><th scope="row">Dataset snapshot</th><td>{formatDateTime(new Date(notesDataset.source.snapshotAt))}</td></tr>
+              <tr><th scope="row">Synchronized</th><td>{formatDateTime(new Date(notesDataset.source.importedAt))}</td></tr>
+              <tr><th scope="row">License</th><td>{notesDataset.source.license.spdx}; {notesDataset.source.license.copyright}</td></tr>
+              <tr><th scope="row">Archive size</th><td>{formatNumber(notesDataset.statistics.families)} families · {formatNumber(notesDataset.statistics.notes)} notes · {formatNumber(notesDataset.statistics.skippedFiles)} skipped source file</td></tr>
+              <tr><th scope="row">Local snapshot</th><td class="mono">{notesDataset.source.localSnapshotPath}</td></tr>
+              <tr><th scope="row">Local handling</th><td>Imported by a reproducible synchronization script, stored as a versioned local snapshot, hash-verified, and rendered only as escaped text.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The ransomware notes originate from <a href={notesDataset.source.repository} rel="noreferrer">ThreatLabz/ransomware_notes</a>. ThreatLabz is the upstream collector. extortion.wiki did not create or originally collect these files; it independently generates a static archive view from the commit-pinned local snapshot.</p>
+        <p>Ransomware notes form a separate corpus from the negotiation dataset. Note families and note files are not added to threat-actor, negotiation, or message totals, and negotiation records are not added to note statistics.</p>
+      </section>
+
+      <section id="citation-boundary">
+        <h2>Attribution boundary</h2>
+        <p>extortion.wiki does not claim authorship of the transcripts, ransomware notes, upstream parsers, indexes, redactions, or source collection. Cite the applicable upstream repository alongside the stable internal archive URL. Cross-links between a note family and a negotiation actor exist only when the explicit alias mapping records that relationship.</p>
+      </section>
+
+      <section id="normalization-record">
+        <h2>Archive processing</h2>
+        <p>Ransomchats JSON is parsed and normalized for transcript presentation. ThreatLabz files are copied byte-for-byte into a local source snapshot, decoded into a separate presentation field, hashed with SHA-256, and normalized separately for search. Original note content is never emitted as executable HTML; even HTML and HTA files appear as escaped source text.</p>
+        <p>The production build requires no runtime GitHub fetch. The <a href="/methodology/">methodology</a> describes the static document and search boundaries.</p>
+      </section>
+
+      <section id="limitations">
+        <h2>Known limitations</h2>
+        <p>Both upstream corpora vary in naming, dates, structure, and completeness. A source family label is not independent attribution. A cross-corpus alias is a navigation aid, not proof that similarly named operations share operators, infrastructure, or history.</p>
+      </section>
+
+      <section id="license-notice">
+        <h2>Preserved Ransomchats license notice</h2>
+        <pre class="license-text" data-pagefind-ignore="all">{license.trim()}</pre>
+      </section>
+
+      <section id="threatlabz-license-notice">
+        <h2>Preserved ThreatLabz license and copyright notice</h2>
+        <p>The upstream license file is included in the versioned snapshot without alteration. Its copyright notice is <strong>{notesDataset.source.license.copyright}</strong>.</p>
+        <pre class="license-text" data-pagefind-ignore="all">{notesDataset.source.license.text.trim()}</pre>
+      </section>
+
+      <section id="revision-record">
+        <h2>Revision information</h2>
+        <p>Negotiation routes and statistics are recalculated from the validated Ransomchats data during production builds. Ransomware-note routes and statistics are generated from the commit-pinned ThreatLabz snapshot by <span class="mono">scripts/sync-ransomware-notes.mjs</span> and verified offline before rendering.</p>
+      </section>
+    </div>
+  </article>
+
+  <div slot="right-rail" class="rail-stack">
+    <nav class="rail-page-tools" aria-labelledby="dataset-tools-title">
+      <h2 id="dataset-tools-title">Tools</h2>
+      <ul>
+        <li><a href="#source-record">Ransomchats source record</a></li>
+        <li><a href="#threatlabz-source-record">ThreatLabz source record</a></li>
+        <li><a href="#license-notice">Ransomchats license</a></li>
+        <li><a href="#threatlabz-license-notice">ThreatLabz license</a></li>
+        <li><a href="/records/">Browse negotiations</a></li>
+        <li><a href="/notes/">Browse ransomware notes</a></li>
+        <li><a href="/methodology/">Archive methodology</a></li>
+      </ul>
+    </nav>
+    <section class="metadata-panel" aria-labelledby="dataset-information-title">
+      <h2 id="dataset-information-title">Corpus information</h2>
+      <table class="metadata-table">
+        <caption class="visually-hidden">Primary corpus information</caption>
+        <tbody>
+          <tr><th scope="row">Primary corpora</th><td>2</td></tr>
+          <tr><th scope="row">Negotiations</th><td>{formatNumber(dataset.statistics.conversations)}</td></tr>
+          <tr><th scope="row">Messages</th><td>{formatNumber(dataset.statistics.messages)}</td></tr>
+          <tr><th scope="row">Ransomware notes</th><td>{formatNumber(notesDataset.statistics.notes)}</td></tr>
+          <tr><th scope="row">Note families</th><td>{formatNumber(notesDataset.statistics.families)}</td></tr>
+          <tr><th scope="row">Validation</th><td>Zod and offline integrity checks</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</BaseLayout>

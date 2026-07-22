@@ -1,0 +1,141 @@
+---
+import DataTable from "../../../components/DataTable.astro";
+import EmptyState from "../../../components/EmptyState.astro";
+import FilterBar from "../../../components/FilterBar.astro";
+import PageTabs from "../../../components/PageTabs.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import type { Actor } from "../../../lib/dataset";
+import { getDataset } from "../../../lib/dataset";
+import { formatDate, formatNumber } from "../../../lib/format";
+import { getRansomwareNoteFamilyForActor } from "../../../lib/ransomware-notes";
+
+export function getStaticPaths() {
+  return getDataset().actors.map((actor) => ({ params: { actor: actor.slug }, props: { actor } }));
+}
+
+interface Props {
+  actor: Actor;
+}
+
+const { actor } = Astro.props;
+const dataset = getDataset();
+const actorPosition = dataset.actors.findIndex((candidate) => candidate.slug === actor.slug);
+const previousActor = actorPosition > 0 ? dataset.actors[actorPosition - 1] ?? null : null;
+const nextActor = actorPosition >= 0 && actorPosition < dataset.actors.length - 1
+  ? dataset.actors[actorPosition + 1] ?? null
+  : null;
+const noteFamily = getRansomwareNoteFamilyForActor(actor.slug);
+const years = [...new Set(actor.conversations.map((conversation) => conversation.year))]
+  .sort((a, b) => a === "Unknown" ? 1 : b === "Unknown" ? -1 : Number(b) - Number(a));
+const numericYears = years.filter((year) => year !== "Unknown");
+const datedCount = actor.conversations.filter((conversation) => conversation.date !== null).length;
+---
+
+<BaseLayout title={actor.name} description={"Source-attributed threat actor collection and negotiation record index for " + actor.name + "."}>
+  <article class="knowledge-page actor-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li><a href="/actors/">Threat actors</a></li><li aria-current="page">{actor.name}</li></ol>
+    </nav>
+
+    <header class="page-header">
+    <span class="visually-hidden" data-pagefind-meta="actor">{actor.name}</span>
+      <h1>{actor.name}</h1>
+      <PageTabs kind="category" sourceHref="https://github.com/Casualtek/Ransomchats" informationHref="/attribution/" />
+      <p class="site-origin">From extortion.wiki, the ransomware negotiation research archive</p>
+      <p class="page-lead">Negotiation records classified under {actor.name} in the current Ransomchats snapshot. This page indexes the source label; it does not independently verify attribution.</p>
+      <nav class="page-meta actor-pagination" aria-label="Adjacent actors">
+        {previousActor ? <a href={previousActor.path} rel="prev">← {previousActor.name}</a> : <span>Beginning of index</span>}
+        <a href="/actors/">Threat actor directory</a>
+        {nextActor ? <a href={nextActor.path} rel="next">{nextActor.name} →</a> : <span>End of index</span>}
+      </nav>
+    </header>
+
+    <p class="archive-notice archive-notice--neutral">Classification follows the source dataset. Metadata is useful. It is not testimony.</p>
+    {noteFamily && noteFamily.notes.length > 0 && (
+      <section class="content-section actor-note-crosslink" aria-labelledby="actor-ransomware-notes-title">
+        <div class="section-heading-row">
+          <h2 id="actor-ransomware-notes-title">Ransomware notes</h2>
+          <a href={noteFamily.path}>Browse {noteFamily.name} notes</a>
+        </div>
+        <p>The explicit archive alias mapping connects this Ransomchats actor label to the ThreatLabz family <strong>{noteFamily.name}</strong>. Its {formatNumber(noteFamily.notes.length)} archived {noteFamily.notes.length === 1 ? "note is" : "notes are"} counted and searched separately from the negotiation records below.</p>
+      </section>
+    )}
+
+    <section class="content-section actor-search-section" aria-labelledby="actor-message-search-title">
+      <h2 id="actor-message-search-title">Search within this collection</h2>
+      <form class="actor-message-search" action="/search/" method="get" role="search">
+        <label for={"actor-message-query-" + actor.slug}>Search {actor.name} transcript messages</label>
+        <div>
+          <input id={"actor-message-query-" + actor.slug} name="q" type="search" placeholder="Enter words or phrases" required />
+          <input name="actor" type="hidden" value={actor.name} />
+          <input name="corpus" type="hidden" value="negotiation" />
+          <button type="submit">Search these records</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="content-section" aria-labelledby="actor-records-title">
+      <h2 id="actor-records-title">Negotiation records</h2>
+      <FilterBar label={"Filter " + actor.name + " records"} targetId="actor-record-table" emptyStateId="actor-record-empty">
+        <div class="filter-field filter-field--wide">
+          <label for="actor-record-filter">Record or participant</label>
+          <input id="actor-record-filter" type="search" data-filter-text placeholder="Filter record IDs or participants" autocomplete="off" />
+        </div>
+        <div class="filter-field">
+          <label for="actor-record-year">Year</label>
+          <select id="actor-record-year" data-filter-year>
+            <option value="">All years</option>
+            {years.map((year) => <option value={year}>{year}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="actor-record-from">From</label>
+          <select id="actor-record-from" data-filter-from>
+            <option value="">Any year</option>
+            {[...numericYears].reverse().map((year) => <option value={year}>{year}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="actor-record-to">To</label>
+          <select id="actor-record-to" data-filter-to>
+            <option value="">Any year</option>
+            {numericYears.map((year) => <option value={year}>{year}</option>)}
+          </select>
+        </div>
+      </FilterBar>
+      <div class="listing-toolbar">
+        <p><strong>Collection:</strong> {formatNumber(actor.conversations.length)} records · {formatNumber(actor.messageCount)} messages</p>
+      </div>
+      <DataTable conversations={actor.conversations} caption={actor.name + " negotiation record collection"} id="actor-record-table" />
+      <EmptyState id="actor-record-empty" title="No matching records" message="No records match the current filters. Remove one before blaming the archive." hidden />
+    </section>
+  </article>
+
+  <div slot="right-rail" class="rail-stack">
+    <section class="metadata-panel" aria-labelledby="actor-information-title">
+      <h2 id="actor-information-title">{actor.name}</h2>
+      <table class="metadata-table">
+        <caption class="visually-hidden">Actor archive information</caption>
+        <tbody>
+          <tr><th scope="row">Archive type</th><td>Threat actor collection</td></tr>
+          <tr><th scope="row">Records</th><td>{formatNumber(actor.conversations.length)}</td></tr>
+          <tr><th scope="row">Messages</th><td>{formatNumber(actor.messageCount)}</td></tr>
+          <tr><th scope="row">Earliest record</th><td>{formatDate(actor.firstDate)}</td></tr>
+          <tr><th scope="row">Latest record</th><td>{formatDate(actor.latestDate)}</td></tr>
+          <tr><th scope="row">Dated coverage</th><td>{formatNumber(datedCount)} of {formatNumber(actor.conversations.length)}</td></tr>
+          <tr><th scope="row">Participants</th><td>{actor.parties.join(", ")}</td></tr>
+          <tr><th scope="row">Ransomware notes</th><td>{noteFamily && noteFamily.notes.length > 0 ? <a href={noteFamily.path}>{formatNumber(noteFamily.notes.length)} notes</a> : "No explicit mapping"}</td></tr>
+          <tr><th scope="row">Source</th><td><a href="/attribution/">Ransomchats</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="rail-section" aria-labelledby="actor-page-info-title">
+      <h2 id="actor-page-info-title">Page information</h2>
+      <p>Archive slug</p>
+      <code>{actor.slug}</code>
+      <p>Counts reflect the validated static dataset snapshot.</p>
+    </section>
+  </div>
+
+  <script is:inline type="module" src="/scripts/tables.js"></script>
+</BaseLayout>

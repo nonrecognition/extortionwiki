@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240" role="img" aria-labelledby="title description">
+  <title id="title">Identity not publicly verified</title>
+  <desc id="description">A neutral archive fallback silhouette, not a depiction of a real person.</desc>
+  <rect width="400" height="240" fill="#f1f0ec"/>
+  <path d="M0 0h400v240H0z" fill="none" stroke="#a2a09a"/>
+  <circle cx="200" cy="78" r="34" fill="#292927"/>
+  <path d="M132 177c0-39 30-65 68-65s68 26 68 65v15H132z" fill="#292927"/>
+  <path d="M36 205h328" stroke="#a2a09a"/>
+  <text x="200" y="224" fill="#55534f" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" letter-spacing="1.3">ARCHIVE FALLBACK · IDENTITY UNVERIFIED</text>
+</svg>

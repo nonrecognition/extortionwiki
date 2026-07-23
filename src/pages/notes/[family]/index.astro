@@ -6,6 +6,7 @@ import PageTabs from "../../../components/PageTabs.astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { getDataset } from "../../../lib/dataset";
 import { formatDateTime, formatNumber } from "../../../lib/format";
+import { getActorLineageView } from "../../../lib/lineage/load";
 import {
   formatNoteFormat,
   formatSourceStatus,
@@ -39,6 +40,7 @@ const actorSlug = getNegotiationActorSlugForFamily(family.slug);
 const relatedActor = actorSlug
   ? negotiationDataset.actors.find((actor) => actor.slug === actorSlug) ?? null
   : null;
+const lineageView = actorSlug ? getActorLineageView(actorSlug) : null;
 const familyIssues = notesDataset.issues.filter((issue) => issue.sourcePath.split("/")[0] === family.sourceDirectory);
 const skippedIssues = familyIssues.filter((issue) => issue.severity === "skipped");
 const sourceFamilyUrl = notesDataset.source.repository + "/tree/" + notesDataset.source.commit + "/" + encodeURIComponent(family.sourceDirectory);
@@ -128,6 +130,7 @@ const citation = [
           <a href={relatedActor.path}>Threat actor page: {relatedActor.name}</a>
         </div>
         <p>An explicit archive alias maps the ThreatLabz family <strong>{family.name}</strong> to the Ransomchats actor label <strong>{relatedActor.name}</strong>. Note and negotiation counts remain separate.</p>
+        {lineageView && <p><strong>Canonical lineage:</strong> {lineageView.actor.canonicalName}. <a href={`/actors/${actorSlug}/#actor-lineage-title`}>View aliases, timeline, evidence, and confidence notes</a>.</p>}
         <DataTable conversations={relatedActor.conversations} caption={"Negotiation records explicitly mapped to " + family.name} id={"family-negotiations-" + family.slug} />
       </section>
     )}
@@ -166,6 +169,7 @@ const citation = [
           <tr><th scope="row">Skipped files</th><td>{formatNumber(family.skippedFiles)}</td></tr>
           <tr><th scope="row">Source status</th><td>{formatSourceStatus(family.sourceStatus)}</td></tr>
           <tr><th scope="row">Related negotiations</th><td>{relatedActor ? formatNumber(relatedActor.conversations.length) : "No explicit mapping"}</td></tr>
+          <tr><th scope="row">Actor lineage</th><td>{lineageView && actorSlug ? <a href={`/actors/${actorSlug}/#actor-lineage-title`}>{lineageView.actor.canonicalName}</a> : "No curated mapping"}</td></tr>
         </tbody>
       </table>
     </section>
@@ -174,6 +178,7 @@ const citation = [
       <ul>
         <li><a href="#family-notes-title">Archived notes</a></li>
         {relatedActor && <li><a href="#family-negotiations-title">Negotiation records</a></li>}
+        {lineageView && actorSlug && <li><a href={`/actors/${actorSlug}/#actor-lineage-title`}>Actor lineage</a></li>}
         <li><a href="#family-provenance">Dataset provenance</a></li>
         <li><a href="/notes/search/">Search ransomware notes</a></li>
       </ul>

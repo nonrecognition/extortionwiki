@@ -1,0 +1,56 @@
+---
+import { getMediaForActor, selectPreferredMedia } from "../lib/media/load";
+import DocumentaryImage from "./DocumentaryImage.astro";
+import FallbackMediaVisual from "./FallbackMediaVisual.astro";
+
+interface Props {
+  actorId: string | null;
+  actorName: string;
+}
+
+const { actorId, actorName } = Astro.props;
+const priority = new Map([
+  ["identified-person", 0],
+  ["wanted-poster", 0],
+  ["reward-poster", 0],
+  ["seizure-banner", 1],
+  ["infrastructure-screenshot", 2],
+  ["historical-branding", 2],
+  ["indictment-preview", 3],
+  ["sanctions-preview", 3],
+  ["timeline-event", 3],
+  ["advisory-preview", 4],
+  ["actor-lead", 5]
+]);
+const media = (actorId ? getMediaForActor(actorId) : [])
+  .sort((left, right) =>
+    (priority.get(left.imageRole) ?? 9) - (priority.get(right.imageRole) ?? 9) ||
+    (right.publishedAt ?? "").localeCompare(left.publishedAt ?? "") ||
+    left.id.localeCompare(right.id)
+  );
+const selection = selectPreferredMedia(media);
+const lead = selection.kind === "documentary" ? selection.media : null;
+const fallback = selection.kind === "fallback" ? selection.media : null;
+const related = media.slice(1, 3);
+---
+
+<section class="actor-documentary-media" aria-labelledby="actor-documentary-media-title" data-pagefind-ignore="all">
+  <h3 id="actor-documentary-media-title">Documentary media</h3>
+  {lead ? (
+    <div class="actor-media-gallery">
+      <DocumentaryImage media={lead} primary />
+      {related.length > 0 && (
+        <details class="actor-media-more">
+          <summary>{related.length} additional reviewed record{related.length === 1 ? "" : "s"}</summary>
+          <div class="actor-media-more__grid">
+            {related.map((record) => <DocumentaryImage media={record} compact />)}
+          </div>
+        </details>
+      )}
+    </div>
+  ) : fallback ? (
+    <div class="documentary-media-fallback" role="note" aria-label={`No actor-specific documentary image is published for ${actorName}`}>
+      <FallbackMediaVisual media={fallback} />
+    </div>
+  ) : null}
+</section>

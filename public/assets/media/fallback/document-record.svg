@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240" role="img" aria-labelledby="title description">
+  <title id="title">Document record fallback</title>
+  <desc id="description">A neutral archive document classification icon, not an official document preview.</desc>
+  <rect width="400" height="240" fill="#f1f0ec"/>
+  <path d="M0 0h400v240H0z" fill="none" stroke="#a2a09a"/>
+  <path d="M143 36h78l36 36v123H143z" fill="#fff" stroke="#292927" stroke-width="2"/>
+  <path d="M221 36v36h36" fill="none" stroke="#292927" stroke-width="2"/>
+  <path d="M163 101h74M163 121h74M163 141h58M163 161h66" stroke="#77746e" stroke-width="4"/>
+  <text x="200" y="222" fill="#55534f" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" letter-spacing="1.3">ARCHIVE FALLBACK · DOCUMENT RECORD</text>
+</svg>

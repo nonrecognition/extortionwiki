@@ -5,6 +5,12 @@ const projectRoot = process.cwd();
 const distRoot = resolve(projectRoot, "dist");
 const notesDataset = JSON.parse(readFileSync(resolve(projectRoot, "data/generated/ransomware-notes.json"), "utf8"));
 const siteUpdates = JSON.parse(readFileSync(resolve(projectRoot, "data/site-updates.json"), "utf8"));
+const lineageActors = JSON.parse(readFileSync(resolve(projectRoot, "data/lineage/actors.json"), "utf8"));
+const lineageRelationships = JSON.parse(readFileSync(resolve(projectRoot, "data/lineage/relationships.json"), "utf8"));
+const lineageEvents = JSON.parse(readFileSync(resolve(projectRoot, "data/lineage/events.json"), "utf8"));
+const lineageSources = JSON.parse(readFileSync(resolve(projectRoot, "data/lineage/sources.json"), "utf8"));
+const actorMedia = JSON.parse(readFileSync(resolve(projectRoot, "data/media/actor-media.json"), "utf8"));
+const negotiationIndex = JSON.parse(readFileSync(resolve(projectRoot, "chat_index.json"), "utf8"));
 const failures = [];
 
 function filesBelow(directory) {
@@ -54,7 +60,8 @@ const noteFamilyFiles = notesDataset.families.map((family) =>
   join(distRoot, ...family.path.replace(/^\//, "").split("/").filter(Boolean), "index.html")
 );
 const noteDetailNames = new Set(noteDetailFiles.map((file) => relative(distRoot, file)));
-const expectedHtmlPages = 279 + notesDataset.statistics.notes + notesDataset.statistics.families + 2;
+const lineageOnlyActors = lineageActors.actors.filter((actor) => !actor.archiveActorSlug);
+const expectedHtmlPages = 279 + notesDataset.statistics.notes + notesDataset.statistics.families + 2 + 1 + lineageOnlyActors.length;
 const transcriptFiles = htmlFiles.filter((file) => relative(distRoot, file).startsWith(`negotiations${sep}`));
 let sourceLinkedTranscripts = 0;
 let multiParagraphMessages = 0;
@@ -73,6 +80,10 @@ assert(existsSync(join(distRoot, "notes", "search", "index.html")), "ransomware-
 assert(existsSync(join(distRoot, "about", "index.html")), "about route is missing");
 assert(existsSync(join(distRoot, "contact", "index.html")), "contact route is missing");
 assert(existsSync(join(distRoot, "updates", "index.html")), "updates route is missing");
+assert(existsSync(join(distRoot, "lineage", "index.html")), "actor-lineage directory route is missing");
+for (const actor of lineageOnlyActors) {
+  assert(existsSync(join(distRoot, "lineage", actor.actorSlug, "index.html")), `lineage-only route is missing: ${actor.actorSlug}`);
+}
 assert(existsSync(join(distRoot, "assets", "team", "pjx.webp")), "pjx maintainer portrait is missing");
 assert(existsSync(join(distRoot, "assets", "team", "82dd1dc2b5d6.webp")), "82dd1dc2b5d6 maintainer portrait is missing");
 assert(existsSync(join(distRoot, "images", "maintainers", "you.jpg")), "you maintainer portrait is missing");
@@ -88,17 +99,22 @@ assert(!existsSync(resolve(projectRoot, "public/favicon.svg")), "obsolete genera
 assertContains("index.html", ["extortion.wiki", "site-identity__logo", "src=\"/assets/branding/extortion-wiki-logo.png\"", "alt=\"extortion.wiki logo\"", "global-header", "site-sidebar", "page-header--home", "archive-collections-title", "Ransomware notes", "overview-table", "recent-records", "actor-category-index", "Archive updates"]);
 assertContains(join("records", "index.html"), ["record-index-filter", "record-index-actor", "complete-record-index", "directory-sort-links"]);
 assertContains(join("actors", "index.html"), ["index-navigation", "actor-directory-filter", "actor-directory-table", "Dataset coverage"]);
-assertContains(join("actors", "akira", "index.html"), ["actor-pagination", "actor-ransomware-notes-title", "Browse Akira notes", "actor-message-query-akira", "actor-record-from", "actor-record-table", "metadata-panel"]);
+assertContains(join("actors", "akira", "index.html"), ["actor-pagination", "actor-lineage-title", "actor-lineage-aliases-title", "actor-lineage-timeline-title", "actor-lineage-relationships-title", "media-cisa-akira-advisory", "documentary excerpt reviewed", "lineage-event-card", "actor-ransomware-notes-title", "Browse Akira notes", "actor-message-query-akira", "actor-record-from", "actor-record-table", "metadata-panel"]);
+assertContains(join("actors", "lockbit3-0", "index.html"), ["ABCD ransomware", "Predecessor", "Operation Cronos", "High confidence", "source-cisa-lockbit-2023", "media-fbi-matveev-wanted", "media-nca-lockbit-cronos-seizure", "status: wanted"]);
+assertContains(join("actors", "qilin", "index.html"), ["Agenda", "event-qilin-rebrand", "G1050", "Water Galura", "MITRE ATT&amp;CK 19.1", "media-hhs-qilin-advisory"]);
 assertContains(join("negotiations", "lockbit3-0", "royalmailgroup-com", "index.html"), ["page-metadata-rail", "transcript-document", "record-metadata-table", "archived-message", "transcript-message-victim", "data-copy-citation", "data-print-transcript", "Open source JSON"]);
+assertContains(join("negotiations", "lockbit3-0", "royalmailgroup-com", "index.html"), ["record-lineage-context-title", "Canonical lineage", "data-pagefind-meta=\"canonical-actor\"", "View actor timeline"]);
 assertContains(join("search", "index.html"), ["search-interface", "corpus-filter", "actor-filter", "year-filter", "family-filter", "format-filter", "archive-search-results"]);
 assertContains(join("notes", "index.html"), ["notes-search-title", "notes-overview-title", "family-index-title", "recent-notes-title", "notes-family-table", "ThreatLabz/ransomware_notes"]);
 assertContains(join("notes", "search", "index.html"), ["data-fixed-corpus=\"ransomware-note\"", "family-filter", "format-filter", "archive-search-results"]);
 assertContains(join("notes", "akira", "index.html"), ["family-notes-title", "family-negotiations-title", "family-provenance", "akira_readme.txt"]);
-assertContains(join("notes", "akira", "akira-readme-txt", "index.html"), ["note-source-viewer", "note-akira-akira-readme-txt", "data-pagefind-filter=\"corpus\"", "ransomware-note", "Related negotiation records", "Stable internal citation"]);
-assertContains(join("methodology", "index.html"), ["article-page", "article-body", "rail-page-tools", "metadata-panel"]);
+assertContains(join("notes", "akira", "akira-readme-txt", "index.html"), ["note-source-viewer", "note-akira-akira-readme-txt", "data-pagefind-filter=\"corpus\"", "ransomware-note", "data-pagefind-meta=\"canonical-actor\"", "note-lineage-context-title", "Related negotiation records", "Stable internal citation"]);
+assertContains(join("lineage", "index.html"), ["Actor lineage &amp; alias timeline", "documented-timeline", "lineage-card-timeline", "lineage-event-card__media", "actor-lineage-index", "relationship-directory", "data-lineage-filters", "Confidence model", "Evidence-only entity", "relationship-darkside-blackmatter-possible-rebrand"]);
+assertContains(join("lineage", "abcd-ransomware", "index.html"), ["ABCD ransomware", "actor-lineage-title", "Successor", "LockBit", "source-cisa-lockbit-2023", "media-cisa-lockbit-advisory"]);
+assertContains(join("methodology", "index.html"), ["article-page", "article-body", "lineage-evidence", "media-review", "documentary-excerpt-reviewed", "unknown-person.png", "universal fallback", "rail-page-tools", "metadata-panel"]);
 assertContains(join("about", "index.html"), ["about-page", "maintainer-gallery", "wiki-thumbnail", "pjx.webp", "82dd1dc2b5d6.webp", "you.jpg", "Archive maintainer, technically", "A person pointing at themselves"]);
 assertContains(join("contact", "index.html"), ["Contact us", "Contact via Session", "data-copy-session-id", "05b56c4c050234e772b73f08f27eb2f56a3e5c74d952e23e6b8e2fdebf9102d30a", "Only official contact channel", "/scripts/contact.js"]);
-assertContains(join("updates", "index.html"), ["Updates and changelog", "changelog-policy", "update-log", "changelog-entry", "data/site-updates.json", "Public changelog introduced", "Ransomware notes added as a first-class archive"]);
+assertContains(join("updates", "index.html"), ["Updates and changelog", "changelog-policy", "update-log", "changelog-entry", "data/site-updates.json", "Actor lineage and alias timeline introduced", "Public changelog introduced", "Ransomware notes added as a first-class archive"]);
 const updatesHtml = readFileSync(join(distRoot, "updates", "index.html"), "utf8");
 const renderedUpdateEntries = (updatesHtml.match(/class="changelog-entry"/g) ?? []).length;
 assert(renderedUpdateEntries === siteUpdates.entries.length, "updates route does not render every manifest entry");
@@ -106,7 +122,7 @@ for (const entry of siteUpdates.entries) {
   assert(updatesHtml.includes(`id="${entry.id}"`), "updates route is missing entry anchor " + entry.id);
 }
 
-assertContains(join("attribution", "index.html"), ["threatlabz-source-record", "ThreatLabz/ransomware_notes", notesDataset.source.commit, "threatlabz-license-notice", "Copyright (c) 2022 Zscaler ThreatLabz"]);
+assertContains(join("attribution", "index.html"), ["threatlabz-source-record", "ThreatLabz/ransomware_notes", notesDataset.source.commit, "lineage-source-record", `${lineageActors.actors.length}`, `${lineageRelationships.relationships.length}`, `${lineageEvents.events.length}`, `${lineageSources.sources.length}`, "Approved media", "Local fallback assets", "documentary-excerpt-reviewed", "threatlabz-license-notice", "Copyright (c) 2022 Zscaler ThreatLabz"]);
 const babukTranscript = readFileSync(join(distRoot, "negotiations", "babuk", "20210428", "index.html"), "utf8");
 const paragraphTranscript = readFileSync(join(distRoot, "negotiations", "pear", "20250720", "index.html"), "utf8");
 const hashTranscript = readFileSync(join(distRoot, "negotiations", "hive", "20211113", "index.html"), "utf8");
@@ -176,6 +192,12 @@ assert(pagesCss.includes(".changelog-entry"), "changelog entry styles are missin
 assert(pagesCss.includes("grid-template-columns: 8rem minmax(0, 1fr)"), "desktop changelog layout is missing");
 assert(/@media \(max-width: 46rem\)[\s\S]*?\.changelog-change/.test(responsiveCss), "responsive changelog layout is missing");
 assert(printCss.includes(".record-utilities"), "print utility suppression is missing");
+assert(pagesCss.includes(".lineage-card-timeline"), "actor-lineage card timeline styles are missing");
+assert(pagesCss.includes(".confidence-label"), "lineage confidence-label styles are missing");
+assert(pagesCss.includes(".documentary-media-fallback"), "documentary-media fallback styles are missing");
+assert(pagesCss.includes(".fallback-media-visual"), "documentary fallback image styles are missing");
+assert(pagesCss.includes("object-fit: contain"), "documentary evidence contain behavior is missing");
+assert(/@media \(max-width: 46rem\)[\s\S]*?\.lineage-card-timeline/.test(responsiveCss), "responsive lineage card timeline layout is missing");
 
 for (const token of [
   "--color-canvas",
@@ -277,7 +299,11 @@ for (const file of htmlFiles) {
   }
   for (const match of html.matchAll(/<img\b([^>]*)>/g)) {
     assert(/\balt="[^"]*"/.test(match[1]), `${name}: image is missing alt text`);
+    assert(!/\bsrc="https?:/i.test(match[1]), `${name}: externally hotlinked image is prohibited`);
   }
+
+  const ids = [...html.matchAll(/(?:^|\s)id="([^"]+)"/g)].map((match) => match[1]);
+  assert(ids.length === new Set(ids).size, `${name}: duplicate HTML IDs found`);
 
   for (const match of html.matchAll(/href="([^"]+)"/g)) {
     const href = match[1];
@@ -357,6 +383,51 @@ assert(/Threat actor/.test(searchScript), "search results omit threat-actor type
 assert(/Research page/.test(searchScript), "search results omit research-page type labels");
 assert(/filters\.corpus = corpus/.test(searchScript), "search client does not apply corpus filtering");
 assert(/filters\.family = familyFilter\.value/.test(searchScript), "search client does not apply ransomware-note family filtering");
+const lineageScript = readFileSync(resolve(projectRoot, "public/scripts/lineage.js"), "utf8");
+assert(/textContent/.test(lineageScript), "lineage filter status is not updated safely with textContent");
+assert(!/innerHTML|insertAdjacentHTML/.test(lineageScript), "lineage client contains an HTML injection API");
+assert(actorMedia.media.every((media) => !/^https?:/i.test(media.localPath)), "actor-media manifest contains a remote hotlink");
+assert(actorMedia.media.length > 0, "actor-media manifest is empty");
+assert(actorMedia.fallbacks.length === 1, "media manifest must contain exactly one universal fallback asset");
+assert(actorMedia.fallbacks[0]?.localPath === "/assets/media/fallback/unknown-person.png", "universal fallback path is incorrect");
+assert(actorMedia.fallbacks[0]?.format === "png", "universal fallback must be a PNG");
+assert(actorMedia.media.every((media) => media.aiGenerated === false && media.reviewStatus === "approved"), "unapproved or AI-generated documentary media entered the manifest");
+assert(actorMedia.media.some((media) => media.imageRole === "wanted-poster"), "official wanted-poster media is missing");
+assert(actorMedia.media.some((media) => media.imageRole === "seizure-banner"), "authentic seizure-banner media is missing");
+assert(actorMedia.media.some((media) => media.publicationStatus === "documentary-excerpt-reviewed"), "reviewed documentary excerpts are missing");
+const mediaCoveredActors = new Set(actorMedia.media.flatMap((media) => media.actorIds));
+for (const actor of lineageActors.actors) assert(mediaCoveredActors.has(actor.actorId), `${actor.actorId}: approved actor lead visual is missing`);
+const lineageHtml = readFileSync(join(distRoot, "lineage", "index.html"), "utf8");
+const renderedTimelineCards = (lineageHtml.match(/class="lineage-event-card"/g) ?? []).length;
+const documentedEventIds = new Set(actorMedia.media.flatMap((media) => media.eventIds));
+const expectedEventFallbacks = lineageEvents.events.filter((event) => !documentedEventIds.has(event.id)).length;
+const renderedEventFallbacks = (lineageHtml.match(/data-fallback-image="\/assets\/media\/fallback\/unknown-person\.png"/g) ?? []).length;
+const documentaryActorIds = new Set(actorMedia.media.flatMap((media) => media.actorIds));
+const documentaryArchiveActorSlugs = new Set(
+  lineageActors.actors
+    .filter((actor) => actor.archiveActorSlug && documentaryActorIds.has(actor.actorId))
+    .map((actor) => actor.archiveActorSlug)
+);
+const expectedActorFallbacks = Object.keys(negotiationIndex.groups).length - documentaryArchiveActorSlugs.size;
+let renderedUniversalFallbacks = 0;
+let renderedActorLeadFallbacks = 0;
+let renderedLegacyFallbacks = 0;
+for (const file of htmlFiles) {
+  const html = readFileSync(file, "utf8");
+  renderedUniversalFallbacks += (html.match(/data-fallback-image="\/assets\/media\/fallback\/unknown-person\.png"/g) ?? []).length;
+  renderedActorLeadFallbacks += (html.match(/class="documentary-media-fallback"/g) ?? []).length;
+  renderedLegacyFallbacks += (html.match(/(?:actor-monogram|document-record|seized-infrastructure|unknown-person)\.svg/g) ?? []).length;
+}
+const renderedEventFallbackInstances = renderedUniversalFallbacks - renderedActorLeadFallbacks;
+assert(renderedTimelineCards === lineageEvents.events.length, "global lineage timeline does not render one card per event");
+assert((lineageHtml.match(/class="lineage-event-card__media"/g) ?? []).length === renderedTimelineCards, "a lineage timeline card lacks its image or fallback region");
+assert(renderedEventFallbacks === expectedEventFallbacks, `expected ${expectedEventFallbacks} universal event fallback(s), found ${renderedEventFallbacks}`);
+assert(renderedActorLeadFallbacks === expectedActorFallbacks, `expected ${expectedActorFallbacks} universal actor fallback(s), found ${renderedActorLeadFallbacks}`);
+assert(renderedEventFallbackInstances === expectedEventFallbacks * 2, `expected ${expectedEventFallbacks * 2} event fallback render(s) across global and actor timelines, found ${renderedEventFallbackInstances}`);
+assert(renderedLegacyFallbacks === 0, "generated HTML renders a legacy SVG fallback");
+assert(lineageHtml.includes("Neutral archive placeholder silhouette"), "universal fallback alt text is missing");
+assert(lineageHtml.includes("No verified documentary image available."), "universal fallback caption is missing");
+assert(!/<img\b[^>]*\bsrc=["']https?:/i.test(lineageHtml), "global lineage timeline contains a remote image hotlink");
 
 const headers = readFileSync(join(distRoot, "_headers"), "utf8");
 for (const directive of ["Content-Security-Policy", "object-src 'none'", "frame-ancestors 'none'", "X-Content-Type-Options: nosniff", "Referrer-Policy: no-referrer"]) {
@@ -369,4 +440,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`Build audit passed: ${htmlFiles.length} HTML pages, ${transcriptFiles.length} negotiation transcripts, ${auditedNotePages} ransomware notes, ${notesDataset.statistics.families} note families, ${sourceLinkedTranscripts} source JSON links verified, all internal links resolved, corpus search metadata and source-safety constraints satisfied.`);
+console.log(`Build audit passed: ${htmlFiles.length} HTML pages, ${transcriptFiles.length} negotiation transcripts, ${auditedNotePages} ransomware notes, ${notesDataset.statistics.families} note families, ${lineageActors.actors.length} lineage entities, ${lineageRelationships.relationships.length} relationships, ${lineageEvents.events.length} events, ${actorMedia.media.length} approved documentary media, ${renderedUniversalFallbacks} rendered universal fallback(s) (${renderedActorLeadFallbacks} actor lead, ${renderedEventFallbackInstances} event-card render across ${expectedEventFallbacks} unique events), ${sourceLinkedTranscripts} source JSON links verified, all internal links resolved, Pagefind metadata and source-safety constraints satisfied.`);

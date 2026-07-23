@@ -1,0 +1,29 @@
+---
+import type { FallbackMediaRecord } from "../lib/media/schema";
+
+interface Props {
+  media: FallbackMediaRecord;
+  compact?: boolean;
+}
+
+const { media, compact = false } = Astro.props;
+---
+
+<figure
+  class:list={["fallback-media-visual", { "fallback-media-visual--compact": compact }]}
+  data-fallback-type="unknown-person"
+  data-fallback-image={media.localPath}
+  data-pagefind-ignore="all"
+>
+  <div class="fallback-media-visual__image">
+    <img
+      src={media.localPath}
+      alt={media.altText}
+      width={media.width}
+      height={media.height}
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  <figcaption>{media.attributionText}</figcaption>
+</figure>

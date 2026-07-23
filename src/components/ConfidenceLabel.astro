@@ -1,0 +1,12 @@
+---
+import { confidenceSlug } from "../lib/lineage/normalize";
+import type { LineageConfidence } from "../lib/lineage/schema";
+
+interface Props {
+  confidence: LineageConfidence;
+}
+
+const { confidence } = Astro.props;
+---
+
+<span class:list={["confidence-label", `confidence-label--${confidenceSlug(confidence)}`]}>{confidence}</span>

@@ -1,0 +1,281 @@
+---
+import ConfidenceLabel from "../../components/ConfidenceLabel.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import LineageSources from "../../components/LineageSources.astro";
+import LineageTimeline from "../../components/LineageTimeline.astro";
+import PageTabs from "../../components/PageTabs.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getDataset } from "../../lib/dataset";
+import {
+  actorArchivePath,
+  getActorLineageView,
+  getLineageActorById,
+  getLineageDataset
+} from "../../lib/lineage/load";
+import {
+  formatPartialDate,
+  relationshipPeriod,
+  relationshipTypeLabel
+} from "../../lib/lineage/normalize";
+import type { LineageRelationship } from "../../lib/lineage/schema";
+import { getRansomwareNoteFamilyForActor } from "../../lib/ransomware-notes";
+
+const archiveDataset = getDataset();
+const lineage = getLineageDataset();
+const actorRows = archiveDataset.actors.map((archiveActor) => {
+  const view = getActorLineageView(archiveActor.slug);
+  return {
+    archiveActor,
+    view,
+    noteFamily: getRansomwareNoteFamilyForActor(archiveActor.slug)
+  };
+});
+const evidenceOnlyActors = lineage.actors.filter((actor) => !actor.archiveActorSlug);
+const actorIndexRows = [
+  ...actorRows.map((row) => ({ kind: "archive" as const, name: row.archiveActor.name, row })),
+  ...evidenceOnlyActors.map((actor) => ({ kind: "evidence" as const, name: actor.canonicalName, actor }))
+].sort((left, right) => left.name.localeCompare(right.name));
+const relationships = lineage.relationships.map((relationship) => ({
+  relationship,
+  sourceActor: getLineageActorById(relationship.sourceActorId),
+  targetActor: getLineageActorById(relationship.targetActorId)
+})).filter((entry) => entry.sourceActor && entry.targetActor);
+const predecessorRelationships = relationships.filter(({ relationship }) =>
+  relationship.relationshipType === "predecessor" || relationship.relationshipType === "successor"
+);
+const rebrandRelationships = relationships.filter(({ relationship }) => relationship.relationshipType === "rebrand");
+const rebrandAliases = lineage.actors.flatMap((actor) =>
+  actor.aliases
+    .filter((alias) => alias.type === "rebrand" || alias.type === "former-name")
+    .map((alias) => ({ actor, alias }))
+);
+const splitRelationships = relationships.filter(({ relationship }) =>
+  relationship.relationshipType === "split-from" || relationship.relationshipType === "split-into"
+);
+const mergerRelationships = relationships.filter(({ relationship }) => relationship.relationshipType === "merged-with");
+const disputedRelationships = relationships.filter(({ relationship }) =>
+  relationship.confidence === "Disputed" || relationship.status === "disputed"
+);
+const recentRecords = [...lineage.actors]
+  .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt) || left.canonicalName.localeCompare(right.canonicalName))
+  .slice(0, 10);
+const relationshipTypes = [...new Set(lineage.relationships.map((relationship) => relationship.relationshipType))]
+  .sort((left, right) => relationshipTypeLabel(left).localeCompare(relationshipTypeLabel(right)));
+const confidenceLevels = ["Confirmed", "High confidence", "Moderate confidence", "Low confidence", "Disputed", "Unknown"] as const;
+
+function actorDisplay(actorId: string) {
+  const actor = getLineageActorById(actorId);
+  if (!actor) return null;
+  return { actor, path: actorArchivePath(actor) };
+}
+
+function perspectiveLabel(relationship: LineageRelationship): string {
+  return relationshipTypeLabel(relationship.relationshipType);
+}
+---
+
+<BaseLayout
+  title="Actor lineage and alias timeline"
+  description="Evidence-backed directory of ransomware actor aliases, rebrands, predecessors, successors, overlaps, disruptions, and historical events."
+  pagefindType="Research page"
+  pagefindCorpus="reference"
+>
+  <article class="knowledge-page lineage-directory-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Actor lineage</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1 data-pagefind-meta="title">Actor lineage &amp; alias timeline</h1>
+      <PageTabs kind="category" informationHref="/attribution/#lineage-source-record" />
+      <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
+      <p class="page-lead">A source-linked directory of historical names, rebrands, succession claims, code lineage, affiliate overlap, and infrastructure disruptions. Every published claim retains its relationship type, confidence, evidence summary, and sources.</p>
+      <nav class="page-meta" aria-label="Lineage directory tools">
+        <a href="#documented-timeline">Timeline</a>
+        <a href="#actor-lineage-index">Actor index</a>
+        <a href="#relationship-directory">Relationship filters</a>
+        <a href="#confidence-method">Confidence model</a>
+      </nav>
+    </header>
+
+    <p class="archive-notice archive-notice--neutral">Shared malware, language, infrastructure style, negotiation behavior, or affiliates do not establish common operators. Empty sections are deliberate: the archive does not fill evidence gaps with inference.</p>
+
+    <section class="content-section lineage-global-timeline" id="documented-timeline" aria-labelledby="documented-timeline-title">
+      <div class="section-heading-row">
+        <h2 id="documented-timeline-title">Documented timeline</h2>
+        <span>{lineage.events.length} source-linked events</span>
+      </div>
+      <p>Major observations, enforcement actions, disruptions, and qualified lineage reports. Documentary thumbnails are local archival derivatives; the universal neutral silhouette is labeled and never presented as historical evidence.</p>
+      <LineageTimeline events={lineage.events} reverse />
+    </section>
+
+    <section class="content-section" id="actor-lineage-index" aria-labelledby="actor-lineage-index-title">
+      <div class="section-heading-row">
+        <h2 id="actor-lineage-index-title">Alphabetical actor index</h2>
+        <span>{actorRows.length} archive actors · {lineage.actors.length} curated evidence entities</span>
+      </div>
+      <div class="data-table-region" tabindex="0" role="region" aria-label="Actor lineage coverage directory">
+        <table class="archive-table lineage-table">
+          <caption>Current negotiation actors, evidence-only entities, and their lineage coverage</caption>
+          <thead><tr><th scope="col">Source actor</th><th scope="col">Canonical lineage</th><th scope="col">Aliases</th><th scope="col">Relationships</th><th scope="col">Negotiations</th><th scope="col">Ransomware notes</th><th scope="col">Evidence status</th></tr></thead>
+          <tbody>
+            {actorIndexRows.map((entry) => entry.kind === "archive" ? (
+              <tr>
+                <th scope="row"><a href={entry.row.archiveActor.path}>{entry.row.archiveActor.name}</a></th>
+                <td>{entry.row.view?.actor.canonicalName ?? "Not curated"}</td>
+                <td>{entry.row.view?.actor.aliases.length ?? 0}</td>
+                <td>{entry.row.view?.relationships.length ?? 0}</td>
+                <td>{entry.row.archiveActor.conversations.length}</td>
+                <td>{entry.row.noteFamily?.notes.length ?? 0}</td>
+                <td>{entry.row.view ? "Sources attached" : "No lineage claims published"}</td>
+              </tr>
+            ) : (
+              <tr>
+                <th scope="row"><a href={actorArchivePath(entry.actor)}>{entry.actor.canonicalName}</a><span class="table-secondary">Evidence-only entity</span></th>
+                <td>{entry.actor.canonicalName}</td>
+                <td>{entry.actor.aliases.length}</td>
+                <td>{lineage.relationships.filter((relationship) => relationship.sourceActorId === entry.actor.actorId || relationship.targetActorId === entry.actor.actorId).length}</td>
+                <td>—</td>
+                <td>—</td>
+                <td>Sources attached</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="lineage-directory-sections">
+      <section class="content-section" id="known-predecessors" aria-labelledby="known-predecessors-title">
+        <h2 id="known-predecessors-title">Actors with known predecessors or successors</h2>
+        {predecessorRelationships.length > 0 ? (
+          <ul class="lineage-summary-list">
+            {predecessorRelationships.map(({ relationship, sourceActor, targetActor }) => sourceActor && targetActor && (
+              <li>
+                <strong>{sourceActor.canonicalName} → {targetActor.canonicalName}</strong>
+                <span>{perspectiveLabel(relationship)} · <ConfidenceLabel confidence={relationship.confidence} /></span>
+                <p>{relationship.summary}</p>
+                <LineageSources sourceIds={relationship.sourceIds} compact />
+              </li>
+            ))}
+          </ul>
+        ) : <p>No predecessor or successor relationship currently meets the evidence threshold.</p>}
+      </section>
+
+      <section class="content-section" id="known-rebrands" aria-labelledby="known-rebrands-title">
+        <h2 id="known-rebrands-title">Known and reported rebrands</h2>
+        {rebrandRelationships.length > 0 || rebrandAliases.length > 0 ? (
+          <ul class="lineage-summary-list">
+            {rebrandAliases.map(({ actor, alias }) => (
+              <li>
+                <strong>{alias.name} → {actor.canonicalName}</strong>
+                <span>Former name · <ConfidenceLabel confidence={alias.confidence} /></span>
+                <p>{alias.notes}</p>
+                <LineageSources sourceIds={alias.sourceIds} compact />
+              </li>
+            ))}
+            {rebrandRelationships.map(({ relationship, sourceActor, targetActor }) => sourceActor && targetActor && (
+              <li>
+                <strong>{sourceActor.canonicalName} → {targetActor.canonicalName}</strong>
+                <span>Rebrand · <ConfidenceLabel confidence={relationship.confidence} /></span>
+                <p>{relationship.summary}</p>
+                <LineageSources sourceIds={relationship.sourceIds} compact />
+              </li>
+            ))}
+          </ul>
+        ) : <p>No rebrand relationship currently meets the evidence threshold.</p>}
+      </section>
+
+      <section class="content-section" id="known-splits" aria-labelledby="known-splits-title">
+        <h2 id="known-splits-title">Known splits</h2>
+        {splitRelationships.length > 0 ? <p>{splitRelationships.length} sourced split relationship(s).</p> : <p>No split relationship currently meets the evidence threshold.</p>}
+      </section>
+
+      <section class="content-section" id="known-mergers" aria-labelledby="known-mergers-title">
+        <h2 id="known-mergers-title">Known mergers</h2>
+        {mergerRelationships.length > 0 ? <p>{mergerRelationships.length} sourced merger relationship(s).</p> : <p>No merger relationship currently meets the evidence threshold.</p>}
+      </section>
+
+      <section class="content-section" id="disputed-relationships" aria-labelledby="disputed-relationships-title">
+        <h2 id="disputed-relationships-title">Disputed relationships</h2>
+        {disputedRelationships.length > 0 ? <p>{disputedRelationships.length} relationship(s) have credible conflicting sources.</p> : <p>No relationship in this snapshot is marked disputed. Suspected and moderate-confidence records remain visibly separate from confirmed records.</p>}
+      </section>
+
+      <section class="content-section" id="recent-lineage-updates" aria-labelledby="recent-lineage-updates-title">
+        <h2 id="recent-lineage-updates-title">Recently updated lineage records</h2>
+        <ol class="lineage-recent-list">
+          {recentRecords.map((actor) => <li><time datetime={actor.updatedAt}>{formatPartialDate(actor.updatedAt)}</time> <a href={`${actorArchivePath(actor)}#actor-lineage-title`}>{actor.canonicalName}</a></li>)}
+        </ol>
+      </section>
+    </div>
+
+    <section class="content-section" id="relationship-directory" aria-labelledby="relationship-directory-title">
+      <h2 id="relationship-directory-title">Relationship directory</h2>
+      <form class="lineage-filter-bar" data-lineage-filters>
+        <div class="filter-field">
+          <label for="lineage-relationship-type">Relationship type</label>
+          <select id="lineage-relationship-type" data-lineage-type>
+            <option value="">All types</option>
+            {relationshipTypes.map((type) => <option value={type}>{relationshipTypeLabel(type)}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="lineage-confidence">Confidence</label>
+          <select id="lineage-confidence" data-lineage-confidence>
+            <option value="">All confidence levels</option>
+            {confidenceLevels.map((confidence) => <option value={confidence}>{confidence}</option>)}
+          </select>
+        </div>
+        <button type="reset">Reset filters</button>
+        <p data-lineage-status role="status" aria-live="polite">{relationships.length} relationships shown</p>
+      </form>
+
+      <div class="data-table-region" tabindex="0" role="region" aria-label="Filterable actor relationship directory">
+        <table class="archive-table lineage-table" data-lineage-table>
+          <caption>Evidence-backed actor, operation, and ransomware-family relationships</caption>
+          <thead><tr><th scope="col">Source</th><th scope="col">Relationship</th><th scope="col">Target</th><th scope="col">Period</th><th scope="col">Confidence</th><th scope="col">Evidence summary</th><th scope="col">Sources</th></tr></thead>
+          <tbody>
+            {relationships.map(({ relationship, sourceActor, targetActor }) => {
+              if (!sourceActor || !targetActor) return null;
+              const source = actorDisplay(sourceActor.actorId);
+              const target = actorDisplay(targetActor.actorId);
+              return (
+                <tr id={relationship.id} data-lineage-row data-relationship-type={relationship.relationshipType} data-confidence={relationship.confidence}>
+                  <th scope="row">{source?.path ? <a href={source.path}>{source.actor.canonicalName}</a> : sourceActor.canonicalName}</th>
+                  <td>{relationshipTypeLabel(relationship.relationshipType)}<span class="table-secondary">{relationship.status} · {relationship.direction}</span></td>
+                  <td>{target?.path ? <a href={target.path}>{target.actor.canonicalName}</a> : targetActor.canonicalName}</td>
+                  <td>{relationshipPeriod(relationship)}</td>
+                  <td><ConfidenceLabel confidence={relationship.confidence} /></td>
+                  <td>
+                    <p class="lineage-table-summary">{relationship.summary}</p>
+                    <ul class="lineage-evidence-list">
+                      {relationship.evidence.map((evidence) => <li>{evidence.summary}</li>)}
+                    </ul>
+                    {relationship.disputedBySourceIds.length > 0 && <p class="lineage-disputed-sources"><strong>Disputed by:</strong> <LineageSources sourceIds={relationship.disputedBySourceIds} compact /></p>}
+                  </td>
+                  <td><LineageSources sourceIds={relationship.sourceIds} compact /></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <EmptyState id="lineage-filter-empty" title="No matching relationships" message="No evidence record matches both filters." hidden />
+    </section>
+
+    <section class="content-section" id="confidence-method" aria-labelledby="confidence-method-title">
+      <h2 id="confidence-method-title">Confidence model</h2>
+      <dl class="lineage-confidence-definition">
+        <div><dt>Confirmed</dt><dd>Explicit authoritative attribution or multiple strong independent sources.</dd></div>
+        <div><dt>High confidence</dt><dd>Strong technical or operational evidence with broad agreement, short of full confirmation.</dd></div>
+        <div><dt>Moderate confidence</dt><dd>Credible reporting or partial technical evidence supports the relationship.</dd></div>
+        <div><dt>Low confidence</dt><dd>Limited, indirect, or preliminary evidence.</dd></div>
+        <div><dt>Disputed</dt><dd>Credible sources disagree.</dd></div>
+        <div><dt>Unknown</dt><dd>Evidence is currently insufficient.</dd></div>
+      </dl>
+      <p>See <a href="/attribution/#lineage-source-record">lineage source attribution</a> for source tiers, MITRE separation, and media-review boundaries.</p>
+    </section>
+  </article>
+
+  <script is:inline type="module" src="/scripts/lineage.js"></script>
+</BaseLayout>

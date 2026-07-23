@@ -4,6 +4,7 @@ import PageTabs from "../../../../components/PageTabs.astro";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { getDataset } from "../../../../lib/dataset";
 import { formatDate, formatDateTime, formatNumber } from "../../../../lib/format";
+import { getActorLineageView } from "../../../../lib/lineage/load";
 import {
   formatNoteFormat,
   getNegotiationActorSlugForFamily,
@@ -36,6 +37,7 @@ const nextNote = notePosition >= 0 && notePosition < family.notes.length - 1
   ? family.notes[notePosition + 1] ?? null
   : null;
 const actorSlug = getNegotiationActorSlugForFamily(family.slug);
+const lineageView = actorSlug ? getActorLineageView(actorSlug) : null;
 const relatedActor = actorSlug
   ? getDataset().actors.find((actor) => actor.slug === actorSlug) ?? null
   : null;
@@ -64,6 +66,8 @@ const citation = [
     <span class="visually-hidden" data-pagefind-meta="archive-id">{note.id}</span>
     <span class="visually-hidden" data-pagefind-meta="type">Ransomware note</span>
     <span class="visually-hidden" data-pagefind-meta="title">{note.family} — {note.filename}</span>
+    {lineageView && <span class="visually-hidden" data-pagefind-meta="canonical-actor">{lineageView.actor.canonicalName}</span>}
+    {lineageView?.actor.aliases.map((alias) => <span class="visually-hidden" data-pagefind-meta="alias">{alias.name}</span>)}
     <div class="visually-hidden note-search-index" data-pagefind-body aria-hidden="true">{note.normalizedSearchText}</div>
 
     <nav class="breadcrumbs" aria-label="Breadcrumb" data-pagefind-ignore="all">
@@ -143,6 +147,22 @@ const citation = [
             </tbody>
           </table>
         </div>
+      </section>
+    )}
+
+    {lineageView && actorSlug && (
+      <section class="content-section note-lineage-context" aria-labelledby="note-lineage-context-title" data-pagefind-ignore="all">
+        <div class="section-heading-row">
+          <h2 id="note-lineage-context-title">Actor lineage context</h2>
+          <a href={`/actors/${actorSlug}/#actor-lineage-title`}>View full lineage timeline</a>
+        </div>
+        <dl class="lineage-overview-metadata">
+          <div><dt>Source family</dt><dd>{note.family}</dd></div>
+          <div><dt>Canonical lineage</dt><dd>{lineageView.actor.canonicalName}</dd></div>
+          <div><dt>Historical names</dt><dd>{lineageView.actor.aliases.length > 0 ? lineageView.actor.aliases.map((alias) => alias.name).join(", ") : "None established"}</dd></div>
+          <div><dt>Entity model</dt><dd>{lineageView.actor.entityType.replaceAll("-", " ")}</dd></div>
+        </dl>
+        <p>The original note-family label remains unchanged. Canonical lineage and historical aliases are displayed separately and only when the curated mapping is explicit.</p>
       </section>
     )}
 

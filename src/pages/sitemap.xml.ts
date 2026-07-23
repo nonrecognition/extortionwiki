@@ -1,13 +1,16 @@
 import type { APIRoute } from "astro";
 import { getDataset } from "../lib/dataset";
+import { getLineageDataset } from "../lib/lineage/load";
 import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
 
 export const GET: APIRoute = ({ site }) => {
   const dataset = getDataset();
   const notesDataset = getRansomwareNotesDataset();
+  const lineageDataset = getLineageDataset();
   const paths = [
     "/",
     "/actors/",
+    "/lineage/",
     "/records/",
     "/search/",
     "/notes/",
@@ -19,6 +22,9 @@ export const GET: APIRoute = ({ site }) => {
     "/contact/",
     "/updates/",
     ...dataset.actors.map((actor) => actor.path),
+    ...lineageDataset.actors
+      .filter((actor) => !actor.archiveActorSlug)
+      .map((actor) => `/lineage/${actor.actorSlug}/`),
     ...dataset.conversations.map((conversation) => conversation.path),
     ...notesDataset.families.map((family) => family.path),
     ...notesDataset.notes.map((note) => note.path)

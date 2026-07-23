@@ -2,6 +2,49 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "2026-07-23-actor-lineage-evidence",
+      "date": "2026-07-23",
+      "title": "Actor lineage and alias timeline introduced",
+      "summary": "Evidence-backed aliases, historical events, typed relationships, and explicit confidence labels now connect both archive corpora.",
+      "changes": [
+        {
+          "kind": "added",
+          "area": "Actor lineage",
+          "description": "Added a global lineage directory and reusable actor-page sections for aliases, timelines, predecessors, successors, overlaps, disruptions, and source-linked confidence notes."
+        },
+        {
+          "kind": "data",
+          "area": "Evidence records",
+          "description": "Published 13 curated entities, 5 typed relationships, 25 timeline events, and 28 normalized sources without inferring relationships from name or malware similarity."
+        },
+        {
+          "kind": "added",
+          "area": "Cross-linking",
+          "description": "Connected lineage context to negotiation records and explicitly mapped ransomware-note pages while retaining every original source label."
+        },
+        {
+          "kind": "data",
+          "area": "MITRE ATT&CK",
+          "description": "Added an explicit mapping manifest and a locally synchronized ATT&CK 19.1 subset; software-name matches do not become group mappings."
+        },
+        {
+          "kind": "security",
+          "area": "Documentary media",
+          "description": "Published 12 locally archived documentary visuals plus 4 manually authored fallback assets, with editorial rights review and fail-closed validation for attribution, hashes, hotlinks, unsafe formats, unsupported identity claims, and AI-generated images."
+        },
+        {
+          "kind": "added",
+          "area": "Validation",
+          "description": "Added lineage, evidence, media, route, source-reference, Pagefind metadata, cross-link, and static-build checks."
+        }
+      ],
+      "links": [
+        { "label": "Browse actor lineage", "href": "/lineage/" },
+        { "label": "Evidence methodology", "href": "/methodology/#lineage-evidence" },
+        { "label": "Lineage attribution", "href": "/attribution/#lineage-source-record" }
+      ]
+    },
+    {
       "id": "2026-07-22-public-changelog",
       "date": "2026-07-22",
       "title": "Public changelog introduced",

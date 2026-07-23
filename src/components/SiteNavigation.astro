@@ -1,7 +1,12 @@
 ---
 import { getDataset } from "../lib/dataset";
 import { formatDate } from "../lib/format";
-import { getRansomwareNoteFamilyForActor, getRansomwareNotesDataset } from "../lib/ransomware-notes";
+import { getActorLineageView } from "../lib/lineage/load";
+import {
+  getNegotiationActorSlugForFamily,
+  getRansomwareNoteFamilyForActor,
+  getRansomwareNotesDataset
+} from "../lib/ransomware-notes";
 import { getSiteUpdates } from "../lib/site-updates";
 
 interface Props {
@@ -15,6 +20,7 @@ const siteUpdates = getSiteUpdates();
 const items = [
   { href: "/", label: "Main page" },
   { href: "/actors/", label: "Threat actors" },
+  { href: "/lineage/", label: "Actor lineage" },
   { href: "/records/", label: "Negotiation records" },
   { href: "/notes/", label: "Ransomware notes" },
   { href: "/search/", label: "Search archive" }
@@ -38,6 +44,11 @@ const researchItems = [
 
 const actorPathMatch = currentPath.match(/^\/actors\/([^/]+)\/$/);
 const actorNoteFamily = actorPathMatch ? getRansomwareNoteFamilyForActor(actorPathMatch[1] ?? "") : null;
+const negotiationPathMatch = currentPath.match(/^\/negotiations\/([^/]+)\/[^/]+\/$/);
+const negotiationHasLineage = negotiationPathMatch ? Boolean(getActorLineageView(negotiationPathMatch[1] ?? "")) : false;
+const noteDetailPathMatch = currentPath.match(/^\/notes\/([^/]+)\/[^/]+\/$/);
+const noteActorSlug = noteDetailPathMatch ? getNegotiationActorSlugForFamily(noteDetailPathMatch[1] ?? "") : null;
+const noteHasLineage = noteActorSlug ? Boolean(getActorLineageView(noteActorSlug)) : false;
 let contents = [{ href: "#main-content", label: "Beginning" }];
 if (currentPath === "/") {
   contents.push(
@@ -53,6 +64,12 @@ if (currentPath === "/") {
 } else if (currentPath === "/records/") {
   contents.push({ href: "#complete-record-index", label: "Record collection" });
 } else if (currentPath.startsWith("/actors/")) {
+  contents.push(
+    { href: "#actor-lineage-title", label: "Actor lineage" },
+    { href: "#actor-lineage-aliases-title", label: "Known aliases" },
+    { href: "#actor-lineage-timeline-title", label: "Historical timeline" },
+    { href: "#actor-lineage-relationships-title", label: "Relationships" }
+  );
   if (actorNoteFamily && actorNoteFamily.notes.length > 0) {
     contents.push({ href: "#actor-ransomware-notes-title", label: "Ransomware notes" });
   }
@@ -60,7 +77,27 @@ if (currentPath === "/") {
     { href: "#actor-message-search-title", label: "Search this collection" },
     { href: "#actor-records-title", label: "Negotiation records" }
   );
+} else if (currentPath === "/lineage/") {
+  contents.push(
+    { href: "#actor-lineage-index", label: "Actor index" },
+    { href: "#known-predecessors", label: "Predecessors and successors" },
+    { href: "#known-rebrands", label: "Known rebrands" },
+    { href: "#known-splits", label: "Known splits" },
+    { href: "#known-mergers", label: "Known mergers" },
+    { href: "#disputed-relationships", label: "Disputed relationships" },
+    { href: "#recent-lineage-updates", label: "Recently updated" },
+    { href: "#relationship-directory", label: "Relationship directory" },
+    { href: "#confidence-method", label: "Confidence model" }
+  );
+} else if (/^\/lineage\/[^/]+\/$/.test(currentPath)) {
+  contents.push(
+    { href: "#actor-lineage-title", label: "Actor lineage" },
+    { href: "#actor-lineage-aliases-title", label: "Known aliases" },
+    { href: "#actor-lineage-timeline-title", label: "Historical timeline" },
+    { href: "#actor-lineage-relationships-title", label: "Relationships" }
+  );
 } else if (currentPath.startsWith("/negotiations/")) {
+  if (negotiationHasLineage) contents.push({ href: "#record-lineage-context-title", label: "Lineage context" });
   contents.push(
     { href: "#message-sequence-title", label: "Preserved messages" },
     { href: "#record-information", label: "Record information" }
@@ -79,6 +116,7 @@ if (currentPath === "/") {
     { href: "#search-results-title", label: "Search results" }
   );
 } else if (/^\/notes\/[^/]+\/[^/]+\/$/.test(currentPath)) {
+  if (noteHasLineage) contents.push({ href: "#note-lineage-context-title", label: "Actor lineage context" });
   contents.push(
     { href: "#archived-note-body-title", label: "Archived note body" },
     { href: "#note-information", label: "Note information" }
@@ -112,9 +150,11 @@ if (currentPath === "/") {
   contents.push(
     { href: "#ingestion", label: "Build-time ingestion" },
     { href: "#normalization", label: "Normalization policy" },
+    { href: "#lineage-evidence", label: "Lineage evidence" },
     { href: "#chronology", label: "Dates and chronology" },
     { href: "#search-method", label: "Search construction" },
     { href: "#security", label: "Document safety" },
+    { href: "#media-review", label: "Documentary media" },
     { href: "#limitations", label: "Known limitations" },
     { href: "#references", label: "References" }
   );
@@ -122,6 +162,7 @@ if (currentPath === "/") {
   contents.push(
     { href: "#source-record", label: "Ransomchats source" },
     { href: "#threatlabz-source-record", label: "ThreatLabz notes source" },
+    { href: "#lineage-source-record", label: "Lineage sources" },
     { href: "#citation-boundary", label: "Attribution boundary" },
     { href: "#normalization-record", label: "Archive processing" },
     { href: "#limitations", label: "Known limitations" },

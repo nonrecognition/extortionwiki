@@ -80,9 +80,9 @@
     font-size: 10.5pt;
   }
 
-  }
   .archive-table thead th {
     position: static;
+  }
 
   .note-source-viewer {
     max-height: none;
@@ -112,5 +112,29 @@
   table,
   pre {
     break-after: avoid;
+  }
+
+  .lineage-filter-bar,
+  .lineage-card-timeline::before,
+  .lineage-card-timeline__marker > span {
+    display: none !important;
+  }
+
+  .actor-overview-grid,
+  .lineage-directory-sections,
+  .lineage-card-timeline > li {
+    display: block;
+  }
+
+  .lineage-card-timeline > li,
+  .lineage-event-card,
+  .documentary-media,
+  .lineage-relationship-summary > section {
+    break-inside: avoid;
+  }
+
+  .lineage-card-timeline__marker {
+    display: block;
+    padding: 0 0 0.2rem;
   }
 }

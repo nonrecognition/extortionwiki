@@ -26,7 +26,7 @@ test("site-updates schema rejects duplicate identifiers", () => {
 
 test("site-updates schema rejects invalid ordering and mismatched dated IDs", () => {
   const invalid = structuredClone(source);
-  invalid.entries[1].date = "2026-07-23";
+  invalid.entries[1].date = "2099-01-01";
   const result = SiteUpdatesDatasetSchema.safeParse(invalid);
   assert.equal(result.success, false);
   if (!result.success) {

@@ -1,0 +1,89 @@
+---
+import type { ActorMediaRecord } from "../lib/media/schema";
+
+interface Props {
+  media: ActorMediaRecord;
+  primary?: boolean;
+  compact?: boolean;
+  imageOnly?: boolean;
+}
+
+const { media, primary = false, compact = false, imageOnly = false } = Astro.props;
+const evidenceFitTypes = new Set([
+  "seizure-banner",
+  "leak-site-screenshot",
+  "negotiation-portal-screenshot",
+  "ransom-portal-screenshot",
+  "court-exhibit",
+  "indictment-image",
+  "wanted-poster",
+  "reward-poster",
+  "sanctions-document",
+  "infrastructure-diagram",
+  "malware-interface",
+  "actor-logo-historical",
+  "campaign-screenshot",
+  "source-document-preview"
+]);
+const srcset = media.derivatives
+  .filter((derivative) => derivative.format === "avif" || derivative.format === "webp")
+  .sort((left, right) => left.width - right.width)
+  .map((derivative) => `${derivative.path} ${derivative.width}w`)
+  .join(", ");
+const evidenceLabel = media.evidenceStatus.replaceAll("-", " ");
+const reviewLabel = media.publicationStatus.replaceAll("-", " ");
+---
+
+{imageOnly ? (
+  <a class="documentary-media__image-link documentary-media__image-link--standalone" href={media.localPath} aria-label={`Open larger view: ${media.title}`} data-media-id={media.id} data-pagefind-ignore="all">
+    <img
+      class:list={["documentary-media__image", { "documentary-media__image--contain": evidenceFitTypes.has(media.mediaType) }]}
+      src={media.localPath}
+      srcset={srcset || undefined}
+      sizes="(max-width: 46rem) 100vw, 32rem"
+      alt={media.altText}
+      width={media.width}
+      height={media.height}
+      loading={primary ? "eager" : "lazy"}
+      decoding="async"
+      fetchpriority={primary ? "high" : "auto"}
+    />
+  </a>
+) : (
+  <figure class:list={["documentary-media", { "documentary-media--compact": compact }]} data-media-id={media.id}>
+    <a class="documentary-media__image-link" href={media.localPath} aria-label={`Open larger view: ${media.title}`}>
+      <img
+        class:list={["documentary-media__image", { "documentary-media__image--contain": evidenceFitTypes.has(media.mediaType) }]}
+        src={media.localPath}
+        srcset={srcset || undefined}
+        sizes={compact ? "(max-width: 46rem) 100vw, 18rem" : "(max-width: 64rem) 100vw, 32rem"}
+        alt={media.altText}
+        width={media.width}
+        height={media.height}
+        loading={primary ? "eager" : "lazy"}
+        decoding="async"
+        fetchpriority={primary ? "high" : "auto"}
+      />
+    </a>
+    <figcaption>
+      <strong>{media.title}</strong>
+      <span>{media.caption}</span>
+      {media.personName && (
+        <span class="documentary-media__person-status">
+          <strong>Published identity:</strong> {media.personName} · {media.personStatus} as of {media.statusAsOf}
+          {media.rewardAmount ? ` · official reward record: ${media.rewardAmount}` : ""}
+        </span>
+      )}
+      <span class="documentary-media__provenance">
+        <a href={media.originalPageUrl} rel="noreferrer">{media.publisher}</a>
+        {media.capturedAt ? ` · captured ${media.capturedAt}` : media.publishedAt ? ` · published ${media.publishedAt}` : ""}
+        {" · "}{media.contextType === "primary-evidence" ? "Primary evidence" : "Contextual material"}
+      </span>
+      <span class="documentary-media__review">
+        <strong>Evidence status:</strong> {evidenceLabel} · <strong>Rights/review:</strong> {reviewLabel}
+      </span>
+      <span class="documentary-media__rights">{media.rightsStatement}</span>
+      <span class="documentary-media__attribution">{media.attributionText}</span>
+    </figcaption>
+  </figure>
+)}

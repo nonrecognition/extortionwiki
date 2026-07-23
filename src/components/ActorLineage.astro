@@ -1,0 +1,217 @@
+---
+import {
+  actorArchivePath,
+  getActorLineageView,
+  getActorLineageViewById,
+  getLineageDataset
+} from "../lib/lineage/load";
+import {
+  aliasTypeLabel,
+  formatPartialDate,
+  relatedActorRoleLabel,
+  relationshipPeriod,
+  relationshipTypeLabel
+} from "../lib/lineage/normalize";
+import { getMediaForActor } from "../lib/media/load";
+import ActorMediaGallery from "./ActorMediaGallery.astro";
+import ConfidenceLabel from "./ConfidenceLabel.astro";
+import LineageTimeline from "./LineageTimeline.astro";
+import LineageSources from "./LineageSources.astro";
+
+interface Props {
+  archiveActorSlug?: string;
+  actorId?: string;
+  sourceName: string;
+}
+
+const { archiveActorSlug, actorId, sourceName } = Astro.props;
+const view = actorId
+  ? getActorLineageViewById(actorId)
+  : archiveActorSlug
+    ? getActorLineageView(archiveActorSlug)
+    : null;
+const lineageDataset = getLineageDataset();
+const actor = view?.actor ?? null;
+const relationships = view?.relationships ?? [];
+const predecessors = relationships.filter(({ relationship, perspective }) =>
+  (relationship.relationshipType === "predecessor" && perspective === "target") ||
+  (relationship.relationshipType === "successor" && perspective === "source")
+);
+const successors = relationships.filter(({ relationship, perspective }) =>
+  (relationship.relationshipType === "predecessor" && perspective === "source") ||
+  (relationship.relationshipType === "successor" && perspective === "target")
+);
+const splitsAndMergers = relationships.filter(({ relationship }) =>
+  ["split-from", "split-into", "merged-with"].includes(relationship.relationshipType)
+);
+const suspectedAffiliateRelationships = relationships.filter(({ relationship }) =>
+  [
+    "affiliate-of",
+    "shared-affiliates",
+    "shared-operators",
+    "suspected-overlap"
+  ].includes(relationship.relationshipType)
+);
+const mediaSourceIds = new Set(actor ? getMediaForActor(actor.actorId).flatMap((media) => media.sourceIds) : []);
+const externalSources = view
+  ? lineageDataset.sources.filter((source) => view.sources.some((viewSource) => viewSource.id === source.id) || mediaSourceIds.has(source.id))
+  : [];
+const statusLabel = actor?.status === "unknown"
+  ? "Not established"
+  : actor?.status ? actor.status.slice(0, 1).toLocaleUpperCase() + actor.status.slice(1) : "Not researched";
+---
+
+<section class="content-section actor-lineage-section" aria-labelledby="actor-lineage-title">
+  <div class="section-heading-row">
+    <h2 id="actor-lineage-title">Actor lineage</h2>
+    <a href="/lineage/">Global lineage directory</a>
+  </div>
+
+  {actor?.aliases.map((alias) => (
+    <span class="visually-hidden" data-pagefind-meta="alias">{alias.name}</span>
+  ))}
+
+  <div class="actor-overview-grid">
+    <section aria-labelledby="actor-lineage-overview-title">
+      <h3 id="actor-lineage-overview-title">Overview</h3>
+      {actor ? (
+        <>
+          <p>{actor.summary}</p>
+          <dl class="lineage-overview-metadata">
+            <div><dt>Source name</dt><dd>{sourceName}</dd></div>
+            <div><dt>Canonical lineage name</dt><dd>{actor.canonicalName}</dd></div>
+            <div><dt>Entity model</dt><dd>{actor.entityType.replaceAll("-", " ")}</dd></div>
+            <div><dt>First observed</dt><dd>{formatPartialDate(actor.firstObserved, actor.firstObserved?.length === 4 ? "year" : actor.firstObserved?.length === 7 ? "month" : "exact-date")}</dd></div>
+            <div><dt>Last observed</dt><dd>{formatPartialDate(actor.lastObserved, actor.lastObserved?.length === 4 ? "year" : actor.lastObserved?.length === 7 ? "month" : "exact-date")}</dd></div>
+            <div><dt>Current status</dt><dd>{statusLabel}</dd></div>
+          </dl>
+        </>
+      ) : (
+        <p>No evidence-backed lineage profile is currently published for this source label. The absence of a record is not evidence that the actor has no aliases or relationships.</p>
+      )}
+    </section>
+    <ActorMediaGallery actorId={actor?.actorId ?? null} actorName={actor?.canonicalName ?? sourceName} />
+  </div>
+
+  <section class="lineage-subsection" aria-labelledby="actor-lineage-aliases-title">
+    <h3 id="actor-lineage-aliases-title">Known aliases</h3>
+    {actor && actor.aliases.length > 0 ? (
+      <div class="data-table-region" tabindex="0" role="region" aria-label={`${actor.canonicalName} aliases`}>
+        <table class="archive-table lineage-table">
+          <caption>Evidence-backed names associated with this lineage record</caption>
+          <thead>
+            <tr><th scope="col">Alias</th><th scope="col">Type</th><th scope="col">First observed</th><th scope="col">Last observed</th><th scope="col">Confidence</th><th scope="col">Sources</th></tr>
+          </thead>
+          <tbody>
+            {actor.aliases.map((alias) => (
+              <tr>
+                <th scope="row">{alias.name}<span class="table-secondary">{alias.notes}</span></th>
+                <td>{aliasTypeLabel(alias.type)}</td>
+                <td>{formatPartialDate(alias.firstObserved, alias.firstObserved?.length === 7 ? "month" : "exact-date")}</td>
+                <td>{formatPartialDate(alias.lastObserved, alias.lastObserved?.length === 7 ? "month" : "exact-date")}</td>
+                <td><ConfidenceLabel confidence={alias.confidence} /></td>
+                <td><LineageSources sourceIds={alias.sourceIds} compact /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <p class="lineage-empty">No source-supported alias is currently recorded. Malware names and actor-group names are not assumed to be equivalent.</p>
+    )}
+  </section>
+
+  <section class="lineage-subsection" aria-labelledby="actor-lineage-timeline-title">
+    <h3 id="actor-lineage-timeline-title">Historical timeline</h3>
+    {view && view.events.length > 0 ? (
+      <LineageTimeline events={view.events} />
+    ) : (
+      <p class="lineage-empty">No sourced timeline event is currently recorded for this label.</p>
+    )}
+  </section>
+
+  <section class="lineage-subsection" aria-labelledby="actor-lineage-relationships-title">
+    <h3 id="actor-lineage-relationships-title">Lineage and relationships</h3>
+    {relationships.length > 0 ? (
+      <div class="data-table-region" tabindex="0" role="region" aria-label={`${actor?.canonicalName ?? sourceName} relationships`}>
+        <table class="archive-table lineage-table">
+          <caption>Relationships shown from this actor's perspective</caption>
+          <thead>
+            <tr><th scope="col">Related actor or family</th><th scope="col">Relationship</th><th scope="col">Period</th><th scope="col">Confidence</th><th scope="col">Evidence summary</th><th scope="col">Sources</th></tr>
+          </thead>
+          <tbody>
+            {relationships.map(({ relationship, otherActor, perspective }) => {
+              const path = actorArchivePath(otherActor);
+              return (
+                <tr id={relationship.id}>
+                  <th scope="row"><a href={path}>{otherActor.canonicalName}</a><span class="table-secondary">{otherActor.entityType.replaceAll("-", " ")}</span></th>
+                  <td>{relatedActorRoleLabel(relationship.relationshipType, perspective)}<span class="table-secondary">{relationship.status} · {relationship.direction}</span></td>
+                  <td>{relationshipPeriod(relationship)}</td>
+                  <td><ConfidenceLabel confidence={relationship.confidence} /></td>
+                  <td>
+                    <p class="lineage-table-summary">{relationship.summary}</p>
+                    <ul class="lineage-evidence-list">
+                      {relationship.evidence.map((evidence) => <li>{evidence.summary}</li>)}
+                    </ul>
+                    {relationship.disputedBySourceIds.length > 0 && <p class="lineage-disputed-sources"><strong>Disputed by:</strong> <LineageSources sourceIds={relationship.disputedBySourceIds} compact /></p>}
+                  </td>
+                  <td><LineageSources sourceIds={relationship.sourceIds} compact /></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <p class="lineage-empty">No evidence-backed relationship is currently recorded. Similar code, language, infrastructure style, or negotiation behavior is not enough on its own.</p>
+    )}
+
+    <div class="lineage-relationship-summary">
+      <section aria-labelledby="actor-predecessors-title">
+        <h4 id="actor-predecessors-title">Predecessors</h4>
+        {predecessors.length > 0 ? <ul>{predecessors.map(({ otherActor }) => <li><a href={actorArchivePath(otherActor)}>{otherActor.canonicalName}</a></li>)}</ul> : <p>None established.</p>}
+      </section>
+      <section aria-labelledby="actor-successors-title">
+        <h4 id="actor-successors-title">Successors</h4>
+        {successors.length > 0 ? <ul>{successors.map(({ otherActor }) => <li><a href={actorArchivePath(otherActor)}>{otherActor.canonicalName}</a></li>)}</ul> : <p>None established.</p>}
+      </section>
+      <section aria-labelledby="actor-splits-mergers-title">
+        <h4 id="actor-splits-mergers-title">Splits and mergers</h4>
+        {splitsAndMergers.length > 0 ? <ul>{splitsAndMergers.map(({ relationship, otherActor }) => <li>{relationshipTypeLabel(relationship.relationshipType)}: {otherActor.canonicalName}</li>)}</ul> : <p>None established.</p>}
+      </section>
+      <section aria-labelledby="actor-affiliate-relationships-title">
+        <h4 id="actor-affiliate-relationships-title">Suspected affiliate relationships</h4>
+        {suspectedAffiliateRelationships.length > 0 ? <ul>{suspectedAffiliateRelationships.map(({ relationship, otherActor }) => <li>{relationshipTypeLabel(relationship.relationshipType)} with {otherActor.canonicalName} — <ConfidenceLabel confidence={relationship.confidence} /></li>)}</ul> : <p>None established.</p>}
+      </section>
+    </div>
+  </section>
+
+  <section class="lineage-subsection" aria-labelledby="actor-mitre-title">
+    <h3 id="actor-mitre-title">MITRE ATT&amp;CK integration</h3>
+    {view?.mitreGroup && view.mitreMapping ? (
+      <>
+        <p><strong><a href={view.mitreGroup.url}>{view.mitreGroup.mitreGroupId}: {view.mitreGroup.name}</a></strong> · mapping status {view.mitreMapping.mappingStatus} · <ConfidenceLabel confidence={view.mitreMapping.confidence} /></p>
+        <p>{view.mitreMapping.notes}</p>
+        {view.mitreGroup.aliases.length > 0 && <p><strong>MITRE associated groups:</strong> {view.mitreGroup.aliases.join(", ")}</p>}
+        <div class="mitre-enrichment-grid">
+          <div><h4>Associated software</h4>{view.mitreGroup.software.length > 0 ? <ul>{view.mitreGroup.software.map((item) => <li><a href={item.url}>{item.id} · {item.name}</a></li>)}</ul> : <p>None listed.</p>}</div>
+          <div><h4>Associated campaigns</h4>{view.mitreGroup.campaigns.length > 0 ? <ul>{view.mitreGroup.campaigns.map((item) => <li><a href={item.url}>{item.id} · {item.name}</a></li>)}</ul> : <p>None listed.</p>}</div>
+          <div><h4>Observed techniques</h4>{view.mitreGroup.techniques.length > 0 ? <ul>{view.mitreGroup.techniques.map((item) => <li><a href={item.url}>{item.id} · {item.name}</a></li>)}</ul> : <p>None listed.</p>}</div>
+        </div>
+        <p class="interface-note">MITRE ATT&amp;CK {lineageDataset.mitreEnrichment.source.attackVersion}, synchronized {lineageDataset.mitreEnrichment.source.synchronizedAt.slice(0, 10)}. MITRE enrichment remains separate from extortion.wiki lineage claims.</p>
+      </>
+    ) : (
+      <p class="lineage-empty">No explicit MITRE ATT&amp;CK group mapping is published for this source label. Software entries and fuzzy name matches are not promoted to group mappings.</p>
+    )}
+  </section>
+
+  <section class="lineage-subsection" aria-labelledby="actor-lineage-references-title">
+    <h3 id="actor-lineage-references-title">External intelligence references</h3>
+    {externalSources.length > 0 ? <LineageSources sourceIds={externalSources.map((source) => source.id)} /> : <p class="lineage-empty">No curated external intelligence reference is currently attached.</p>}
+  </section>
+
+  <section class="lineage-subsection lineage-confidence-notes" aria-labelledby="actor-lineage-confidence-title">
+    <h3 id="actor-lineage-confidence-title">Confidence and evidence notes</h3>
+    <p>Confidence applies to each individual alias, event, or relationship—not to the actor page as a whole. “Confirmed” requires explicit authoritative attribution or multiple strong independent sources. Moderate, low, disputed, and unknown entries retain the source's uncertainty. A malware-family name is not automatically an actor identity, and shared code or affiliates do not prove shared leadership.</p>
+  </section>
+</section>

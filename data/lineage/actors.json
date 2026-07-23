@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "actors": [
+    {
+      "actorId": "actor-akira",
+      "actorSlug": "akira",
+      "archiveActorSlug": "akira",
+      "canonicalName": "Akira",
+      "entityType": "operation",
+      "aliases": [],
+      "firstObserved": "2023-03",
+      "lastObserved": null,
+      "status": "unknown",
+      "summary": "Joint government reporting documents Akira ransomware activity from March 2023. This record does not assert a predecessor, successor, or operator overlap because the curated sources do not establish one.",
+      "sourceIds": ["source-cisa-akira-2024"],
+      "externalReferences": [
+        { "sourceId": "source-cisa-akira-2024", "label": "Joint Akira advisory" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-avoslocker",
+      "actorSlug": "avoslocker",
+      "archiveActorSlug": "avos",
+      "canonicalName": "AvosLocker",
+      "entityType": "operation",
+      "aliases": [
+        {
+          "id": "alias-avos",
+          "name": "Avos",
+          "type": "operation-name",
+          "firstObserved": null,
+          "lastObserved": null,
+          "sourceIds": ["source-ransomchats", "source-cisa-avoslocker-2023"],
+          "confidence": "Moderate confidence",
+          "notes": "Avos is the source label in Ransomchats. The canonical AvosLocker display is an explicit archive normalization backed by the corresponding government advisory; it does not confirm the identity of every user of the malware."
+        }
+      ],
+      "firstObserved": "2021-06",
+      "lastObserved": null,
+      "status": "unknown",
+      "summary": "AvosLocker is documented as a RaaS variant with affiliates. The archive preserves the original Ransomchats label “Avos” separately from this normalized display name.",
+      "sourceIds": ["source-cisa-avoslocker-2023", "source-mitre-avoslocker-s1053", "source-ransomchats"],
+      "externalReferences": [
+        { "sourceId": "source-cisa-avoslocker-2023", "label": "Joint AvosLocker advisory" },
+        { "sourceId": "source-mitre-avoslocker-s1053", "label": "MITRE software entry S1053" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-blackbasta",
+      "actorSlug": "blackbasta",
+      "archiveActorSlug": "blackbasta",
+      "canonicalName": "Black Basta",
+      "entityType": "operation",
+      "aliases": [],
+      "firstObserved": "2022-04",
+      "lastObserved": null,
+      "status": "unknown",
+      "summary": "Black Basta is documented as a RaaS variant first identified in April 2022. Reporting about possible Conti personnel overlap is retained as a suspected relationship, not a confirmed succession.",
+      "sourceIds": ["source-cisa-black-basta-2024", "source-mitre-black-basta-s1070"],
+      "externalReferences": [
+        { "sourceId": "source-cisa-black-basta-2024", "label": "Joint Black Basta advisory" },
+        { "sourceId": "source-mitre-black-basta-s1070", "label": "MITRE software entry S1070" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-blackmatter",
+      "actorSlug": "blackmatter",
+      "archiveActorSlug": "blackmatter",
+      "canonicalName": "BlackMatter",
+      "entityType": "operation",
+      "aliases": [],
+      "firstObserved": "2021-07",
+      "lastObserved": null,
+      "status": "unknown",
+      "summary": "BlackMatter was first seen in July 2021. CISA, FBI, and NSA described it as a possible DarkSide rebrand; extortion.wiki preserves “possible” and does not treat operator continuity as confirmed.",
+      "sourceIds": ["source-cisa-blackmatter-2021"],
+      "externalReferences": [
+        { "sourceId": "source-cisa-blackmatter-2021", "label": "Joint BlackMatter advisory" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-conti",
+      "actorSlug": "conti",
+      "archiveActorSlug": "conti",
+      "canonicalName": "Conti",
+      "entityType": "operation",
+      "aliases": [],
+      "firstObserved": "2019-12",
+      "lastObserved": null,
+      "status": "unknown",
+      "summary": "The record distinguishes the Conti ransomware software, the operation around it, and other groups reported to have used the software. No blanket successor claim is made.",
+      "sourceIds": ["source-cisa-conti-2021", "source-mitre-conti-s0575"],
+      "externalReferences": [
+        { "sourceId": "source-cisa-conti-2021", "label": "Joint Conti advisory" },
+        { "sourceId": "source-mitre-conti-s0575", "label": "MITRE software entry S0575" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-darkside",
+      "actorSlug": "darkside",
+      "archiveActorSlug": "darkside",
+      "canonicalName": "DarkSide",
+      "entityType": "operation",
+      "aliases": [],
+      "firstObserved": "2020-09",
+      "lastObserved": "2021-05",
+      "status": "inactive",
+      "summary": "CISA, FBI, and NSA describe DarkSide RaaS as active from September 2020 through May 2021. A possible BlackMatter rebrand is recorded separately with moderate confidence.",
+      "sourceIds": ["source-cisa-blackmatter-2021"],
+      "externalReferences": [
+        { "sourceId": "source-cisa-blackmatter-2021", "label": "Joint BlackMatter advisory" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-hive",
+      "actorSlug": "hive",
+      "archiveActorSlug": "hive",
+      "canonicalName": "Hive",
+      "entityType": "operation",
+      "aliases": [],
+      "firstObserved": "2021-06",
+      "lastObserved": null,
+      "status": "disrupted",
+      "summary": "The FBI infiltrated Hive infrastructure beginning in July 2022 and law enforcement seized servers and websites in January 2023. Disrupted does not mean every affiliate or derivative activity ended.",
+      "sourceIds": ["source-doj-hive-disruption-2023"],
+      "externalReferences": [
+        { "sourceId": "source-doj-hive-disruption-2023", "label": "DOJ Hive disruption announcement" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-lockbit",
+      "actorSlug": "lockbit",
+      "archiveActorSlug": "lockbit3-0",
+      "canonicalName": "LockBit",
+      "entityType": "operation",
+      "aliases": [
+        {
+          "id": "alias-lockbit-source-label",
+          "name": "lockbit3.0",
+          "type": "alternate-name",
+          "firstObserved": null,
+          "lastObserved": null,
+          "sourceIds": ["source-ransomchats", "source-cisa-lockbit-2023"],
+          "confidence": "Confirmed",
+          "notes": "Original Ransomchats collection label retained for historical record identity."
+        },
+        {
+          "id": "alias-lockbit-two",
+          "name": "LockBit 2.0",
+          "type": "malware-name",
+          "firstObserved": "2021-06",
+          "lastObserved": null,
+          "sourceIds": ["source-cisa-lockbit-2023"],
+          "confidence": "Confirmed",
+          "notes": "CISA evolution-table name for the second major LockBit variant; it does not identify every affiliate as the same person or crew."
+        },
+        {
+          "id": "alias-lockbit-red",
+          "name": "LockBit Red",
+          "type": "malware-name",
+          "firstObserved": "2021-06",
+          "lastObserved": null,
+          "sourceIds": ["source-cisa-lockbit-2023"],
+          "confidence": "Confirmed",
+          "notes": "Alternate name for LockBit 2.0 in the joint advisory."
+        },
+        {
+          "id": "alias-lockbit-three",
+          "name": "LockBit 3.0",
+          "type": "malware-name",
+          "firstObserved": "2022-03",
+          "lastObserved": null,
+          "sourceIds": ["source-cisa-lockbit-2023"],
+          "confidence": "Confirmed",
+          "notes": "Third major LockBit variant; the leaked builder later enabled non-LockBit affiliates to deploy it."
+        },
+        {
+          "id": "alias-lockbit-black",
+          "name": "LockBit Black",
+          "type": "malware-name",
+          "firstObserved": "2022-03",
+          "lastObserved": null,
+          "sourceIds": ["source-cisa-lockbit-2023"],
+          "confidence": "Confirmed",
+          "notes": "Alternate name for LockBit 3.0 in the joint advisory."
+        }
+      ],
+      "firstObserved": "2020-01",
+      "lastObserved": null,
+      "status": "disrupted",
+      "summary": "LockBit evolved through multiple named variants and an affiliate-based RaaS program. Operation Cronos disrupted core infrastructure in February 2024; later activity must not be read as proof that every historical affiliate remained connected.",
+      "sourceIds": ["source-cisa-lockbit-2023", "source-nca-operation-cronos-2024"],
+      "externalReferences": [
+        { "sourceId": "source-cisa-lockbit-2023", "label": "Joint LockBit advisory" },
+        { "sourceId": "source-nca-operation-cronos-2024", "label": "Operation Cronos announcement" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-qilin",
+      "actorSlug": "qilin",
+      "archiveActorSlug": "qilin",
+      "canonicalName": "Qilin",
+      "entityType": "operation",
+      "aliases": [
+        {
+          "id": "alias-qilin-agenda",
+          "name": "Agenda",
+          "type": "former-name",
+          "firstObserved": "2022-07",
+          "lastObserved": "2022-09",
+          "sourceIds": ["source-hhs-qilin-2024", "source-mitre-qilin-s1242"],
+          "confidence": "Confirmed",
+          "notes": "HHS HC3 reports that the operation launched as Agenda in July 2022 and had rebranded as Qilin by September 2022."
+        }
+      ],
+      "firstObserved": "2022-07",
+      "lastObserved": null,
+      "status": "unknown",
+      "summary": "HHS documents the Agenda-to-Qilin rebrand. MITRE separately identifies Water Galura as the operator cluster for the Qilin RaaS; that explicit mapping is displayed without treating every Qilin affiliate as Water Galura.",
+      "sourceIds": ["source-hhs-qilin-2024", "source-mitre-qilin-s1242", "source-mitre-water-galura-g1050"],
+      "externalReferences": [
+        { "sourceId": "source-hhs-qilin-2024", "label": "HHS HC3 Qilin profile" },
+        { "sourceId": "source-mitre-qilin-s1242", "label": "MITRE software entry S1242" },
+        { "sourceId": "source-mitre-water-galura-g1050", "label": "MITRE group entry G1050" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-ransomhub",
+      "actorSlug": "ransomhub",
+      "archiveActorSlug": "ransomhub",
+      "canonicalName": "RansomHub",
+      "entityType": "operation",
+      "aliases": [],
+      "firstObserved": "2024-02",
+      "lastObserved": null,
+      "status": "unknown",
+      "summary": "Government and MITRE reporting link RansomHub resources to Knight/Cyclops, while MITRE explicitly frames operator continuity as possible rather than established. This record therefore uses a code-overlap relationship, not a confirmed rebrand.",
+      "sourceIds": ["source-cisa-ransomhub-2024", "source-mitre-ransomhub-s1212"],
+      "externalReferences": [
+        { "sourceId": "source-cisa-ransomhub-2024", "label": "Joint RansomHub advisory" },
+        { "sourceId": "source-mitre-ransomhub-s1212", "label": "MITRE software entry S1212" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-revil",
+      "actorSlug": "revil",
+      "archiveActorSlug": "revil",
+      "canonicalName": "REvil",
+      "entityType": "operation",
+      "aliases": [
+        {
+          "id": "alias-revil-sodinokibi",
+          "name": "Sodinokibi",
+          "type": "malware-name",
+          "firstObserved": "2019-04",
+          "lastObserved": null,
+          "sourceIds": ["source-doj-revil-2021", "source-mitre-revil-s0496"],
+          "confidence": "Confirmed",
+          "notes": "DOJ uses the combined name Sodinokibi/REvil; MITRE lists Sodinokibi as associated software."
+        },
+        {
+          "id": "alias-revil-sodin",
+          "name": "Sodin",
+          "type": "malware-name",
+          "firstObserved": "2019-04",
+          "lastObserved": null,
+          "sourceIds": ["source-mitre-revil-s0496"],
+          "confidence": "Confirmed",
+          "notes": "MITRE associated-software name; this label describes the malware family, not necessarily every operator."
+        }
+      ],
+      "firstObserved": "2019-04",
+      "lastObserved": null,
+      "status": "unknown",
+      "summary": "REvil and Sodinokibi are explicitly paired by DOJ and MITRE. MITRE models REvil as software rather than an ATT&CK group, so extortion.wiki does not invent a group mapping.",
+      "sourceIds": ["source-doj-revil-2021", "source-mitre-revil-s0496"],
+      "externalReferences": [
+        { "sourceId": "source-doj-revil-2021", "label": "DOJ REvil action" },
+        { "sourceId": "source-mitre-revil-s0496", "label": "MITRE software entry S0496" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-abcd-ransomware",
+      "actorSlug": "abcd-ransomware",
+      "archiveActorSlug": null,
+      "canonicalName": "ABCD ransomware",
+      "entityType": "ransomware-family",
+      "aliases": [],
+      "firstObserved": "2019-09",
+      "lastObserved": null,
+      "status": "unknown",
+      "summary": "The joint LockBit advisory identifies ABCD ransomware as the predecessor to LockBit. This is software lineage and does not independently prove operator identity.",
+      "sourceIds": ["source-cisa-lockbit-2023"],
+      "externalReferences": [
+        { "sourceId": "source-cisa-lockbit-2023", "label": "Joint LockBit advisory" }
+      ],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "actorId": "actor-knight-ransomware",
+      "actorSlug": "knight-ransomware",
+      "archiveActorSlug": null,
+      "canonicalName": "Knight ransomware",
+      "entityType": "ransomware-family",
+      "aliases": [
+        {
+          "id": "alias-knight-cyclops",
+          "name": "Cyclops",
+          "type": "former-name",
+          "firstObserved": null,
+          "lastObserved": null,
+          "sourceIds": ["source-cisa-ransomhub-2024", "source-mitre-ransomhub-s1212"],
+          "confidence": "High confidence",
+          "notes": "Government and MITRE reporting identify Knight as formerly Cyclops; exact dates are not established in this snapshot."
+        }
+      ],
+      "firstObserved": null,
+      "lastObserved": null,
+      "status": "unknown",
+      "summary": "Knight/Cyclops resources share substantial lineage with RansomHub. Available reporting does not establish that the same operators continued under RansomHub.",
+      "sourceIds": ["source-cisa-ransomhub-2024", "source-mitre-ransomhub-s1212"],
+      "externalReferences": [
+        { "sourceId": "source-cisa-ransomhub-2024", "label": "Joint RansomHub advisory" },
+        { "sourceId": "source-mitre-ransomhub-s1212", "label": "MITRE software entry S1212" }
+      ],
+      "updatedAt": "2026-07-23"
+    }
+  ]
+}

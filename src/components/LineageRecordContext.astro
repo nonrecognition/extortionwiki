@@ -1,0 +1,28 @@
+---
+import { getDatedLineageContext } from "../lib/lineage/load";
+import { formatPartialDate } from "../lib/lineage/normalize";
+
+interface Props {
+  archiveActorSlug: string;
+  sourceName: string;
+  recordDate: string | null;
+}
+
+const { archiveActorSlug, sourceName, recordDate } = Astro.props;
+const context = getDatedLineageContext(archiveActorSlug, recordDate);
+---
+
+{context && (
+  <section class="record-lineage-context" aria-labelledby="record-lineage-context-title" data-pagefind-ignore="all">
+    <h2 id="record-lineage-context-title">Lineage context</h2>
+    <dl>
+      <div><dt>Source name</dt><dd>{sourceName}</dd></div>
+      <div><dt>Canonical lineage</dt><dd>{context.actor.canonicalName}</dd></div>
+      <div><dt>Aliases active for this date</dt><dd>{context.activeAliases.length > 0 ? context.activeAliases.map((alias) => alias.name).join(", ") : "None established"}</dd></div>
+      <div><dt>Timeline</dt><dd><a href={`/actors/${archiveActorSlug}/#actor-lineage-timeline-title`}>View actor timeline</a></dd></div>
+    </dl>
+    {context.latestRebrand && (
+      <p>This record post-dates the sourced rebrand event “{context.latestRebrand.title}” ({formatPartialDate(context.latestRebrand.date, context.latestRebrand.datePrecision, context.latestRebrand.quarter)}). The original source label remains unchanged.</p>
+    )}
+  </section>
+)}

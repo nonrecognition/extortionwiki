@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "candidates": [
+    {
+      "id": "candidate-hive-doj-seizure-page",
+      "actorIds": ["actor-hive"],
+      "eventIds": ["event-hive-infrastructure-seized"],
+      "mediaType": "seizure-banner",
+      "title": "Hive infrastructure seizure page image",
+      "publisher": "U.S. Department of Justice",
+      "originalPageUrl": "https://www.justice.gov/archives/opa/pr/us-department-justice-disrupts-hive-ransomware-variant",
+      "discoveredAt": "2026-07-23",
+      "rejectionReason": "source-untraceable",
+      "notes": "The official release confirms the seizure but does not expose a traceable original seizure-banner asset. The site does not reconstruct a banner from the release. Hive instead receives the official Matveev wanted-poster context, and any event without approved media uses the universal neutral silhouette fallback."
+    },
+    {
+      "id": "candidate-hive-fbi-operation-photo",
+      "actorIds": ["actor-hive"],
+      "eventIds": ["event-hive-infrastructure-seized"],
+      "mediaType": "official-operation-photo",
+      "title": "FBI Hive disruption operation photograph",
+      "publisher": "Federal Bureau of Investigation",
+      "originalPageUrl": "https://multimedia.fbi.gov/item?id=7701&type=image",
+      "discoveredAt": "2026-07-23",
+      "rejectionReason": "acquisition-failed",
+      "notes": "The official multimedia record and use notice were located, but a stable direct original asset could not be acquired and hashed from the publisher endpoint. A screenshot of a search result or blocked player was not substituted."
+    },
+    {
+      "id": "candidate-blackcat-doj-disruption-media",
+      "actorIds": [],
+      "eventIds": [],
+      "mediaType": "seizure-banner",
+      "title": "BlackCat/ALPHV disruption material",
+      "publisher": "U.S. Department of Justice",
+      "originalPageUrl": "https://www.justice.gov/archives/opa/pr/justice-department-disrupts-prolific-alphvblackcat-ransomware-variant",
+      "discoveredAt": "2026-07-23",
+      "rejectionReason": "relationship-unestablished",
+      "notes": "Official disruption material was found, but BlackCat/ALPHV is not a current curated lineage entity and no evidence record connects it to an existing actor in this snapshot. Publishing it on another actor would create an unsupported association."
+    },
+    {
+      "id": "candidate-qakbot-doj-operation-media",
+      "actorIds": [],
+      "eventIds": [],
+      "mediaType": "official-operation-photo",
+      "title": "Qakbot infrastructure disruption material",
+      "publisher": "U.S. Department of Justice",
+      "originalPageUrl": "https://www.justice.gov/archives/opa/pr/qakbot-malware-disrupted-international-cyber-takedown",
+      "discoveredAt": "2026-07-23",
+      "rejectionReason": "relationship-unestablished",
+      "notes": "The operation is authoritative, but the current lineage dataset contains no explicit evidence record making Qakbot directly relevant to one of these actors. Shared ecosystem reporting is not enough to attach the image."
+    }
+  ]
+}

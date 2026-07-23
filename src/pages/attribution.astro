@@ -4,10 +4,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageTabs from "../components/PageTabs.astro";
 import { getDataset } from "../lib/dataset";
 import { formatDateTime, formatNumber } from "../lib/format";
+import { getLineageDataset } from "../lib/lineage/load";
+import { getActorMediaDataset } from "../lib/media/load";
 import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
 
 const dataset = getDataset();
 const notesDataset = getRansomwareNotesDataset();
+const lineageDataset = getLineageDataset();
+const mediaDataset = getActorMediaDataset();
 ---
 
 <BaseLayout title="Dataset and attribution" description="Provenance, snapshots, processing boundaries, and preserved license terms for both extortion.wiki primary corpora.">
@@ -24,6 +28,7 @@ const notesDataset = getRansomwareNotesDataset();
       <nav class="page-meta" aria-label="Page tools">
         <a href="#source-record">Ransomchats source</a>
         <a href="#threatlabz-source-record">ThreatLabz notes source</a>
+        <a href="#lineage-source-record">Lineage sources</a>
         <a href="#license-notice">Preserved licenses</a>
       </nav>
     </header>
@@ -45,6 +50,32 @@ const notesDataset = getRansomwareNotesDataset();
           </table>
         </div>
         <p>Casualtek/Ransomchats collects real-world ransomware negotiations for public research and documents its approach to victim anonymization in the upstream repository.</p>
+      </section>
+
+      <section id="lineage-source-record">
+        <h2>Actor-lineage evidence and media record</h2>
+        <div class="data-table-region" tabindex="0" role="region" aria-label="Actor-lineage evidence provenance">
+          <table class="archive-table definition-table">
+            <caption>Curated lineage, MITRE, and documentary-media provenance</caption>
+            <tbody>
+              <tr><th scope="row">Purpose</th><td>Evidence-backed aliases, historical events, rebrands, succession claims, code lineage, affiliate overlap, and infrastructure disruptions.</td></tr>
+              <tr><th scope="row">Curated entities</th><td>{formatNumber(lineageDataset.actors.length)}</td></tr>
+              <tr><th scope="row">Relationships</th><td>{formatNumber(lineageDataset.relationships.length)}</td></tr>
+              <tr><th scope="row">Timeline events</th><td>{formatNumber(lineageDataset.events.length)}</td></tr>
+              <tr><th scope="row">Normalized sources</th><td>{formatNumber(lineageDataset.sources.length)}</td></tr>
+              <tr><th scope="row">MITRE ATT&amp;CK</th><td>Version {lineageDataset.mitreEnrichment.source.attackVersion}, synchronized {formatDateTime(new Date(lineageDataset.mitreEnrichment.source.synchronizedAt))}</td></tr>
+              <tr><th scope="row">Approved media</th><td>{formatNumber(mediaDataset.media.length)}</td></tr>
+              <tr><th scope="row">Local fallback assets</th><td>{formatNumber(mediaDataset.fallbacks.length)}</td></tr>
+              <tr><th scope="row">Rejected candidates</th><td>{formatNumber(mediaDataset.rejected.length)}</td></tr>
+              <tr><th scope="row">Production policy</th><td>No hotlinks, AI-generated media, unreviewed files, search-engine thumbnails, unsafe active formats, fabricated seizure imagery, or unsupported human identification.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Lineage is a curated reference layer, not a third primary corpus and not a replacement for either source dataset. Every alias, event, and relationship points to normalized source records with publisher, date, source type, access date, and reliability tier. Actor claims and technical overlaps are not silently promoted to authoritative attribution.</p>
+        <p>MITRE enrichment is kept separate from extortion.wiki's own claims. An ATT&amp;CK software alias does not prove an actor identity, and only explicit mappings in <span class="mono">data/mappings/mitre-actors.json</span> may produce a group mapping.</p>
+        <p>Documentary media is locally archived only after source, rights, attribution, procedural wording, hash, and human-review checks pass. Approved records include official wanted posters, authentic seizure imagery, court-document previews, and advisory previews. Every displayed derivative links to its original publisher and states its evidence and publication-review status.</p>
+        <p><span class="mono">documentary-excerpt-reviewed</span> is an editorial review workflow, not a claim that every government-hosted asset is public domain. It requires an original page and direct asset, access date, inclusion rationale, appropriately sized derivative, no misleading alteration, visible attribution, and review notes. Third-party credits, official insignia restrictions, and per-item publisher terms remain controlling.</p>
+        <p>When an actor or event has no approved documentary image, the site always uses the single local <span class="mono">unknown-person.png</span> silhouette. It is labeled as a neutral archive placeholder and is never presented as a real suspect, official photograph, historical evidence, or documentary source image.</p>
       </section>
 
       <section id="threatlabz-source-record">
@@ -109,6 +140,7 @@ const notesDataset = getRansomwareNotesDataset();
       <ul>
         <li><a href="#source-record">Ransomchats source record</a></li>
         <li><a href="#threatlabz-source-record">ThreatLabz source record</a></li>
+        <li><a href="#lineage-source-record">Lineage evidence record</a></li>
         <li><a href="#license-notice">Ransomchats license</a></li>
         <li><a href="#threatlabz-license-notice">ThreatLabz license</a></li>
         <li><a href="/records/">Browse negotiations</a></li>
@@ -126,6 +158,8 @@ const notesDataset = getRansomwareNotesDataset();
           <tr><th scope="row">Messages</th><td>{formatNumber(dataset.statistics.messages)}</td></tr>
           <tr><th scope="row">Ransomware notes</th><td>{formatNumber(notesDataset.statistics.notes)}</td></tr>
           <tr><th scope="row">Note families</th><td>{formatNumber(notesDataset.statistics.families)}</td></tr>
+          <tr><th scope="row">Lineage relationships</th><td>{formatNumber(lineageDataset.relationships.length)}</td></tr>
+          <tr><th scope="row">Approved documentary media</th><td>{formatNumber(mediaDataset.media.length)}</td></tr>
           <tr><th scope="row">Validation</th><td>Zod and offline integrity checks</td></tr>
         </tbody>
       </table>

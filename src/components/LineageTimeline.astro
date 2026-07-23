@@ -1,0 +1,96 @@
+---
+import { getDataset } from "../lib/dataset";
+import {
+  actorArchivePath,
+  getLineageActorById
+} from "../lib/lineage/load";
+import { formatPartialDate } from "../lib/lineage/normalize";
+import type { LineageEvent } from "../lib/lineage/schema";
+import { getMediaForEvent, selectPreferredMedia } from "../lib/media/load";
+import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+import ConfidenceLabel from "./ConfidenceLabel.astro";
+import DocumentaryImage from "./DocumentaryImage.astro";
+import FallbackMediaVisual from "./FallbackMediaVisual.astro";
+import LineageSources from "./LineageSources.astro";
+
+interface Props {
+  events: LineageEvent[];
+  reverse?: boolean;
+}
+
+const { events, reverse = false } = Astro.props;
+const displayEvents = reverse ? [...events].reverse() : events;
+const negotiationDataset = getDataset();
+const notesDataset = getRansomwareNotesDataset();
+const negotiationPaths = new Map<string, string>();
+for (const conversation of negotiationDataset.conversations) {
+  negotiationPaths.set(`${conversation.actorName}/${conversation.filename}`, conversation.path);
+  negotiationPaths.set(conversation.chatId, conversation.path);
+}
+const notePaths = new Map(notesDataset.notes.map((note) => [note.id, note.path]));
+
+function evidenceStatus(event: LineageEvent, mediaStatus?: string): string {
+  if (mediaStatus) return mediaStatus.replaceAll("-", " ");
+  if (event.eventType === "indictment") return "charges alleged";
+  if (event.eventType === "arrest") return "arrest reported by source";
+  if (event.eventType === "sanction") return "official sanctions record";
+  if (event.eventType === "asset-seizure") return "official asset seizure";
+  if (["infrastructure-disrupted", "leak-site-seized"].includes(event.eventType)) return "official disruption record";
+  if (event.eventType === "disputed-event") return "qualified attribution";
+  return "source-supported observation";
+}
+---
+
+<ol class="lineage-card-timeline">
+  {displayEvents.map((event) => {
+    const actor = getLineageActorById(event.actorId);
+    if (!actor) return null;
+    const selection = selectPreferredMedia(getMediaForEvent(event.id));
+    const media = selection.kind === "documentary" ? selection.media : null;
+    const fallback = selection.kind === "fallback" ? selection.media : null;
+    const relatedActors = event.relatedActorIds
+      .map((actorId) => getLineageActorById(actorId))
+      .filter((relatedActor) => relatedActor !== null);
+    const detailsHref = `${actorArchivePath(actor)}#${event.id}`;
+    return (
+      <li id={event.id}>
+        <article class="lineage-event-card">
+          <div class="lineage-event-card__media">
+            {media
+              ? <DocumentaryImage media={media} compact imageOnly />
+              : fallback
+                ? <FallbackMediaVisual media={fallback} compact />
+                : null}
+          </div>
+          <div class="lineage-event-card__body">
+            <p class="lineage-event-card__eyebrow">
+              <a href={actorArchivePath(actor)}>{actor.canonicalName}</a>
+              <span>{event.eventType.replaceAll("-", " ")}</span>
+            </p>
+            <h4><a href={detailsHref}>{event.title}</a></h4>
+            <p>{event.summary}</p>
+            <div class="lineage-event-card__status">
+              <span><strong>Evidence status:</strong> {evidenceStatus(event, media?.evidenceStatus)}</span>
+              <ConfidenceLabel confidence={event.confidence} />
+            </div>
+            {(relatedActors.length > 0 || event.relatedNegotiationIds.length > 0 || event.relatedNoteIds.length > 0) && (
+              <p class="lineage-event-card__links">
+                {relatedActors.length > 0 && <><strong>Related:</strong> {relatedActors.map((relatedActor, index) => <>{index > 0 ? ", " : ""}<a href={actorArchivePath(relatedActor)}>{relatedActor.canonicalName}</a></>)}</>}
+                {event.relatedNegotiationIds.length > 0 && <><strong> Negotiations:</strong> {event.relatedNegotiationIds.map((id, index) => <>{index > 0 ? ", " : ""}<a href={negotiationPaths.get(id) ?? "/records/"}>{id}</a></>)}</>}
+                {event.relatedNoteIds.length > 0 && <><strong> Notes:</strong> {event.relatedNoteIds.map((id, index) => <>{index > 0 ? ", " : ""}<a href={notePaths.get(id) ?? "/notes/"}>{id}</a></>)}</>}
+              </p>
+            )}
+            <p class="lineage-event-card__footer">
+              <span><strong>Source:</strong> <LineageSources sourceIds={event.sourceIds} compact /></span>
+              <a href={detailsHref}>View details</a>
+            </p>
+          </div>
+        </article>
+        <div class="lineage-card-timeline__marker">
+          <time datetime={event.date ?? undefined}>{formatPartialDate(event.date, event.datePrecision, event.quarter)}</time>
+          <span aria-hidden="true"></span>
+        </div>
+      </li>
+    );
+  })}
+</ol>

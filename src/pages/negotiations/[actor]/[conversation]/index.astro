@@ -1,5 +1,6 @@
 ---
 import ContentAdvisory from "../../../../components/ContentAdvisory.astro";
+import LineageRecordContext from "../../../../components/LineageRecordContext.astro";
 import PageTabs from "../../../../components/PageTabs.astro";
 import RecordStatus from "../../../../components/RecordStatus.astro";
 import TranscriptMessage from "../../../../components/TranscriptMessage.astro";
@@ -8,6 +9,7 @@ import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import type { Conversation } from "../../../../lib/dataset";
 import { getDataset } from "../../../../lib/dataset";
 import { formatDate, formatNumber } from "../../../../lib/format";
+import { getDatedLineageContext } from "../../../../lib/lineage/load";
 
 export function getStaticPaths() {
   return getDataset().conversations.map((conversation) => ({
@@ -27,6 +29,7 @@ const previous = actor && position > 0 ? actor.conversations[position - 1] ?? nu
 const next = actor && position >= 0 && position < actor.conversations.length - 1
   ? actor.conversations[position + 1] ?? null
   : null;
+const lineageContext = getDatedLineageContext(conversation.actorSlug, conversation.dateIso);
 ---
 
 <BaseLayout title={conversation.actorName + " — " + conversation.chatId} description={"Preserved ransomware negotiation transcript attributed to " + conversation.actorName + ", containing " + conversation.messages.length + " messages."}>
@@ -37,6 +40,8 @@ const next = actor && position >= 0 && position < actor.conversations.length - 1
     <span class="visually-hidden" data-pagefind-filter="year" data-pagefind-meta="year">{conversation.year}</span>
     <span class="visually-hidden" data-pagefind-meta="record">{conversation.chatId}</span>
     <span class="visually-hidden" data-pagefind-meta="date">{conversation.dateIso ?? "Date not recorded"}</span>
+    {lineageContext && <span class="visually-hidden" data-pagefind-meta="canonical-actor">{lineageContext.actor.canonicalName}</span>}
+    {lineageContext?.activeAliases.map((alias) => <span class="visually-hidden" data-pagefind-meta="alias">{alias.name}</span>)}
 
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol>
@@ -70,6 +75,12 @@ const next = actor && position >= 0 && position < actor.conversations.length - 1
       <div><dt>Messages</dt><dd>{formatNumber(conversation.messages.length)}</dd></div>
       <div><dt>Participants</dt><dd>{conversation.parties.join(", ")}</dd></div>
     </dl>
+
+    <LineageRecordContext
+      archiveActorSlug={conversation.actorSlug}
+      sourceName={conversation.actorName}
+      recordDate={conversation.dateIso}
+    />
 
     <ContentAdvisory />
 

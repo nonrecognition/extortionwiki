@@ -363,3 +363,89 @@
     padding-top: 0;
   }
 }
+
+@media (max-width: 70rem) {
+  .actor-overview-grid,
+  .lineage-directory-sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actor-documentary-media {
+    max-width: 42rem;
+  }
+
+  .lineage-relationship-summary,
+  .mitre-enrichment-grid,
+  .lineage-confidence-definition {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 46rem) {
+  .lineage-overview-metadata,
+  .record-lineage-context dl,
+  .lineage-relationship-summary,
+  .mitre-enrichment-grid,
+  .lineage-confidence-definition {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lineage-card-timeline::before {
+    left: 0.45rem;
+  }
+
+  .lineage-card-timeline > li {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    padding: var(--space-2) 0 var(--space-5) 1.65rem;
+  }
+
+  .lineage-card-timeline > li:nth-child(even) .lineage-event-card,
+  .lineage-event-card {
+    width: 100%;
+  }
+
+  .lineage-card-timeline__marker {
+    position: relative;
+    order: -1;
+    display: flex;
+    justify-content: flex-start;
+    padding: 0 0 var(--space-2);
+  }
+
+  .lineage-card-timeline__marker time {
+    text-align: left;
+  }
+
+  .lineage-card-timeline__marker > span {
+    position: absolute;
+    top: 0.45rem;
+    left: -1.45rem;
+  }
+
+  .lineage-event-card__status,
+  .lineage-event-card__footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .actor-media-more__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lineage-filter-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lineage-filter-bar button,
+  .lineage-filter-bar p {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .documentary-media-fallback {
+    padding: var(--space-2);
+  }
+}

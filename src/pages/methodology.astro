@@ -3,13 +3,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageTabs from "../components/PageTabs.astro";
 import { getDataset } from "../lib/dataset";
 import { formatDateTime, formatNumber } from "../lib/format";
+import { getLineageDataset } from "../lib/lineage/load";
+import { getActorMediaDataset } from "../lib/media/load";
 import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
 
 const dataset = getDataset();
 const notesDataset = getRansomwareNotesDataset();
+const lineageDataset = getLineageDataset();
+const mediaDataset = getActorMediaDataset();
 ---
 
-<BaseLayout title="Methodology" description="How extortion.wiki validates, normalizes, secures, and indexes its negotiation and ransomware-note corpora.">
+<BaseLayout title="Methodology" description="How extortion.wiki validates, normalizes, secures, and indexes its corpora, lineage evidence, and documentary media.">
   <article class="knowledge-page article-page">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Methodology</li></ol>
@@ -19,7 +23,7 @@ const notesDataset = getRansomwareNotesDataset();
       <h1>Archive methodology</h1>
       <PageTabs kind="article" sourceHref="https://github.com/Casualtek/Ransomchats" informationHref="/attribution/" />
       <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
-      <p class="page-lead">Separate build pipelines validate, normalize, and index the Ransomchats negotiations and ThreatLabz ransomware notes before Astro generates static pages. Original source files remain unchanged and corpus statistics remain independent.</p>
+      <p class="page-lead">Separate build pipelines validate, normalize, and index the Ransomchats negotiations and ThreatLabz ransomware notes before Astro generates static pages. A source-linked lineage reference layer and reviewed documentary-media manifest remain separate from both primary corpora.</p>
       <nav class="page-meta" aria-label="Page tools">
         <a href="#references">References</a>
         <a href="/attribution/">Dataset provenance</a>
@@ -32,6 +36,7 @@ const notesDataset = getRansomwareNotesDataset();
         <h2>Build-time ingestion</h2>
         <p>The ransomware-notes synchronization script reads every upstream family directory from a pinned Git checkout, rejects unsafe paths and symlinks, enforces a file-size limit, detects supported text and markup formats, preserves original bytes in a local snapshot, records the source commit and URLs, calculates SHA-256 hashes, and emits both a typed JSON dataset and a validation report. Unsupported, empty, malformed, oversized, and invalid-encoding inputs are reported rather than silently discarded.</p>
         <p>The site reads the source index during the static build. Zod validates index entries, conversation containers, and each message. Source paths are resolved below the dataset root; unsafe paths are rejected. Source files are never rewritten.</p>
+        <p>Lineage actors, aliases, relationships, events, source records, and explicit MITRE mappings are stored as versioned local JSON. The optional MITRE synchronization script reads a pinned ATT&amp;CK release and writes a local subset; production builds never fetch MITRE or another intelligence service at runtime.</p>
         <p>A conversation needs a usable identifier and at least one valid message. Malformed or empty messages are excluded from message totals and reported during the build; conversations with no valid messages are excluded. The archive does not guess missing content. Guessing is already well represented elsewhere on the internet. This snapshot reported {formatNumber(dataset.issues.length)} normalization {dataset.issues.length === 1 ? "issue" : "issues"}.</p>
       </section>
 
@@ -45,19 +50,27 @@ const notesDataset = getRansomwareNotesDataset();
           <li>Ransomware-note source filenames, relative paths, bytes, hashes, encodings, and commit-pinned URLs are recorded separately.</li>
           <li>Note search normalization produces a derived plain-text field; it never replaces the raw archived content.</li>
           <li>Cross-corpus links use a small explicit alias map rather than opportunistic string equality.</li>
+          <li>Lineage mappings use explicit actor IDs. Malware names, vendor names, and group names remain distinct unless a cited mapping establishes the relationship.</li>
           <li>Locations written inside transcripts remain inert plain text.</li>
           <li>Only source URLs matching the Casualtek/Ransomchats raw GitHub path are linked.</li>
         </ul>
       </section>
 
+      <section id="lineage-evidence">
+        <h2>Lineage evidence model</h2>
+        <p>Every published alias, timeline event, and relationship references one or more normalized source records. Each relationship retains a specific type, direction, status, evidence summary, and confidence level. Government and law-enforcement material is distinguished from MITRE, vendor research, journalism, actor claims, and unverified reports through source type and reliability tier.</p>
+        <p>Confirmed means explicit authoritative attribution or multiple strong independent sources. High, moderate, low, disputed, and unknown records preserve the uncertainty in their source wording. Similar malware, language, infrastructure style, negotiations, or affiliates are not sufficient by themselves to establish common operators, rebranding, or succession.</p>
+      </section>
+
       <section id="chronology">
         <h2>Dates and chronology</h2>
         <p>Many records have blank timestamps or use inconsistent timestamp formats. Listing dates are inferred only from valid eight-digit dates in filenames or chat identifiers. They describe the source record label, not necessarily the first message, compromise date, publication date, or payment date. Records without a defensible label date remain marked “Date not recorded.”</p>
+        <p>Lineage events separately record date precision. A source-supported year, month, quarter, or approximate period is displayed at that precision; it is never expanded into an invented exact date. Equal-date events sort by stable event identifier.</p>
       </section>
 
       <section id="search-method">
         <h2>Search construction</h2>
-        <p>Pagefind constructs a static full-text index after Astro renders the site. Negotiation pages use the <span class="mono">negotiation</span> corpus tag with actor and year facets. Ransomware-note pages use the <span class="mono">ransomware-note</span> corpus tag with family, filename, format, and archive-ID metadata. Global search can span both plus reference pages; dedicated searches pin the appropriate corpus. Search executes locally in the browser.</p>
+        <p>Pagefind constructs a static full-text index after Astro renders the site. Negotiation pages use the <span class="mono">negotiation</span> corpus tag with actor, canonical lineage, active alias, and year metadata. Ransomware-note pages use the <span class="mono">ransomware-note</span> corpus tag with family, filename, format, archive ID, and explicit canonical lineage metadata. The lineage directory and evidence-only profiles use the <span class="mono">reference</span> corpus. Global search can span both primary corpora plus reference pages; dedicated searches pin the appropriate corpus. Search executes locally in the browser.</p>
       </section>
 
       <section id="security">
@@ -65,9 +78,17 @@ const notesDataset = getRansomwareNotesDataset();
         <p>Astro renders negotiation and ransomware-note content as escaped text. HTML and HTA notes are shown only as source inside a selectable preformatted viewer. Source scripts, forms, event handlers, styles, images, frames, fonts, and remote resources are never embedded or loaded. Static security headers additionally restrict scripts, frames, objects, form targets, referrers, and cross-origin behavior.</p>
       </section>
 
+      <section id="media-review">
+        <h2>Documentary media review</h2>
+        <p>Actor media is supplementary evidence. Production records require a traceable original page and direct asset, publisher, caption, alt text, access date, evidence status, publication-review status, visible attribution, SHA-256 hash, local archival original, appropriately sized raster derivative, and human approval. Human photographs additionally require an authoritative source that explicitly identifies the person and supports the displayed procedural status.</p>
+        <p>The <span class="mono">documentary-excerpt-reviewed</span> status permits a restrained preview of the official record being discussed when an explicit reusable license is absent. It requires an inclusion rationale, low-resolution or appropriately sized derivative, no misleading alteration, review notes, and visible source context. This is an editorial rights review, not a claim that every government-hosted asset is public domain; third-party image credits, seals, and per-item restrictions are checked separately.</p>
+        <p>Remote hotlinks, search-engine thumbnails, AI-generated images, untraceable sources, unreviewed files, unsafe active formats, fabricated seizure banners, unsupported human identification, and captions that overstate an allegation or charge fail validation. Rejected candidates remain recorded with their specific reason.</p>
+        <p>A single hash-verified local PNG, <span class="mono">unknown-person.png</span>, is the universal fallback for every actor or event without approved documentary media. Its visible caption states that no verified documentary image is available. The silhouette never implies a real suspect, an official photograph, historical evidence, or a documentary source image.</p>
+      </section>
+
       <section id="limitations">
         <h2>Known limitations</h2>
-        <p>extortion.wiki does not authenticate speakers, verify ransom amounts, confirm data theft, determine whether payment occurred, or independently attribute infrastructure or activity. Both source datasets are selective rather than comprehensive. Actor and family labels reproduce upstream classification; redactions, collection decisions, parsing artifacts, encoding recovery, and incomplete exports can affect analysis.</p>
+        <p>extortion.wiki does not authenticate speakers, verify ransom amounts, confirm data theft, determine whether payment occurred, or independently attribute infrastructure or activity. Both source datasets and the curated lineage layer are selective rather than comprehensive. An absent alias or relationship means only that no publishable evidence record exists in this snapshot. Actor and family labels reproduce upstream classification; redactions, collection decisions, parsing artifacts, encoding recovery, and incomplete exports can affect analysis.</p>
         <div class="archive-notice archive-notice--warning">
           <h3>Research rule</h3>
           <p>Treat every statement inside a transcript as a claim made in a coercive negotiation, not as an independently verified fact.</p>
@@ -79,6 +100,8 @@ const notesDataset = getRansomwareNotesDataset();
         <ul>
           <li><a href="https://github.com/Casualtek/Ransomchats" rel="noreferrer">Casualtek/Ransomchats source repository</a></li>
           <li><a href={notesDataset.source.repository} rel="noreferrer">ThreatLabz/ransomware_notes source repository</a></li>
+          <li><a href="/lineage/">Actor lineage and alias timeline directory</a></li>
+          <li><a href="https://attack.mitre.org/resources/versions/" rel="noreferrer">MITRE ATT&amp;CK version history</a></li>
           <li><a href="/attribution/">Dataset attribution, license, and snapshot record</a></li>
           <li><a href="/legal/">Legal and research-use disclaimer</a></li>
         </ul>
@@ -91,6 +114,8 @@ const notesDataset = getRansomwareNotesDataset();
       <h2 id="methodology-tools-title">Tools</h2>
       <ul>
         <li><a href="#references">Cite this page</a></li>
+        <li><a href="#lineage-evidence">Lineage evidence model</a></li>
+        <li><a href="#media-review">Documentary media review</a></li>
         <li><a href="/attribution/">Page information</a></li>
         <li><a href="https://github.com/Casualtek/Ransomchats" rel="noreferrer">Source repository</a></li>
         <li><a href="/legal/">Research use</a></li>
@@ -108,6 +133,9 @@ const notesDataset = getRansomwareNotesDataset();
           <tr><th scope="row">Note families</th><td>{formatNumber(notesDataset.statistics.families)}</td></tr>
           <tr><th scope="row">Notes</th><td>{formatNumber(notesDataset.statistics.notes)}</td></tr>
           <tr><th scope="row">Skipped note files</th><td>{formatNumber(notesDataset.statistics.skippedFiles)}</td></tr>
+          <tr><th scope="row">Lineage entities</th><td>{formatNumber(lineageDataset.actors.length)}</td></tr>
+          <tr><th scope="row">Lineage relationships</th><td>{formatNumber(lineageDataset.relationships.length)}</td></tr>
+          <tr><th scope="row">Approved media</th><td>{formatNumber(mediaDataset.media.length)}</td></tr>
           <tr><th scope="row">Output</th><td>Static Astro HTML</td></tr>
           <tr><th scope="row">Search</th><td>Pagefind</td></tr>
         </tbody>

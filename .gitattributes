@@ -1,3 +1,8 @@
 # Archived source evidence must remain byte-for-byte identical to upstream.
 # Hashes, byte lengths, encodings, and decoded content depend on these bytes.
 data/sources/threatlabz-ransomware-notes/** -text
+
+# Documentary originals and hash-addressed display assets must survive checkout unchanged.
+data/media/originals/** -text
+public/assets/media/derived/** -text
+public/assets/media/fallback/** -text

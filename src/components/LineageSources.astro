@@ -1,0 +1,28 @@
+---
+import { getLineageSources } from "../lib/lineage/load";
+
+interface Props {
+  sourceIds: string[];
+  compact?: boolean;
+}
+
+const { sourceIds, compact = false } = Astro.props;
+const sources = getLineageSources([...new Set(sourceIds)]);
+---
+
+{compact ? (
+  <span class="lineage-source-links" data-pagefind-ignore="all">
+    {sources.map((source, index) => (
+      <><a href={source.url} rel="noreferrer">{source.publisher}</a>{index < sources.length - 1 ? " · " : ""}</>
+    ))}
+  </span>
+) : (
+  <ol class="lineage-source-list" data-pagefind-ignore="all">
+    {sources.map((source) => (
+      <li id={source.id}>
+        <a href={source.url} rel="noreferrer">{source.title}</a>
+        <span>{source.publisher} · {source.sourceType.replaceAll("-", " ")} · {source.reliabilityTier.replaceAll("-", " ")}</span>
+      </li>
+    ))}
+  </ol>
+)}

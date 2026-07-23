@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "attackVersion": "19.1",
+  "releaseTag": "v19.1",
+  "synchronizedAt": "2026-07-23T00:00:00.000Z",
+  "sourceRepository": "https://github.com/mitre-attack/attack-stix-data",
+  "mappings": [
+    {
+      "extortionWikiActorId": "actor-qilin",
+      "mitreGroupId": "G1050",
+      "mappingStatus": "confirmed",
+      "confidence": "Confirmed",
+      "sourceIds": ["source-mitre-water-galura-g1050", "source-mitre-qilin-s1242"],
+      "notes": "MITRE explicitly identifies Water Galura as the operators of the Qilin RaaS. This mapping does not assign every Qilin affiliate to Water Galura."
+    },
+    {
+      "extortionWikiActorId": "actor-akira",
+      "mitreGroupId": null,
+      "mappingStatus": "not-mapped",
+      "confidence": "Unknown",
+      "sourceIds": [],
+      "notes": "No explicit MITRE ATT&CK group mapping is curated for this archive actor."
+    },
+    {
+      "extortionWikiActorId": "actor-avoslocker",
+      "mitreGroupId": null,
+      "mappingStatus": "not-mapped",
+      "confidence": "Unknown",
+      "sourceIds": [],
+      "notes": "MITRE provides a software entry, not an explicit group mapping for the archive actor."
+    },
+    {
+      "extortionWikiActorId": "actor-blackbasta",
+      "mitreGroupId": null,
+      "mappingStatus": "not-mapped",
+      "confidence": "Unknown",
+      "sourceIds": [],
+      "notes": "MITRE entries linked to Black Basta activity are not treated as a one-to-one mapping for the entire operation."
+    },
+    {
+      "extortionWikiActorId": "actor-blackmatter",
+      "mitreGroupId": null,
+      "mappingStatus": "not-mapped",
+      "confidence": "Unknown",
+      "sourceIds": [],
+      "notes": "No explicit MITRE ATT&CK group mapping is curated for this archive actor."
+    },
+    {
+      "extortionWikiActorId": "actor-conti",
+      "mitreGroupId": null,
+      "mappingStatus": "not-mapped",
+      "confidence": "Unknown",
+      "sourceIds": [],
+      "notes": "MITRE classifies Conti as software used by groups; the archive does not equate the source label with Wizard Spider."
+    },
+    {
+      "extortionWikiActorId": "actor-darkside",
+      "mitreGroupId": null,
+      "mappingStatus": "not-mapped",
+      "confidence": "Unknown",
+      "sourceIds": [],
+      "notes": "No explicit MITRE ATT&CK group mapping is curated for this archive actor."
+    },
+    {
+      "extortionWikiActorId": "actor-hive",
+      "mitreGroupId": null,
+      "mappingStatus": "not-mapped",
+      "confidence": "Unknown",
+      "sourceIds": [],
+      "notes": "No explicit MITRE ATT&CK group mapping is curated for this archive actor."
+    },
+    {
+      "extortionWikiActorId": "actor-lockbit",
+      "mitreGroupId": null,
+      "mappingStatus": "not-mapped",
+      "confidence": "Unknown",
+      "sourceIds": [],
+      "notes": "MITRE models LockBit variants as software; affiliates are not collapsed into one ATT&CK group."
+    },
+    {
+      "extortionWikiActorId": "actor-ransomhub",
+      "mitreGroupId": null,
+      "mappingStatus": "not-mapped",
+      "confidence": "Unknown",
+      "sourceIds": [],
+      "notes": "MITRE provides a software entry, not an explicit group mapping for the archive actor."
+    },
+    {
+      "extortionWikiActorId": "actor-revil",
+      "mitreGroupId": null,
+      "mappingStatus": "not-mapped",
+      "confidence": "Unknown",
+      "sourceIds": [],
+      "notes": "MITRE classifies REvil as software and links it to multiple groups; no one-to-one group mapping is asserted."
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "relationships": [
+    {
+      "id": "relationship-abcd-lockbit-predecessor",
+      "sourceActorId": "actor-abcd-ransomware",
+      "targetActorId": "actor-lockbit",
+      "relationshipType": "predecessor",
+      "direction": "directed",
+      "confidence": "Confirmed",
+      "status": "confirmed",
+      "startDate": "2019-09",
+      "endDate": null,
+      "summary": "The joint LockBit advisory explicitly calls ABCD ransomware the predecessor to LockBit. This describes ransomware lineage and does not by itself prove uninterrupted operator identity.",
+      "evidence": [
+        {
+          "summary": "CISA's LockBit evolution table records ABCD activity in September 2019 and identifies it as the predecessor to LockBit.",
+          "sourceIds": ["source-cisa-lockbit-2023"]
+        }
+      ],
+      "sourceIds": ["source-cisa-lockbit-2023"],
+      "disputedBySourceIds": [],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "id": "relationship-darkside-blackmatter-possible-rebrand",
+      "sourceActorId": "actor-darkside",
+      "targetActorId": "actor-blackmatter",
+      "relationshipType": "rebrand",
+      "direction": "directed",
+      "confidence": "Moderate confidence",
+      "status": "suspected",
+      "startDate": "2021-07",
+      "endDate": null,
+      "summary": "CISA, FBI, and NSA describe BlackMatter as a possible DarkSide rebrand. The source does not confirm complete operator continuity.",
+      "evidence": [
+        {
+          "summary": "The joint advisory says BlackMatter is a possible rebrand of DarkSide and dates the two operations on either side of May–July 2021.",
+          "sourceIds": ["source-cisa-blackmatter-2021"]
+        }
+      ],
+      "sourceIds": ["source-cisa-blackmatter-2021"],
+      "disputedBySourceIds": [],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "id": "relationship-conti-blackbasta-possible-operators",
+      "sourceActorId": "actor-conti",
+      "targetActorId": "actor-blackbasta",
+      "relationshipType": "shared-operators",
+      "direction": "undirected",
+      "confidence": "Moderate confidence",
+      "status": "suspected",
+      "startDate": "2022-04",
+      "endDate": null,
+      "summary": "MITRE records researchers' assessment that Black Basta operators could include current or former Conti members. “Could include” is not treated as confirmed membership or succession.",
+      "evidence": [
+        {
+          "summary": "MITRE's Black Basta software entry summarizes similarities in tactics, leak sites, payment sites, and negotiations and preserves the researchers' conditional assessment.",
+          "sourceIds": ["source-mitre-black-basta-s1070"]
+        }
+      ],
+      "sourceIds": ["source-mitre-black-basta-s1070"],
+      "disputedBySourceIds": [],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "id": "relationship-conti-lockbit-code-overlap",
+      "sourceActorId": "actor-conti",
+      "targetActorId": "actor-lockbit",
+      "relationshipType": "code-overlap",
+      "direction": "undirected",
+      "confidence": "High confidence",
+      "status": "supported",
+      "startDate": "2023-01",
+      "endDate": null,
+      "summary": "The joint LockBit advisory reports that LockBit Green incorporated Conti ransomware source code. Code reuse is not evidence that the operations shared leadership.",
+      "evidence": [
+        {
+          "summary": "CISA's LockBit evolution table records the January 2023 arrival of LockBit Green incorporating Conti source code.",
+          "sourceIds": ["source-cisa-lockbit-2023"]
+        }
+      ],
+      "sourceIds": ["source-cisa-lockbit-2023"],
+      "disputedBySourceIds": [],
+      "updatedAt": "2026-07-23"
+    },
+    {
+      "id": "relationship-knight-ransomhub-code-overlap",
+      "sourceActorId": "actor-knight-ransomware",
+      "targetActorId": "actor-ransomhub",
+      "relationshipType": "code-overlap",
+      "direction": "directed",
+      "confidence": "Moderate confidence",
+      "status": "suspected",
+      "startDate": "2024-02",
+      "endDate": null,
+      "summary": "MITRE reports that RansomHub operators may have purchased and rebranded Knight resources and notes code, feature, and infrastructure overlaps. The same source does not establish that Knight's operators became RansomHub.",
+      "evidence": [
+        {
+          "summary": "MITRE uses conditional language—“may have purchased and rebranded resources”—while documenting multiple technical overlaps.",
+          "sourceIds": ["source-mitre-ransomhub-s1212"]
+        },
+        {
+          "summary": "The joint RansomHub advisory records the Cyclops/Knight lineage but does not independently prove operator continuity.",
+          "sourceIds": ["source-cisa-ransomhub-2024"]
+        }
+      ],
+      "sourceIds": ["source-mitre-ransomhub-s1212", "source-cisa-ransomhub-2024"],
+      "disputedBySourceIds": [],
+      "updatedAt": "2026-07-23"
+    }
+  ]
+}

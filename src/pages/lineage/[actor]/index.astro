@@ -1,0 +1,46 @@
+---
+import ActorLineage from "../../../components/ActorLineage.astro";
+import PageTabs from "../../../components/PageTabs.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import type { LineageActor } from "../../../lib/lineage/schema";
+import { getLineageDataset } from "../../../lib/lineage/load";
+
+export function getStaticPaths() {
+  return getLineageDataset().actors
+    .filter((actor) => !actor.archiveActorSlug)
+    .map((actor) => ({ params: { actor: actor.actorSlug }, props: { actor } }));
+}
+
+interface Props {
+  actor: LineageActor;
+}
+
+const { actor } = Astro.props;
+---
+
+<BaseLayout
+  title={`${actor.canonicalName} lineage`}
+  description={`Evidence-backed aliases, timeline, and relationships for ${actor.canonicalName}.`}
+  pagefindType="Research page"
+  pagefindCorpus="reference"
+>
+  <article class="knowledge-page actor-page lineage-entity-page">
+    <span class="visually-hidden" data-pagefind-meta="title">{actor.canonicalName} lineage</span>
+    <span class="visually-hidden" data-pagefind-meta="actor">{actor.canonicalName}</span>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li><a href="/lineage/">Actor lineage</a></li><li aria-current="page">{actor.canonicalName}</li></ol>
+    </nav>
+    <header class="page-header">
+      <h1>{actor.canonicalName}</h1>
+      <PageTabs kind="article" informationHref="/attribution/#lineage-source-record" />
+      <p class="site-origin">From extortion.wiki, the actor-lineage evidence directory</p>
+      <p class="page-lead">This evidence entity has no standalone negotiation-actor collection in the current Ransomchats snapshot. It exists to document a sourced relationship without rewriting or inventing a threat-actor URL.</p>
+      <nav class="page-meta" aria-label="Lineage entity tools">
+        <a href="/lineage/">Global lineage directory</a>
+        <a href="#actor-lineage-timeline-title">Timeline</a>
+        <a href="#actor-lineage-relationships-title">Relationships</a>
+      </nav>
+    </header>
+    <ActorLineage actorId={actor.actorId} sourceName={actor.canonicalName} />
+  </article>
+</BaseLayout>

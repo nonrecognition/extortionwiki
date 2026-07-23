@@ -1,0 +1,216 @@
+---
+import EmptyState from "../../components/EmptyState.astro";
+import FilterBar from "../../components/FilterBar.astro";
+import GlobalSearch from "../../components/GlobalSearch.astro";
+import PageTabs from "../../components/PageTabs.astro";
+import SeizureCard from "../../components/SeizureCard.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDate, formatDateTime, formatNumber } from "../../lib/format";
+import {
+  displaySeizureCategory,
+  getActiveSeizureRecords,
+  getPublishedSeizureRecords,
+  getSeizureDataset,
+  getSeizureImportReport
+} from "../../lib/seizures/load";
+import type { SeizureRecord } from "../../lib/seizures/schema";
+
+const dataset = getSeizureDataset();
+const currentRecords = getActiveSeizureRecords();
+const records = getPublishedSeizureRecords();
+const report = getSeizureImportReport();
+const recordById = new Map(currentRecords.map((record) => [record.upstreamId, record]));
+const isSeizureRecord = (record: SeizureRecord | undefined): record is SeizureRecord => record !== undefined;
+const recentlyAdded = report.changes.new.map((id) => recordById.get(id)).filter(isSeizureRecord).slice(0, 12);
+const recentGallery = (recentlyAdded.length > 0 ? recentlyAdded : currentRecords.slice(0, 12));
+const recentlyChanged = report.changes.changed.map((id) => recordById.get(id)).filter(isSeizureRecord).slice(0, 12);
+const years = [...new Set(records.map((record) => record.seizureDate.slice(0, 4)))].sort((left, right) => right.localeCompare(left));
+const categories = [...new Set(records.map((record) => record.category ?? "unclassified"))].sort();
+const mediaTypes = [...new Set(records.map((record) => record.mediaType))].sort();
+---
+
+<BaseLayout
+  title="Website Seizure Banner Archive"
+  description="Complete local documentary archive of website seizure banners and unique seizure pages indexed by seized.fyi."
+  pagefindType="Research page"
+  pagefindCorpus="reference"
+>
+  <article class="knowledge-page seizure-directory-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Website seizure banners</li></ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>Website Seizure Banner Archive</h1>
+      <PageTabs kind="category" sourceHref={dataset.source.dataUrl} informationHref="/attribution/#seized-fyi-source-record" />
+      <p class="site-origin">From extortion.wiki, the website seizure banner archive</p>
+      <p class="page-lead">A documentary archive of website seizure banners and unique seizure pages published by government and law-enforcement agencies. This collection follows the complete seized.fyi snapshot across cybercrime, fraud, piracy, illicit markets, ransomware, influence operations, and other enforcement actions.</p>
+      <nav class="page-meta" aria-label="Seizure archive tools">
+        <a href="/seizures/search/">Search this collection</a>
+        <a href="/seizures/domains/">Browse affected domains</a>
+        <a href="/seizures/years/">Browse by year</a>
+        <a href="/seizures/releases/">Dataset releases</a>
+        <a href="/attribution/#seized-fyi-source-record">Provenance and rights review</a>
+      </nav>
+    </header>
+
+    <aside class="archive-notice archive-notice--neutral">
+      <h2>Collection boundary</h2>
+      <p>This is a separate, broader documentary collection. Its counts are not added to ransomware negotiations, ransom notes, threat actors, or lineage events. A record does not need an actor mapping to appear here, and 275 current records intentionally remain unclassified because upstream supplies no category field.</p>
+    </aside>
+
+    <section class="content-section" aria-labelledby="seizure-overview-title">
+      <h2 id="seizure-overview-title">Snapshot overview</h2>
+      <div class="data-table-region" tabindex="0" role="region" aria-label="Seizure archive snapshot statistics">
+        <table class="archive-table overview-table">
+          <caption class="visually-hidden">Current seized.fyi snapshot statistics</caption>
+          <tbody>
+            <tr><th scope="row">Upstream records</th><td>{formatNumber(dataset.statistics.upstreamRecords)}</td><th scope="row">Imported metadata</th><td>{formatNumber(dataset.statistics.importedMetadata)}</td></tr>
+            <tr><th scope="row">Locally archived media</th><td>{formatNumber(dataset.statistics.locallyArchivedMedia)}</td><th scope="row">Metadata-only records</th><td>{formatNumber(dataset.statistics.metadataOnly)}</td></tr>
+            <tr><th scope="row">Associated domains</th><td>{formatNumber(dataset.statistics.associatedDomains)}</td><th scope="row">Failed records</th><td>{formatNumber(dataset.statistics.failed)}</td></tr>
+            <tr><th scope="row">Removed upstream, retained</th><td>{formatNumber(dataset.statistics.removedUpstream)}</td><th scope="row">Published historical routes</th><td>{formatNumber(records.length)}</td></tr>
+            <tr><th scope="row">Earliest record</th><td>{dataset.statistics.earliestRecord ? formatDate(new Date(`${dataset.statistics.earliestRecord}T00:00:00Z`)) : "Unknown"}</td><th scope="row">Latest record</th><td>{dataset.statistics.latestRecord ? formatDate(new Date(`${dataset.statistics.latestRecord}T00:00:00Z`)) : "Unknown"}</td></tr>
+            <tr><th scope="row">Upstream snapshot</th><td>{formatDateTime(new Date(dataset.source.snapshotAt))}</td><th scope="row">Media types</th><td>{mediaTypes.join(", ")}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" aria-labelledby="seizure-search-title">
+      <h2 id="seizure-search-title">Search seizure records</h2>
+      <GlobalSearch
+        inputId="seizure-landing-query"
+        label="Search banner titles, domains, dates, publishers, or media types"
+        placeholder="Search the seizure-banner collection…"
+        action="/seizures/search/"
+        prominent
+      />
+    </section>
+
+    <section class="content-section" aria-labelledby="recent-seizures-title">
+      <div class="section-heading-row">
+        <h2 id="recent-seizures-title">Recently added upstream records</h2>
+        <a href="/seizures/releases/">View synchronization report</a>
+      </div>
+      <div class="seizure-gallery">
+        {recentGallery.map((record) => <SeizureCard record={record} />)}
+      </div>
+    </section>
+
+    {recentlyChanged.length > 0 && (
+      <section class="content-section" aria-labelledby="changed-seizures-title">
+        <h2 id="changed-seizures-title">Recently changed records</h2>
+        <ul class="compact-link-list">
+          {recentlyChanged.map((record) => <li><a href={record.path}>{record.title}</a> <span>({record.seizureDate})</span></li>)}
+        </ul>
+      </section>
+    )}
+
+    <section class="content-section" aria-labelledby="complete-seizure-index-title">
+      <div class="section-heading-row">
+        <h2 id="complete-seizure-index-title">Complete archive table</h2>
+        <a href="/seizures/domains/">Domain index and exports</a>
+      </div>
+      <FilterBar label="Filter all seizure records" targetId="complete-seizure-index" emptyStateId="seizure-index-empty">
+        <div class="filter-field filter-field--wide">
+          <label for="seizure-index-filter">Title or affected domain</label>
+          <input id="seizure-index-filter" type="search" data-filter-text data-query-param="q" placeholder="Filter titles or domains" autocomplete="off" />
+        </div>
+        <div class="filter-field">
+          <label for="seizure-index-year">Year</label>
+          <select id="seizure-index-year" data-filter-year data-query-param="year">
+            <option value="">All years</option>
+            {years.map((year) => <option value={year}>{year}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="seizure-index-category">Category</label>
+          <select id="seizure-index-category" data-filter-category data-query-param="category">
+            <option value="">All categories</option>
+            {categories.map((category) => <option value={category}>{displaySeizureCategory(category === "unclassified" ? null : category)}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="seizure-index-mime">Media type</label>
+          <select id="seizure-index-mime" data-filter-mime data-query-param="media">
+            <option value="">All media types</option>
+            {mediaTypes.map((mediaType) => <option value={mediaType}>{mediaType}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="seizure-index-status">Archive status</label>
+          <select id="seizure-index-status" data-filter-status data-query-param="status">
+            <option value="">All statuses</option>
+            <option value="archived">Locally archived</option>
+            <option value="metadata-only">Metadata-only</option>
+            <option value="removed-upstream">Removed upstream, retained</option>
+          </select>
+        </div>
+      </FilterBar>
+
+      <div class="listing-toolbar">
+        <p><strong>Collection:</strong> {formatNumber(currentRecords.length)} current records · {formatNumber(dataset.statistics.removedUpstream)} removed-upstream records retained · {formatNumber(dataset.statistics.associatedDomains)} current associated domains</p>
+        <p class="directory-sort-links">
+          <span>Sort by:</span>
+          <button type="button" data-sort-table="complete-seizure-index" data-sort-key="date">Date</button>
+          <button type="button" data-sort-table="complete-seizure-index" data-sort-key="title">Title</button>
+          <button type="button" data-sort-table="complete-seizure-index" data-sort-key="domains">Domains</button>
+          <button type="button" data-sort-table="complete-seizure-index" data-sort-key="mime">Media type</button>
+        </p>
+      </div>
+
+      <div class="data-table-region" tabindex="0" role="region" aria-label="Complete website seizure banner collection">
+        <table class="archive-table data-table seizure-directory-table" id="complete-seizure-index" data-sortable-table>
+          <caption>Every valid record in the current seized.fyi snapshot; no topic filter applied</caption>
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="date">Date</button></th>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="title">Title</button></th>
+              <th scope="col">Preview</th>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="domains">Domains</button></th>
+              <th scope="col">Dimensions</th>
+              <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort-key="mime">Media type</button></th>
+              <th scope="col">Category</th>
+              <th scope="col">Archive status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {records.map((record) => (
+              <tr
+                data-table-row
+                data-date={Date.parse(`${record.seizureDate}T00:00:00Z`)}
+                data-title={record.title.toLocaleLowerCase()}
+                data-domains={record.domainCount}
+                data-mime={record.mediaType}
+                data-year={record.seizureDate.slice(0, 4)}
+                data-category={record.category ?? "unclassified"}
+                data-status={record.archiveStatus}
+                data-search={`${record.title} ${record.affectedDomains.map((domain) => domain.normalized).join(" ")}`.toLocaleLowerCase()}
+              >
+                <td>{record.seizureDate}</td>
+                <th scope="row"><a href={record.path}>{record.title}</a></th>
+                <td>
+                  {record.localPreviewPath && record.previewWidth && record.previewHeight
+                    ? <img class="seizure-table-thumbnail" src={record.localPreviewPath} srcset={`${record.localPreviewPath} ${record.previewWidth}w`} sizes="10rem" alt="" width={record.previewWidth} height={record.previewHeight} loading="lazy" decoding="async" />
+                    : <span>Unavailable</span>}
+                </td>
+                <td class="mono">{formatNumber(record.domainCount)}</td>
+                <td class="mono">{record.width}×{record.height}</td>
+                <td class="mono">{record.mediaType}</td>
+                <td>{displaySeizureCategory(record.category)}</td>
+                <td><span class="record-status">{record.archiveStatus}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <EmptyState id="seizure-index-empty" title="No matching seizure records" message="No records match the selected filters." hidden />
+    </section>
+
+    <aside class="archive-notice archive-notice--neutral">
+      <h2>Domain-list limitation</h2>
+      <p>{dataset.source.upstreamClaims.domainCompletenessWarning} Values are preserved exactly and displayed inertly; extortion.wiki never requests an affected domain during build or page render.</p>
+    </aside>
+  </article>
+  <script is:inline type="module" src="/scripts/tables.js"></script>
+</BaseLayout>

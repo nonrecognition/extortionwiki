@@ -11,6 +11,8 @@ const lineageEvents = JSON.parse(readFileSync(resolve(projectRoot, "data/lineage
 const lineageSources = JSON.parse(readFileSync(resolve(projectRoot, "data/lineage/sources.json"), "utf8"));
 const actorMedia = JSON.parse(readFileSync(resolve(projectRoot, "data/media/actor-media.json"), "utf8"));
 const negotiationIndex = JSON.parse(readFileSync(resolve(projectRoot, "chat_index.json"), "utf8"));
+const seizureDataset = JSON.parse(readFileSync(resolve(projectRoot, "data/generated/seizure-banners.json"), "utf8"));
+const seizureReport = JSON.parse(readFileSync(resolve(projectRoot, "data/generated/seized-fyi-import-report.json"), "utf8"));
 const failures = [];
 
 function filesBelow(directory) {
@@ -60,17 +62,55 @@ const noteFamilyFiles = notesDataset.families.map((family) =>
   join(distRoot, ...family.path.replace(/^\//, "").split("/").filter(Boolean), "index.html")
 );
 const noteDetailNames = new Set(noteDetailFiles.map((file) => relative(distRoot, file)));
+const activeSeizureRecords = seizureDataset.records.filter((record) => record.activeUpstream);
+const publishedSeizureRecords = seizureDataset.records;
+const seizureDetailFiles = publishedSeizureRecords.map((record) =>
+  join(distRoot, "seizures", record.slug, "index.html")
+);
+const seizureDetailNames = new Set(seizureDetailFiles.map((file) => relative(distRoot, file)));
 const lineageOnlyActors = lineageActors.actors.filter((actor) => !actor.archiveActorSlug);
-const expectedHtmlPages = 279 + notesDataset.statistics.notes + notesDataset.statistics.families + 2 + 1 + lineageOnlyActors.length;
+const seizureCollectionPages = 7;
+const expectedHtmlPages = 279
+  + notesDataset.statistics.notes
+  + notesDataset.statistics.families
+  + 2
+  + 1
+  + lineageOnlyActors.length
+  + publishedSeizureRecords.length
+  + seizureCollectionPages;
 const transcriptFiles = htmlFiles.filter((file) => relative(distRoot, file).startsWith(`negotiations${sep}`));
 let sourceLinkedTranscripts = 0;
 let multiParagraphMessages = 0;
 let auditedNotePages = 0;
+let auditedSeizurePages = 0;
+
+assert(seizureReport.summary.upstreamRecords === seizureDataset.statistics.upstreamRecords, "seizure import report upstream count differs from normalized dataset");
+assert(seizureReport.summary.importedMetadata === seizureDataset.statistics.importedMetadata, "seizure import report metadata count differs from normalized dataset");
+assert(seizureReport.summary.locallyArchivedMedia === seizureDataset.statistics.locallyArchivedMedia, "seizure import report media count differs from normalized dataset");
+assert(seizureReport.summary.metadataOnly === seizureDataset.statistics.metadataOnly, "seizure import report metadata-only count differs from normalized dataset");
+assert(seizureReport.summary.failed === seizureDataset.statistics.failed, "seizure import report failed count differs from normalized dataset");
+assert(seizureReport.summary.associatedDomains === seizureDataset.statistics.associatedDomains, "seizure import report domain count differs from normalized dataset");
+assert(
+  seizureReport.changes.new.length
+    + seizureReport.changes.changed.length
+    + seizureReport.changes.unchanged.length
+    === activeSeizureRecords.length,
+  "seizure import change report does not account for every active record"
+);
 
 assert(htmlFiles.length === expectedHtmlPages, `expected ${expectedHtmlPages} HTML pages, found ${htmlFiles.length}`);
 assert(transcriptFiles.length === 242, `expected 242 transcript pages, found ${transcriptFiles.length}`);
 assert(noteDetailFiles.every(existsSync), "one or more generated ransomware-note routes are missing");
 assert(noteFamilyFiles.every(existsSync), "one or more generated ransomware-note family routes are missing");
+assert(seizureDetailFiles.every(existsSync), "one or more generated seizure-record routes are missing");
+for (const record of publishedSeizureRecords) {
+  for (const extension of ["txt", "json", "csv"]) {
+    assert(
+      existsSync(join(distRoot, "seizures", record.slug, `domains.${extension}`)),
+      `${record.id}: ${extension.toUpperCase()} domain export route is missing`
+    );
+  }
+}
 assert(existsSync(join(distRoot, "pagefind", "pagefind.js")), "Pagefind browser bundle is missing");
 assert(existsSync(join(distRoot, "_headers")), "Cloudflare _headers file is missing");
 assert(existsSync(join(distRoot, "sitemap.xml")), "sitemap.xml is missing");
@@ -81,6 +121,17 @@ assert(existsSync(join(distRoot, "about", "index.html")), "about route is missin
 assert(existsSync(join(distRoot, "contact", "index.html")), "contact route is missing");
 assert(existsSync(join(distRoot, "updates", "index.html")), "updates route is missing");
 assert(existsSync(join(distRoot, "lineage", "index.html")), "actor-lineage directory route is missing");
+for (const route of [
+  ["seizures", "index.html"],
+  ["seizures", "search", "index.html"],
+  ["seizures", "categories", "index.html"],
+  ["seizures", "agencies", "index.html"],
+  ["seizures", "years", "index.html"],
+  ["seizures", "domains", "index.html"],
+  ["seizures", "releases", "index.html"]
+]) {
+  assert(existsSync(join(distRoot, ...route)), `seizure collection route is missing: /${route.slice(0, -1).join("/")}/`);
+}
 for (const actor of lineageOnlyActors) {
   assert(existsSync(join(distRoot, "lineage", actor.actorSlug, "index.html")), `lineage-only route is missing: ${actor.actorSlug}`);
 }
@@ -96,7 +147,7 @@ if (existsSync(sourceBrandAsset) && existsSync(builtBrandAsset)) {
 }
 assert(!existsSync(resolve(projectRoot, "public/favicon.svg")), "obsolete generated emblem still exists");
 
-assertContains("index.html", ["extortion.wiki", "site-identity__logo", "src=\"/assets/branding/extortion-wiki-logo.png\"", "alt=\"extortion.wiki logo\"", "global-header", "site-sidebar", "page-header--home", "archive-collections-title", "Ransomware notes", "overview-table", "recent-records", "actor-category-index", "Archive updates"]);
+assertContains("index.html", ["extortion.wiki", "site-identity__logo", "src=\"/assets/branding/extortion-wiki-logo.png\"", "alt=\"extortion.wiki logo\"", "global-header", "site-sidebar", "page-header--home", "archive-collections-title", "Ransomware notes", "Website seizure banners", "6,788", "overview-table", "recent-records", "actor-category-index", "Archive updates"]);
 assertContains(join("records", "index.html"), ["record-index-filter", "record-index-actor", "complete-record-index", "directory-sort-links"]);
 assertContains(join("actors", "index.html"), ["index-navigation", "actor-directory-filter", "actor-directory-table", "Dataset coverage"]);
 assertContains(join("actors", "akira", "index.html"), ["actor-pagination", "actor-lineage-title", "actor-lineage-aliases-title", "actor-lineage-timeline-title", "actor-lineage-relationships-title", "media-cisa-akira-advisory", "documentary excerpt reviewed", "lineage-event-card", "actor-ransomware-notes-title", "Browse Akira notes", "actor-message-query-akira", "actor-record-from", "actor-record-table", "metadata-panel"]);
@@ -111,10 +162,10 @@ assertContains(join("notes", "akira", "index.html"), ["family-notes-title", "fam
 assertContains(join("notes", "akira", "akira-readme-txt", "index.html"), ["note-source-viewer", "note-akira-akira-readme-txt", "data-pagefind-filter=\"corpus\"", "ransomware-note", "data-pagefind-meta=\"canonical-actor\"", "note-lineage-context-title", "Related negotiation records", "Stable internal citation"]);
 assertContains(join("lineage", "index.html"), ["Actor lineage &amp; alias timeline", "documented-timeline", "lineage-card-timeline", "lineage-event-card__media", "actor-lineage-index", "relationship-directory", "data-lineage-filters", "Confidence model", "Evidence-only entity", "relationship-darkside-blackmatter-possible-rebrand"]);
 assertContains(join("lineage", "abcd-ransomware", "index.html"), ["ABCD ransomware", "actor-lineage-title", "Successor", "LockBit", "source-cisa-lockbit-2023", "media-cisa-lockbit-advisory"]);
-assertContains(join("methodology", "index.html"), ["article-page", "article-body", "lineage-evidence", "media-review", "documentary-excerpt-reviewed", "unknown-person.png", "universal fallback", "rail-page-tools", "metadata-panel"]);
+assertContains(join("methodology", "index.html"), ["article-page", "article-body", "lineage-evidence", "media-review", "documentary-excerpt-reviewed", "unknown-person.png", "universal fallback", "seized.fyi synchronization", "without a topic filter", "rail-page-tools", "metadata-panel"]);
 assertContains(join("about", "index.html"), ["about-page", "maintainer-gallery", "wiki-thumbnail", "pjx.webp", "82dd1dc2b5d6.webp", "you.jpg", "Archive maintainer, technically", "A person pointing at themselves"]);
 assertContains(join("contact", "index.html"), ["Contact us", "Contact via Session", "data-copy-session-id", "05b56c4c050234e772b73f08f27eb2f56a3e5c74d952e23e6b8e2fdebf9102d30a", "Only official contact channel", "/scripts/contact.js"]);
-assertContains(join("updates", "index.html"), ["Updates and changelog", "changelog-policy", "update-log", "changelog-entry", "data/site-updates.json", "Actor lineage and alias timeline introduced", "Public changelog introduced", "Ransomware notes added as a first-class archive"]);
+assertContains(join("updates", "index.html"), ["Updates and changelog", "changelog-policy", "update-log", "changelog-entry", "data/site-updates.json", "Website Seizure Banner Archive introduced", "Actor lineage and alias timeline introduced", "Public changelog introduced", "Ransomware notes added as a first-class archive"]);
 const updatesHtml = readFileSync(join(distRoot, "updates", "index.html"), "utf8");
 const renderedUpdateEntries = (updatesHtml.match(/class="changelog-entry"/g) ?? []).length;
 assert(renderedUpdateEntries === siteUpdates.entries.length, "updates route does not render every manifest entry");
@@ -122,7 +173,26 @@ for (const entry of siteUpdates.entries) {
   assert(updatesHtml.includes(`id="${entry.id}"`), "updates route is missing entry anchor " + entry.id);
 }
 
-assertContains(join("attribution", "index.html"), ["threatlabz-source-record", "ThreatLabz/ransomware_notes", notesDataset.source.commit, "lineage-source-record", `${lineageActors.actors.length}`, `${lineageRelationships.relationships.length}`, `${lineageEvents.events.length}`, `${lineageSources.sources.length}`, "Approved media", "Local fallback assets", "documentary-excerpt-reviewed", "threatlabz-license-notice", "Copyright (c) 2022 Zscaler ThreatLabz"]);
+assertContains(join("attribution", "index.html"), ["threatlabz-source-record", "ThreatLabz/ransomware_notes", notesDataset.source.commit, "lineage-source-record", `${lineageActors.actors.length}`, `${lineageRelationships.relationships.length}`, `${lineageEvents.events.length}`, `${lineageSources.sources.length}`, "Approved media", "Local fallback assets", "documentary-excerpt-reviewed", "seized-fyi-source-record", "seized.fyi", seizureDataset.source.rawSnapshotHash, `${seizureDataset.statistics.upstreamRecords}`, seizureDataset.statistics.associatedDomains.toLocaleString("en-US"), "threatlabz-license-notice", "Copyright (c) 2022 Zscaler ThreatLabz"]);
+assertContains(join("seizures", "index.html"), ["Website Seizure Banner Archive", "Collection boundary", "Snapshot overview", "Search seizure records", "Recently added upstream records", "Complete archive table", "no topic filter applied", `${seizureDataset.statistics.upstreamRecords}`, `${seizureDataset.statistics.associatedDomains}`]);
+assertContains(join("seizures", "search", "index.html"), ["data-fixed-corpus=\"seizure-banner\"", "seizure-year-filter", "seizure-category-filter", "seizure-media-filter", "seizure-agency-filter", "archive-search-results"]);
+assertContains(join("seizures", "domains", "index.html"), ["Affected domain browser", "Paginated affected-domain index", "100 rows per page", "/scripts/seizure-domains.js"]);
+assertContains(join("seizures", "releases", "index.html"), ["Dataset snapshots and changelog", "Current reconciliation", "Release history", "npm run sync:seizures", seizureDataset.source.rawSnapshotHash]);
+
+const hiveSeizure = activeSeizureRecords.find((record) => record.relatedActorIds.includes("actor-hive"));
+assert(Boolean(hiveSeizure), "explicit Hive seizure crosslink is missing from the normalized dataset");
+if (hiveSeizure) {
+  assertContains(join("seizures", hiveSeizure.slug, "index.html"), [
+    hiveSeizure.title,
+    "Archived seizure banner",
+    "Affected domains",
+    "Related extortion.wiki records",
+    "Actor: ",
+    "Hive",
+    "Stable internal citation",
+    hiveSeizure.contentHash
+  ]);
+}
 const babukTranscript = readFileSync(join(distRoot, "negotiations", "babuk", "20210428", "index.html"), "utf8");
 const paragraphTranscript = readFileSync(join(distRoot, "negotiations", "pear", "20250720", "index.html"), "utf8");
 const hashTranscript = readFileSync(join(distRoot, "negotiations", "hive", "20211113", "index.html"), "utf8");
@@ -198,6 +268,13 @@ assert(pagesCss.includes(".documentary-media-fallback"), "documentary-media fall
 assert(pagesCss.includes(".fallback-media-visual"), "documentary fallback image styles are missing");
 assert(pagesCss.includes("object-fit: contain"), "documentary evidence contain behavior is missing");
 assert(/@media \(max-width: 46rem\)[\s\S]*?\.lineage-card-timeline/.test(responsiveCss), "responsive lineage card timeline layout is missing");
+assert(pagesCss.includes(".seizure-gallery"), "seizure-banner gallery styles are missing");
+assert(pagesCss.includes(".seizure-media__asset"), "seizure media-viewer styles are missing");
+assert(/\.seizure-media__asset[\s\S]*?object-fit:\s*contain/.test(pagesCss), "seizure documentary media must use object-fit: contain");
+assert(pagesCss.includes(".seizure-domain-list"), "safe affected-domain list styles are missing");
+assert(pagesCss.includes("overflow-wrap: anywhere"), "long affected domains are not safely wrapped");
+assert(/@media \(max-width: 46rem\)[\s\S]*?\.seizure-gallery/.test(responsiveCss), "responsive seizure gallery layout is missing");
+assert(printCss.includes(".seizure-gallery"), "seizure archive print handling is missing");
 
 for (const token of [
   "--color-canvas",
@@ -361,10 +438,53 @@ for (const file of htmlFiles) {
     assert(!/<(?:script|style|form|img|iframe|link|object|embed)\b/i.test(viewer), `${name}: archived source markup became executable HTML`);
     assert(!/<a\b/i.test(viewer), `${name}: archived source URL became an active link`);
   }
+
+  if (seizureDetailNames.has(name)) {
+    auditedSeizurePages += 1;
+    const record = publishedSeizureRecords.find((candidate) => name === join("seizures", candidate.slug, "index.html"));
+    assert(Boolean(record), `${name}: generated route has no normalized seizure record`);
+    if (!record) continue;
+
+    assert(/data-pagefind-body/.test(html), `${name}: seizure record missing Pagefind body marker`);
+    assert(/data-pagefind-filter="corpus"[^>]*data-pagefind-meta="corpus"[^>]*>seizure-banner</.test(html), `${name}: seizure record missing corpus metadata`);
+    assert(/data-pagefind-filter="year"/.test(html), `${name}: seizure record missing year filter metadata`);
+    assert(/data-pagefind-filter="format"/.test(html), `${name}: seizure record missing format filter metadata`);
+    assert(/data-pagefind-filter="category"/.test(html), `${name}: seizure record missing category filter metadata`);
+    assert(/data-pagefind-filter="archive-status"/.test(html), `${name}: seizure record missing archive-status metadata`);
+    assert(/data-pagefind-meta="archive-id"/.test(html), `${name}: seizure record missing archive identifier metadata`);
+    assert(/data-pagefind-meta="filename"/.test(html), `${name}: seizure record missing upstream filename metadata`);
+    assert(/data-pagefind-meta="source-content-type"/.test(html), `${name}: seizure record missing source-content-type metadata`);
+    assert(/data-pagefind-meta="type">Seizure banner</.test(html), `${name}: seizure record missing result-type metadata`);
+    assert(/Official publishers:/.test(html), `${name}: compact search field omits official publishers`);
+    assert(/Related actors:/.test(html), `${name}: compact search field omits related actors`);
+    assert(html.includes(record.contentHash ?? "metadata-only"), `${name}: seizure record content hash is missing`);
+    assert(html.includes("Stable internal citation"), `${name}: seizure record citation is missing`);
+    assert(html.includes("seized.fyi"), `${name}: seized.fyi attribution is missing`);
+    assert(html.includes(record.upstreamRecordUrl.replaceAll("&", "&amp;")), `${name}: upstream record URL is missing`);
+    assert(!/<iframe\b/i.test(html), `${name}: archived seizure content is embedded in an iframe`);
+    assert(!/<(?:img|source|video)\b[^>]*(?:src|poster)="https?:/i.test(html), `${name}: seizure media contains a remote hotlink`);
+    assert(!/<(?:script|style|form|object|embed)\b[^>]*data-archived-source/iu.test(html), `${name}: archived HTML became executable`);
+
+    const domainList = html.match(/<ol class="seizure-domain-list"[\s\S]*?<\/ol>/)?.[0] ?? "";
+    assert(domainList.length > 0, `${name}: affected-domain list is missing`);
+    assert(!/<a\b/i.test(domainList), `${name}: affected domain was made clickable`);
+    assert((domainList.match(/<li>/g) ?? []).length === Math.min(record.domainCount, 100), `${name}: initial domain render exceeds the 100-row policy`);
+
+    if (record.archiveStatus === "archived") {
+      assert(Boolean(record.localOriginalPath && record.localPreviewPath), `${name}: archived record lacks local asset paths`);
+      assert(!record.localOriginalPath || html.includes(record.localOriginalPath), `${name}: local original link is missing`);
+      assert(!record.localPreviewPath || html.includes(record.localPreviewPath), `${name}: local preview is missing`);
+    }
+    if (record.sourceContentType === "text/html") {
+      assert(html.includes("Safe screenshot or screen capture of an HTML seizure page."), `${name}: HTML capture is not clearly labeled`);
+      assert(!record.localOriginalPath?.endsWith(".html"), `${name}: executable upstream HTML is publicly linked`);
+    }
+  }
 }
 
 assert(multiParagraphMessages > 0, "no intentional multi-paragraph transcript messages were preserved");
 assert(auditedNotePages === notesDataset.statistics.notes, `expected to audit ${notesDataset.statistics.notes} ransomware-note pages, audited ${auditedNotePages}`);
+assert(auditedSeizurePages === publishedSeizureRecords.length, `expected to audit ${publishedSeizureRecords.length} seizure-record pages, audited ${auditedSeizurePages}`);
 
 const sourceFiles = filesBelow(resolve(projectRoot, "src")).filter((file) => /\.(?:astro|ts|m?js)$/.test(file));
 for (const file of sourceFiles) {
@@ -381,8 +501,21 @@ assert(/Archive ID:/.test(searchScript), "search results omit ransomware-note ar
 assert(/Ransomware note/.test(searchScript), "search results omit ransomware-note type labels");
 assert(/Threat actor/.test(searchScript), "search results omit threat-actor type labels");
 assert(/Research page/.test(searchScript), "search results omit research-page type labels");
+assert(/Seizure banner/.test(searchScript), "search results omit seizure-banner type labels");
 assert(/filters\.corpus = corpus/.test(searchScript), "search client does not apply corpus filtering");
 assert(/filters\.family = familyFilter\.value/.test(searchScript), "search client does not apply ransomware-note family filtering");
+assert(/filters\.year = yearFilter\.value/.test(searchScript), "search client does not apply seizure year filtering");
+assert(/filters\.category = seizureCategoryFilter\.value/.test(searchScript), "search client does not apply seizure category filtering");
+assert(/filters\.agency = seizureAgencyFilter\.value/.test(searchScript), "search client does not apply seizure agency filtering");
+const seizureDomainScript = readFileSync(resolve(projectRoot, "public/scripts/seizure-domains.js"), "utf8");
+const seizureRecordScript = readFileSync(resolve(projectRoot, "public/scripts/seizure-record.js"), "utf8");
+assert(/textContent/.test(seizureDomainScript), "domain browser does not render imported values through textContent");
+assert(!/innerHTML|insertAdjacentHTML/.test(seizureDomainScript), "domain browser contains an HTML injection API");
+assert(/const pageSize = 100/.test(seizureDomainScript), "domain browser does not enforce 100-row pagination");
+assert(/parsed\.origin === location\.origin/.test(seizureDomainScript), "domain browser paths are not constrained to the current origin");
+assert(/textContent/.test(seizureRecordScript), "progressive domain rendering does not use textContent");
+assert(!/innerHTML|insertAdjacentHTML/.test(seizureRecordScript), "record domain loader contains an HTML injection API");
+assert(/parsed\.origin !== location\.origin/.test(seizureRecordScript), "record domain endpoint is not constrained to the current origin");
 const lineageScript = readFileSync(resolve(projectRoot, "public/scripts/lineage.js"), "utf8");
 assert(/textContent/.test(lineageScript), "lineage filter status is not updated safely with textContent");
 assert(!/innerHTML|insertAdjacentHTML/.test(lineageScript), "lineage client contains an HTML injection API");
@@ -440,4 +573,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`Build audit passed: ${htmlFiles.length} HTML pages, ${transcriptFiles.length} negotiation transcripts, ${auditedNotePages} ransomware notes, ${notesDataset.statistics.families} note families, ${lineageActors.actors.length} lineage entities, ${lineageRelationships.relationships.length} relationships, ${lineageEvents.events.length} events, ${actorMedia.media.length} approved documentary media, ${renderedUniversalFallbacks} rendered universal fallback(s) (${renderedActorLeadFallbacks} actor lead, ${renderedEventFallbackInstances} event-card render across ${expectedEventFallbacks} unique events), ${sourceLinkedTranscripts} source JSON links verified, all internal links resolved, Pagefind metadata and source-safety constraints satisfied.`);
+console.log(`Build audit passed: ${htmlFiles.length} HTML pages, ${transcriptFiles.length} negotiation transcripts, ${auditedNotePages} ransomware notes, ${notesDataset.statistics.families} note families, ${auditedSeizurePages} seizure-banner pages, ${seizureDataset.statistics.associatedDomains} preserved affected domains, ${seizureDataset.statistics.locallyArchivedMedia} locally archived seizure media, ${lineageActors.actors.length} lineage entities, ${lineageRelationships.relationships.length} relationships, ${lineageEvents.events.length} events, ${actorMedia.media.length} approved documentary media, ${renderedUniversalFallbacks} rendered universal fallback(s) (${renderedActorLeadFallbacks} actor lead, ${renderedEventFallbackInstances} event-card render across ${expectedEventFallbacks} unique events), ${sourceLinkedTranscripts} source JSON links verified, all internal links resolved, Pagefind metadata and source-safety constraints satisfied.`);

@@ -1,6 +1,6 @@
 function comparable(row, key) {
   const value = row.dataset[key] ?? "";
-  if (["date", "messages", "conversations", "first", "last", "notes", "related", "supported", "skipped"].includes(key)) return Number(value);
+  if (["date", "messages", "conversations", "first", "last", "notes", "related", "supported", "skipped", "domains"].includes(key)) return Number(value);
   return value;
 }
 
@@ -59,6 +59,10 @@ function initializeFilters(controller) {
   const textInput = controller.querySelector("[data-filter-text]");
   const actorInput = controller.querySelector("[data-filter-actor]");
   const yearInput = controller.querySelector("[data-filter-year]");
+  const categoryInput = controller.querySelector("[data-filter-category]");
+  const mimeInput = controller.querySelector("[data-filter-mime]");
+  const statusInput = controller.querySelector("[data-filter-status]");
+  const agencyInput = controller.querySelector("[data-filter-agency]");
   const fromInput = controller.querySelector("[data-filter-from]");
   const toInput = controller.querySelector("[data-filter-to]");
   const summary = controller.querySelector("[data-filter-summary]");
@@ -70,6 +74,10 @@ function initializeFilters(controller) {
     const query = textInput?.value.trim().toLocaleLowerCase() ?? "";
     const actor = actorInput?.value.toLocaleLowerCase() ?? "";
     const selectedYear = yearInput?.value ?? "";
+    const category = categoryInput?.value.toLocaleLowerCase() ?? "";
+    const mime = mimeInput?.value.toLocaleLowerCase() ?? "";
+    const status = statusInput?.value.toLocaleLowerCase() ?? "";
+    const agency = agencyInput?.value.toLocaleLowerCase() ?? "";
     const from = fromInput?.value ? Number(fromInput.value) : null;
     const to = toInput?.value ? Number(toInput.value) : null;
     let visible = 0;
@@ -79,9 +87,13 @@ function initializeFilters(controller) {
       const matchesText = !query || (row.dataset.search ?? "").includes(query);
       const matchesActor = !actor || row.dataset.actor === actor;
       const matchesYear = !selectedYear || row.dataset.year === selectedYear;
+      const matchesCategory = !category || row.dataset.category === category;
+      const matchesMime = !mime || row.dataset.mime === mime;
+      const matchesStatus = !status || row.dataset.status === status;
+      const matchesAgency = !agency || (row.dataset.agency ?? "").split("|").includes(agency);
       const matchesFrom = from === null || (!Number.isNaN(year) && year >= from);
       const matchesTo = to === null || (!Number.isNaN(year) && year <= to);
-      const matches = matchesText && matchesActor && matchesYear && matchesFrom && matchesTo;
+      const matches = matchesText && matchesActor && matchesYear && matchesCategory && matchesMime && matchesStatus && matchesAgency && matchesFrom && matchesTo;
       row.hidden = !matches;
       if (matches) visible += 1;
     });

@@ -1,0 +1,31 @@
+---
+import PageTabs from "../../../components/PageTabs.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { formatNumber } from "../../../lib/format";
+import { getSeizureDataset } from "../../../lib/seizures/load";
+
+const dataset = getSeizureDataset();
+const years = Object.entries(dataset.statistics.years).sort(([left], [right]) => right.localeCompare(left));
+---
+
+<BaseLayout title="Seizure records by year" description="Year directory for the Website Seizure Banner Archive." pagefindIgnore>
+  <article class="knowledge-page directory-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">extortion.wiki</a></li><li><a href="/seizures/">Website seizure banners</a></li><li aria-current="page">Years</li></ol></nav>
+    <header class="page-header">
+      <h1>Seizure records by year</h1>
+      <PageTabs kind="category" sourceHref={dataset.source.dataUrl} informationHref="/attribution/#seized-fyi-source-record" />
+      <p class="page-lead">Records grouped by the date supplied in the current seized.fyi snapshot.</p>
+    </header>
+    <div class="data-table-region">
+      <table class="archive-table">
+        <caption>Snapshot record counts by year</caption>
+        <thead><tr><th scope="col">Year</th><th scope="col">Records</th><th scope="col">Browse</th></tr></thead>
+        <tbody>
+          {years.map(([year, count]) => (
+            <tr><th scope="row">{year}</th><td class="mono">{formatNumber(count)}</td><td><a href={`/seizures/?year=${year}#complete-seizure-index-title`}>View {year} records</a></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+import PageTabs from "../../../components/PageTabs.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { formatNumber } from "../../../lib/format";
+import { getActiveSeizureRecords, getSeizureDataset } from "../../../lib/seizures/load";
+
+const dataset = getSeizureDataset();
+const records = getActiveSeizureRecords();
+const agencies = Object.entries(dataset.statistics.agencies).sort(([left], [right]) => left.localeCompare(right));
+---
+
+<BaseLayout title="Official publishers in seizure records" description="Verified official-source publisher directory for the Website Seizure Banner Archive." pagefindIgnore>
+  <article class="knowledge-page directory-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">extortion.wiki</a></li><li><a href="/seizures/">Website seizure banners</a></li><li aria-current="page">Official publishers</li></ol></nav>
+    <header class="page-header">
+      <h1>Official publishers</h1>
+      <PageTabs kind="category" sourceHref={dataset.source.dataUrl} informationHref="/methodology/#seizure-enrichment" />
+      <p class="page-lead">This directory is derived only from authoritative publisher hosts in article URLs supplied by seized.fyi. A publisher link shows who published the referenced source; it does not by itself claim that the publisher was the only agency involved in an operation.</p>
+    </header>
+    <div class="data-table-region">
+      <table class="archive-table">
+        <caption>Verified official-source publishers represented in the upstream references</caption>
+        <thead><tr><th scope="col">Publisher</th><th scope="col">Referenced records</th><th scope="col">Records</th></tr></thead>
+        <tbody>
+          {agencies.map(([agency, count]) => {
+            const matching = records.filter((record) => record.agencies.some((candidate) => candidate.name === agency));
+            return (
+              <tr>
+                <th scope="row">{agency}</th>
+                <td class="mono">{formatNumber(count)}</td>
+                <td>{matching.map((record, index) => <>{index > 0 ? ", " : ""}<a href={record.path}>{record.title}</a></>)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</BaseLayout>

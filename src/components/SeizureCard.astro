@@ -1,0 +1,25 @@
+---
+import { formatDate, formatNumber } from "../lib/format";
+import type { SeizureRecord } from "../lib/seizures/schema";
+import SeizureMedia from "./SeizureMedia.astro";
+
+interface Props {
+  record: SeizureRecord;
+}
+
+const { record } = Astro.props;
+---
+
+<article class="seizure-card">
+  <a class="seizure-card__media-link" href={record.path} aria-label={`View ${record.title} seizure record`}>
+    <SeizureMedia record={record} compact />
+  </a>
+  <div class="seizure-card__body">
+    <h3><a href={record.path}>{record.title}</a></h3>
+    <dl>
+      <div><dt>Date</dt><dd>{formatDate(new Date(`${record.seizureDate}T00:00:00Z`))}</dd></div>
+      <div><dt>Domains</dt><dd>{formatNumber(record.domainCount)}</dd></div>
+      <div><dt>Media</dt><dd class="mono">{record.mediaType}</dd></div>
+    </dl>
+  </div>
+</article>

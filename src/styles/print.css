@@ -23,6 +23,8 @@
   .record-bottom-navigation,
   .record-utilities,
   .record-navigation,
+  .pagination-controls,
+  .domain-export-links,
   .sender-key {
     display: none !important;
   }
@@ -129,8 +131,18 @@
   .lineage-card-timeline > li,
   .lineage-event-card,
   .documentary-media,
+  .seizure-media,
+  .seizure-card,
   .lineage-relationship-summary > section {
     break-inside: avoid;
+  }
+
+  .seizure-gallery {
+    display: block;
+  }
+
+  .seizure-card {
+    margin-bottom: 5mm;
   }
 
   .lineage-card-timeline__marker {

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "releases": [
+    {
+      "snapshotAt": "2026-07-23T14:01:49.000Z",
+      "importedAt": "2026-07-23T14:15:00.000Z",
+      "rawSnapshotHash": "sha256:f350ed45715c73fac6b07e51d30e7cca460d4ac28ebacf7a134f50441e929ea8",
+      "upstreamRecords": 276,
+      "associatedDomains": 6788,
+      "locallyArchivedMedia": 276,
+      "metadataOnly": 0,
+      "failed": 0,
+      "new": 276,
+      "changed": 0,
+      "unchanged": 0,
+      "removedUpstream": 0
+    }
+  ]
+}

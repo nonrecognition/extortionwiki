@@ -1,0 +1,79 @@
+---
+import type { SeizureRecord } from "../lib/seizures/schema";
+import { displayMediaType, isAnimatedSeizureMedia, isVideoSeizureMedia } from "../lib/seizures/load";
+
+interface Props {
+  record: SeizureRecord;
+  compact?: boolean;
+  detailed?: boolean;
+  loading?: "eager" | "lazy";
+}
+
+const { record, compact = false, detailed = false, loading = "lazy" } = Astro.props;
+const archived = record.localOriginalPath
+  && record.localPreviewPath
+  && record.contentHash
+  && record.previewWidth
+  && record.previewHeight;
+const video = isVideoSeizureMedia(record);
+const animated = isAnimatedSeizureMedia(record);
+const alt = `${record.title} website seizure banner`;
+---
+
+<figure class:list={["seizure-media", { "seizure-media--compact": compact, "seizure-media--detailed": detailed }]}>
+  {archived ? (
+    <>
+      {detailed && video && record.localOriginalPath ? (
+        <video
+          class="seizure-media__asset"
+          controls
+          preload="metadata"
+          poster={record.localPreviewPath}
+          width={record.width}
+          height={record.height}
+          aria-label={`${record.title} archived seizure-page video`}
+        >
+          <source src={record.localOriginalPath} type={record.mediaType} />
+          <p>Your browser cannot play this local archival video. <a href={record.localOriginalPath}>Open the archived file</a>.</p>
+        </video>
+      ) : (
+        <img
+          class="seizure-media__asset"
+          src={record.localPreviewPath}
+          srcset={`${record.localPreviewPath} ${record.previewWidth}w`}
+          sizes={compact ? "(max-width: 46rem) 100vw, 22rem" : "(max-width: 64rem) 100vw, 60rem"}
+          alt={alt}
+          width={record.previewWidth}
+          height={record.previewHeight}
+          loading={loading}
+          decoding="async"
+        />
+      )}
+      {!compact && (
+        <figcaption>
+          <span>{record.sourceContentType === "text/html" ? "Safe screenshot or screen capture of an HTML seizure page." : "Local documentary preview of the complete seizure banner."}</span>
+          <span>Upstream archive: <a href={record.upstreamRecordUrl} rel="noreferrer">seized.fyi</a>.</span>
+          {detailed && record.localOriginalPath && !video && (
+            <span>
+              <a href={record.localOriginalPath} target="_blank">Open full-resolution local original{animated ? " (animation starts only after opening)" : ""}</a>
+              {" · "}
+              <a href={record.localOriginalPath} download={record.upstreamFilename}>Download original</a>
+            </span>
+          )}
+        </figcaption>
+      )}
+    </>
+  ) : (
+    <div class="seizure-media__unavailable" role="img" aria-label="Local seizure-banner media unavailable">
+      <strong>Metadata-only record</strong>
+      {!compact && <span>{record.metadataOnlyReason ?? "A safe local media copy is unavailable."}</span>}
+    </div>
+  )}
+</figure>
+
+{!compact && (
+  <p class="seizure-media__status">
+    {displayMediaType(record.mediaType, record.sourceContentType)} · {record.width}×{record.height} ·
+    {" "}<span class="record-status">{record.archiveStatus}</span>
+  </p>
+)}

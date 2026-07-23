@@ -2,9 +2,11 @@
 import { getDataset } from "../lib/dataset";
 import { formatDate } from "../lib/format";
 import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+import { getSeizureDataset } from "../lib/seizures/load";
 
 const dataset = getDataset();
 const notesDataset = getRansomwareNotesDataset();
+const seizureDataset = getSeizureDataset();
 const buildDate = new Date();
 ---
 
@@ -12,12 +14,13 @@ const buildDate = new Date();
   <div class="site-footer__inner">
     <p>
       <strong>extortion.wiki</strong><br />
-      An independent static interface for the <a href="/records/">Ransomchats negotiations</a> and <a href="/notes/">ThreatLabz ransomware notes</a> corpora.
+      An independent static interface for the <a href="/records/">Ransomchats negotiations</a>, <a href="/notes/">ThreatLabz ransomware notes</a>, and broader <a href="/seizures/">Website Seizure Banner Archive</a>.
     </p>
     <nav aria-label="Footer navigation">
       <a href="/records/">Negotiation records</a>
       <a href="/notes/">Ransomware notes</a>
       <a href="/lineage/">Actor lineage</a>
+      <a href="/seizures/">Website seizures</a>
       <a href="/search/">Search archive</a>
       <a href="/about/">About</a>
       <a href="/updates/">Updates</a>
@@ -29,7 +32,7 @@ const buildDate = new Date();
     </nav>
     <p class="site-footer__revision">
       Static by design. No accounts, no tracking, and archived source URLs remain inert.<br />
-      Negotiations snapshot {formatDate(dataset.sourceUpdatedAt)} · Notes snapshot {formatDate(new Date(notesDataset.source.snapshotAt))} · Static build {formatDate(buildDate)}
+      Negotiations snapshot {formatDate(dataset.sourceUpdatedAt)} · Notes snapshot {formatDate(new Date(notesDataset.source.snapshotAt))} · Seizures snapshot {formatDate(new Date(seizureDataset.source.snapshotAt))} · Static build {formatDate(buildDate)}
     </p>
   </div>
 </footer>

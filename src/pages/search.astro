@@ -5,13 +5,15 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { getDataset } from "../lib/dataset";
 import { formatNumber } from "../lib/format";
 import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+import { getSeizureDataset } from "../lib/seizures/load";
 
 const dataset = getDataset();
 const notesDataset = getRansomwareNotesDataset();
+const seizureDataset = getSeizureDataset();
 const noteFormats = Object.keys(notesDataset.statistics.formats).sort();
 ---
 
-<BaseLayout title="Search" description="Local full-text search across extortion.wiki negotiation and ransomware-note archives." pagefindIgnore>
+<BaseLayout title="Search" description="Local full-text search across extortion.wiki documentary collections." pagefindIgnore>
   <article class="knowledge-page search-page">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Search</li></ol>
@@ -21,12 +23,13 @@ const noteFormats = Object.keys(notesDataset.statistics.formats).sort();
       <h1>Search archive</h1>
       <PageTabs kind="special" sourceHref="/methodology/#search-method" informationHref="/methodology/#search-method" />
       <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
-      <p class="page-lead">Search all indexed archive material, or restrict results to {formatNumber(dataset.statistics.conversations)} ransomware negotiations or {formatNumber(notesDataset.statistics.notes)} ransomware notes. Each corpus retains independent filters and statistics.</p>
+      <p class="page-lead">Search all indexed archive material, or restrict results to {formatNumber(dataset.statistics.conversations)} ransomware negotiations, {formatNumber(notesDataset.statistics.notes)} ransomware notes, or {formatNumber(seizureDataset.statistics.importedMetadata)} website seizure banners. Each corpus retains independent filters and statistics.</p>
       <nav class="page-meta" aria-label="Page tools">
         <a href="/actors/">Browse by actor</a>
         <a href="/records/">Browse negotiation records</a>
         <a href="/notes/">Browse ransomware notes</a>
         <a href="/notes/search/">Search notes only</a>
+        <a href="/seizures/search/">Search seizures only</a>
         <a href="/methodology/#search-method">Search methodology</a>
       </nav>
     </header>
@@ -49,6 +52,7 @@ const noteFormats = Object.keys(notesDataset.statistics.formats).sort();
             <option value="">All archive material</option>
             <option value="negotiation">Ransomware negotiations</option>
             <option value="ransomware-note">Ransomware notes</option>
+            <option value="seizure-banner">Website seizure banners</option>
             <option value="reference">Threat actors and research pages</option>
           </select>
         </div>
@@ -92,7 +96,7 @@ const noteFormats = Object.keys(notesDataset.statistics.formats).sort();
     <section class="search-results-section" aria-labelledby="search-results-title">
       <h2 id="search-results-title">Search results</h2>
       <div class="archive-search-results search-results" id="search-results" aria-label="Search results">
-        <p class="search-instructions">Results identify their document type: Negotiation, Ransomware note, Threat actor, or Research page. You can also <a href="/records/">browse negotiation records</a> or <a href="/notes/">browse ransomware notes</a>.</p>
+        <p class="search-instructions">Results identify their document type: Negotiation, Ransomware note, Seizure banner, Threat actor, or Research page. You can also <a href="/records/">browse negotiations</a>, <a href="/notes/">browse ransomware notes</a>, or <a href="/seizures/">browse website seizures</a>.</p>
       </div>
     </section>
 

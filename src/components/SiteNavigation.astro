@@ -8,6 +8,7 @@ import {
   getRansomwareNotesDataset
 } from "../lib/ransomware-notes";
 import { getSiteUpdates } from "../lib/site-updates";
+import { getSeizureDataset } from "../lib/seizures/load";
 
 interface Props {
   currentPath: string;
@@ -17,12 +18,14 @@ const { currentPath } = Astro.props;
 const dataset = getDataset();
 const notesDataset = getRansomwareNotesDataset();
 const siteUpdates = getSiteUpdates();
+const seizureDataset = getSeizureDataset();
 const items = [
   { href: "/", label: "Main page" },
   { href: "/actors/", label: "Threat actors" },
   { href: "/lineage/", label: "Actor lineage" },
   { href: "/records/", label: "Negotiation records" },
   { href: "/notes/", label: "Ransomware notes" },
+  { href: "/seizures/", label: "Website seizure banners" },
   { href: "/search/", label: "Search archive" }
 ].map((item) => ({
   ...item,
@@ -115,6 +118,27 @@ if (currentPath === "/") {
     { href: "#search-interface-title", label: "Search the notes collection" },
     { href: "#search-results-title", label: "Search results" }
   );
+} else if (currentPath === "/seizures/") {
+  contents.push(
+    { href: "#seizure-overview-title", label: "Snapshot overview" },
+    { href: "#seizure-search-title", label: "Search seizure records" },
+    { href: "#recent-seizures-title", label: "Recently added" },
+    { href: "#complete-seizure-index-title", label: "Complete archive table" }
+  );
+} else if (currentPath === "/seizures/search/") {
+  contents.push(
+    { href: "#search-interface-title", label: "Search seizure records" },
+    { href: "#search-results-title", label: "Search results" }
+  );
+} else if (/^\/seizures\/[a-f0-9]{32}\/$/.test(currentPath)) {
+  contents.push(
+    { href: "#archived-banner-title", label: "Archived banner" },
+    { href: "#affected-domains-title", label: "Affected domains" },
+    { href: "#record-sources-title", label: "Sources and provenance" },
+    { href: "#seizure-information", label: "Record information" }
+  );
+} else if (currentPath.startsWith("/seizures/")) {
+  contents.push({ href: "#main-content", label: "Collection directory" });
 } else if (/^\/notes\/[^/]+\/[^/]+\/$/.test(currentPath)) {
   if (noteHasLineage) contents.push({ href: "#note-lineage-context-title", label: "Actor lineage context" });
   contents.push(
@@ -151,6 +175,9 @@ if (currentPath === "/") {
     { href: "#ingestion", label: "Build-time ingestion" },
     { href: "#normalization", label: "Normalization policy" },
     { href: "#lineage-evidence", label: "Lineage evidence" },
+    { href: "#seizure-ingestion", label: "Seizure ingestion" },
+    { href: "#seizure-taxonomy", label: "Seizure taxonomy" },
+    { href: "#seizure-domains", label: "Domain handling" },
     { href: "#chronology", label: "Dates and chronology" },
     { href: "#search-method", label: "Search construction" },
     { href: "#security", label: "Document safety" },
@@ -163,6 +190,7 @@ if (currentPath === "/") {
     { href: "#source-record", label: "Ransomchats source" },
     { href: "#threatlabz-source-record", label: "ThreatLabz notes source" },
     { href: "#lineage-source-record", label: "Lineage sources" },
+    { href: "#seized-fyi-source-record", label: "seized.fyi source" },
     { href: "#citation-boundary", label: "Attribution boundary" },
     { href: "#normalization-record", label: "Archive processing" },
     { href: "#limitations", label: "Known limitations" },
@@ -216,12 +244,14 @@ if (currentPath === "/") {
         ))}
         <li><a href="https://github.com/Casualtek/Ransomchats" rel="noreferrer">Negotiation source</a></li>
         <li><a href={notesDataset.source.repository} rel="noreferrer">Ransomware-notes source</a></li>
+        <li><a href={seizureDataset.source.site} rel="noreferrer">Seizure-banner source</a></li>
       </ul>
     </section>
 
     <p class="sidebar-revision">
       Negotiations snapshot<br /><span>{formatDate(dataset.sourceUpdatedAt)}</span><br />
       Notes snapshot<br /><span>{formatDate(new Date(notesDataset.source.snapshotAt))}</span>
+      <br />Seizures snapshot<br /><span>{formatDate(new Date(seizureDataset.source.snapshotAt))}</span>
     </p>
   </nav>
 </aside>

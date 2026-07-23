@@ -1,0 +1,250 @@
+---
+import CitationControl from "../../../components/CitationControl.astro";
+import PageTabs from "../../../components/PageTabs.astro";
+import SeizureMedia from "../../../components/SeizureMedia.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { formatDate, formatDateTime, formatNumber } from "../../../lib/format";
+import {
+  actorArchivePath,
+  getLineageActorById,
+  getLineageDataset
+} from "../../../lib/lineage/load";
+import {
+  displayMediaType,
+  displaySeizureCategory,
+  getPublishedSeizureRecords,
+  getSeizureDataset
+} from "../../../lib/seizures/load";
+import type { SeizureRecord } from "../../../lib/seizures/schema";
+
+export function getStaticPaths() {
+  return getPublishedSeizureRecords().map((record) => ({
+    params: { record: record.slug },
+    props: { record }
+  }));
+}
+
+interface Props {
+  record: SeizureRecord;
+}
+
+const { record } = Astro.props;
+const dataset = getSeizureDataset();
+const records = getPublishedSeizureRecords();
+const position = records.findIndex((candidate) => candidate.id === record.id);
+const previousRecord = position > 0 ? records[position - 1] ?? null : null;
+const nextRecord = position >= 0 && position < records.length - 1 ? records[position + 1] ?? null : null;
+const lineage = getLineageDataset();
+const relatedActors = record.relatedActorIds
+  .map((actorId) => getLineageActorById(actorId))
+  .filter((actor) => actor !== null);
+const relatedEvents = record.relatedLineageEventIds
+  .map((eventId) => lineage.events.find((event) => event.id === eventId) ?? null)
+  .filter((event) => event !== null);
+const initialDomains = record.affectedDomains.slice(0, 100);
+const hiddenDomainCount = Math.max(0, record.domainCount - initialDomains.length);
+const citation = [
+  "extortion.wiki",
+  record.title,
+  `Website seizure banner ${record.id}`,
+  `seized.fyi snapshot ${dataset.source.snapshotAt}`,
+  `https://extortion.wiki${record.path}`
+].join(". ") + ".";
+---
+
+<BaseLayout
+  title={`${record.title} — Website seizure banner`}
+  description={`Local documentary record for the ${record.title} website seizure banner and ${formatNumber(record.domainCount)} associated domains.`}
+  pagefindType="Seizure banner"
+  pagefindCorpus="seizure-banner"
+>
+  <article class="knowledge-page seizure-record-page">
+    <span class="visually-hidden" data-pagefind-meta="type">Seizure banner</span>
+    <span class="visually-hidden" data-pagefind-meta="title">{record.title}</span>
+    <span class="visually-hidden" data-pagefind-meta="archive-id">{record.id}</span>
+    <span class="visually-hidden" data-pagefind-meta="filename">{record.upstreamFilename}</span>
+    <span class="visually-hidden" data-pagefind-meta="source-content-type">{record.sourceContentType}</span>
+    <span class="visually-hidden" data-pagefind-filter="corpus" data-pagefind-meta="corpus">seizure-banner</span>
+    <span class="visually-hidden" data-pagefind-filter="year" data-pagefind-meta="year">{record.seizureDate.slice(0, 4)}</span>
+    <span class="visually-hidden" data-pagefind-filter="format" data-pagefind-meta="format">{record.mediaType}</span>
+    <span class="visually-hidden" data-pagefind-filter="category" data-pagefind-meta="category">{record.category ?? "unclassified"}</span>
+    <span class="visually-hidden" data-pagefind-filter="archive-status" data-pagefind-meta="archive-status">{record.archiveStatus}</span>
+    <span class="visually-hidden" data-pagefind-meta="date">{record.seizureDate}</span>
+    <span class="visually-hidden" data-pagefind-meta="domains">{record.domainCount}</span>
+    {record.agencies.map((agency) => <span class="visually-hidden" data-pagefind-filter="agency" data-pagefind-meta="agency">{agency.name}</span>)}
+    {record.countries.map((country) => <span class="visually-hidden" data-pagefind-filter="country" data-pagefind-meta="country">{country}</span>)}
+    {relatedActors.map((actor) => <span class="visually-hidden" data-pagefind-meta="actor">{actor.canonicalName}</span>)}
+    <p class="visually-hidden seizure-search-keywords" data-pagefind-body data-pagefind-weight="0.25" aria-hidden="true">
+      Title: {record.title}.
+      Upstream name: {record.upstreamName ?? "not supplied"}.
+      Date: {record.seizureDate}. Year: {record.seizureDate.slice(0, 4)}.
+      Media: {record.mediaType}. Source content: {record.sourceContentType}.
+      Category: {record.category ?? "unclassified"}.
+      Archive status: {record.archiveStatus}.
+      Official publishers: {record.agencies.map((agency) => agency.name).join(" ") || "not supplied"}.
+      Reference publishers: {record.secondarySources.map((source) => source.publisherHost).join(" ") || "not supplied"}.
+      Related actors: {relatedActors.map((actor) => actor.canonicalName).join(" ") || "none"}.
+      Affected domains: {record.affectedDomains.map((domain) => domain.normalized).join(" ")}
+    </p>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb" data-pagefind-ignore="all">
+      <ol>
+        <li><a href="/">extortion.wiki</a></li>
+        <li><a href="/seizures/">Website seizure banners</a></li>
+        <li aria-current="page">{record.title}</li>
+      </ol>
+    </nav>
+
+    <header class="page-header">
+      <h1>{record.title}</h1>
+      <PageTabs kind="record" sourceHref={record.upstreamRecordUrl} informationHref="#seizure-information" />
+      <p class="site-origin">From extortion.wiki, the website seizure banner archive</p>
+      <p class="page-lead">A local, hash-attributed documentary copy of a seizure banner or safe capture indexed by seized.fyi. Affected domains are preserved as inert text and are never requested by this site.</p>
+      {!record.activeUpstream && (
+        <aside class="archive-notice archive-notice--warning">
+          <h2>Removed from current upstream snapshot</h2>
+          <p>This historical record is no longer present in the current seized.fyi dataset. extortion.wiki retains its archived metadata, domains, media, hashes, and stable route rather than deleting it silently.</p>
+        </aside>
+      )}
+      <nav class="page-meta" aria-label="Seizure record tools" data-pagefind-ignore="all">
+        {previousRecord ? <a href={previousRecord.path} rel="prev">← Previous record</a> : <span>No previous record</span>}
+        <a href="/seizures/">Complete archive</a>
+        {nextRecord ? <a href={nextRecord.path} rel="next">Next record →</a> : <span>No next record</span>}
+        <a href="#affected-domains-title">Affected domains</a>
+        <a href={record.upstreamRecordUrl} rel="noreferrer">Upstream record</a>
+      </nav>
+    </header>
+
+    <section class="content-section seizure-record-visual" aria-labelledby="archived-banner-title" data-pagefind-ignore="all">
+      <h2 id="archived-banner-title">Archived seizure banner</h2>
+      <SeizureMedia record={record} detailed loading="eager" />
+      {record.notes.map((note) => <p class="interface-note">{note}</p>)}
+    </section>
+
+    <section class="content-section" aria-labelledby="affected-domains-title" data-pagefind-ignore="all">
+      <div class="section-heading-row">
+        <h2 id="affected-domains-title">Affected domains</h2>
+        <span>{formatNumber(record.domainCount)} {record.domainCount === 1 ? "domain" : "domains"}</span>
+      </div>
+      <p>Values below reproduce the upstream list as inert, selectable text. Onion addresses and ordinary domains are deliberately not clickable.</p>
+      <nav class="domain-export-links" aria-label="Download affected domain list">
+        <a href={`/seizures/${record.slug}/domains.txt`} download>TXT</a>
+        <a href={`/seizures/${record.slug}/domains.json`} download>JSON</a>
+        <a href={`/seizures/${record.slug}/domains.csv`} download>CSV</a>
+      </nav>
+      <ol class="seizure-domain-list" data-domain-list>
+        {initialDomains.map((domain) => (
+          <li>
+            <code>{domain.raw}</code>
+            {domain.normalized !== domain.raw && <span>Normalized for search: <code>{domain.normalized}</code></span>}
+            {domain.isOnion && <span class="record-status record-status-undated">onion · inert</span>}
+          </li>
+        ))}
+      </ol>
+      {hiddenDomainCount > 0 && (
+        <button
+          class="text-button"
+          type="button"
+          data-load-domains
+          data-domain-endpoint={`/seizures/${record.slug}/domains.json`}
+          data-domain-offset={initialDomains.length}
+        >
+          Show remaining {formatNumber(hiddenDomainCount)} domains
+        </button>
+      )}
+      <p class="interface-note">{dataset.source.upstreamClaims.domainCompletenessWarning}</p>
+    </section>
+
+    {(relatedActors.length > 0 || relatedEvents.length > 0) && (
+      <section class="content-section" aria-labelledby="seizure-crosslinks-title" data-pagefind-ignore="all">
+        <h2 id="seizure-crosslinks-title">Related extortion.wiki records</h2>
+        <p>These links exist only where an explicit reviewed mapping connects the upstream title, preserved domain, event date, and evidence source. Unrelated seizure records receive no actor mapping.</p>
+        <ul>
+          {relatedActors.map((actor) => <li>Actor: <a href={actorArchivePath(actor)}>{actor.canonicalName}</a></li>)}
+          {relatedEvents.map((event) => {
+            const actor = getLineageActorById(event.actorId);
+            return <li>Lineage event: {actor ? <a href={`${actorArchivePath(actor)}#${event.id}`}>{event.title}</a> : event.title}</li>;
+          })}
+        </ul>
+      </section>
+    )}
+
+    <section class="content-section" aria-labelledby="record-sources-title" data-pagefind-ignore="all">
+      <h2 id="record-sources-title">Sources and provenance</h2>
+      <p><a href={record.upstreamRecordUrl} rel="noreferrer">seized.fyi</a> is the upstream archive and metadata source. extortion.wiki created this independent static view and does not claim to have created the banner or originally identified the domains.</p>
+      <p>Upstream references: <a href={record.upstreamRecordUrl} rel="noreferrer">record page</a> · <a href={record.upstreamMediaUrl} rel="noreferrer">media endpoint</a>. These links are provided for provenance only; all media displayed by extortion.wiki is served from the verified local snapshot.</p>
+      {record.officialSources.length > 0 && (
+        <>
+          <h3>Official publisher references supplied upstream</h3>
+          <ul>
+            {record.officialSources.map((source) => <li><a href={source.url} rel="noreferrer">{source.publisher}</a></li>)}
+          </ul>
+        </>
+      )}
+      {record.secondarySources.length > 0 && (
+        <>
+          <h3>Other references supplied upstream</h3>
+          <ul>
+            {record.secondarySources.map((source) => <li><a href={source.url} rel="noreferrer">{source.publisherHost}</a></li>)}
+          </ul>
+        </>
+      )}
+      {record.articleUrls.length === 0 && <p>No external article or official-source URL is supplied for this upstream record.</p>}
+    </section>
+
+    <nav class="record-bottom-navigation" aria-label="Adjacent seizure records" data-pagefind-ignore="all">
+      <span>{previousRecord ? <a href={previousRecord.path} rel="prev">← {previousRecord.title}</a> : "← No previous record"}</span>
+      <a href="/seizures/">Website seizure banners</a>
+      <span>{nextRecord ? <a href={nextRecord.path} rel="next">{nextRecord.title} →</a> : "No next record →"}</span>
+    </nav>
+  </article>
+
+  <div slot="right-rail" class="rail-stack">
+    <section class="record-infobox" id="seizure-information" aria-labelledby="seizure-information-title" data-pagefind-ignore="all">
+      <h2 id="seizure-information-title">Seizure information</h2>
+      <table class="record-metadata-table">
+        <caption class="visually-hidden">Archived seizure record metadata</caption>
+        <tbody>
+          <tr><th scope="row">Archive identifier</th><td class="mono">{record.id}</td></tr>
+          <tr><th scope="row">Seizure date</th><td>{formatDate(new Date(`${record.seizureDate}T00:00:00Z`))}</td></tr>
+          <tr><th scope="row">Affected domains</th><td>{formatNumber(record.domainCount)}</td></tr>
+          <tr><th scope="row">Media</th><td>{displayMediaType(record.mediaType, record.sourceContentType)}</td></tr>
+          <tr><th scope="row">Detected MIME</th><td class="mono">{record.mediaType}</td></tr>
+          <tr><th scope="row">Upstream MIME</th><td class="mono">{record.upstreamMediaType}</td></tr>
+          <tr><th scope="row">Dimensions</th><td class="mono">{record.width}×{record.height}</td></tr>
+          <tr><th scope="row">Category</th><td>{displaySeizureCategory(record.category)}</td></tr>
+          <tr><th scope="row">Archive status</th><td><span class="record-status">{record.archiveStatus}</span></td></tr>
+          <tr><th scope="row">Evidence status</th><td>{record.evidenceStatus.replaceAll("-", " ")}</td></tr>
+          <tr><th scope="row">Rights status</th><td>{record.rightsStatus.replaceAll("-", " ")}</td></tr>
+          <tr><th scope="row">Original filename</th><td class="mono">{record.upstreamFilename}</td></tr>
+          <tr><th scope="row">Original bytes</th><td>{record.byteLength ? formatNumber(record.byteLength) : "Unavailable"}</td></tr>
+          <tr><th scope="row">SHA-256</th><td><code class="hash-value">{record.contentHash ?? "Unavailable"}</code></td></tr>
+          <tr><th scope="row">Snapshot</th><td>{formatDateTime(new Date(record.upstreamSnapshotAt))}</td></tr>
+          <tr><th scope="row">Imported</th><td>{formatDateTime(new Date(record.importedAt))}</td></tr>
+        </tbody>
+      </table>
+      <nav class="record-utilities" aria-label="Seizure record utilities">
+        <h3>Record tools</h3>
+        <a href={record.upstreamRecordUrl} rel="noreferrer">View upstream record</a>
+        {record.localOriginalPath && <a href={record.localOriginalPath} download={record.upstreamFilename}>Download local original</a>}
+        <a href={`/seizures/${record.slug}/domains.txt`} download>Download domains</a>
+        <button class="link-button" type="button" data-print-transcript>Print record</button>
+        <CitationControl citation={citation} />
+      </nav>
+      <div class="citation-text">
+        <h3>Stable internal citation</h3>
+        <code>{citation}</code>
+        <span class="citation-feedback" data-citation-feedback role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="rail-section" aria-labelledby="seizure-rights-title" data-pagefind-ignore="all">
+      <h2 id="seizure-rights-title">Rights and attribution</h2>
+      <p>{dataset.source.reuseReview.rightsStatement}</p>
+      <p><a href="/attribution/#seized-fyi-source-record">Full source and rights review</a></p>
+    </section>
+  </div>
+
+  <script is:inline type="module" src="/scripts/seizure-record.js"></script>
+  <script is:inline type="module" src="/scripts/transcript.js"></script>
+</BaseLayout>

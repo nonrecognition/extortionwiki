@@ -8,6 +8,7 @@ import { formatPartialDate } from "../lib/lineage/normalize";
 import type { LineageEvent } from "../lib/lineage/schema";
 import { getMediaForEvent, selectPreferredMedia } from "../lib/media/load";
 import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+import { getSeizureRecordsForLineageEvent } from "../lib/seizures/load";
 import ConfidenceLabel from "./ConfidenceLabel.astro";
 import DocumentaryImage from "./DocumentaryImage.astro";
 import FallbackMediaVisual from "./FallbackMediaVisual.astro";
@@ -52,6 +53,7 @@ function evidenceStatus(event: LineageEvent, mediaStatus?: string): string {
       .map((actorId) => getLineageActorById(actorId))
       .filter((relatedActor) => relatedActor !== null);
     const detailsHref = `${actorArchivePath(actor)}#${event.id}`;
+    const seizureRecords = getSeizureRecordsForLineageEvent(event.id);
     return (
       <li id={event.id}>
         <article class="lineage-event-card">
@@ -73,11 +75,12 @@ function evidenceStatus(event: LineageEvent, mediaStatus?: string): string {
               <span><strong>Evidence status:</strong> {evidenceStatus(event, media?.evidenceStatus)}</span>
               <ConfidenceLabel confidence={event.confidence} />
             </div>
-            {(relatedActors.length > 0 || event.relatedNegotiationIds.length > 0 || event.relatedNoteIds.length > 0) && (
+            {(relatedActors.length > 0 || event.relatedNegotiationIds.length > 0 || event.relatedNoteIds.length > 0 || seizureRecords.length > 0) && (
               <p class="lineage-event-card__links">
                 {relatedActors.length > 0 && <><strong>Related:</strong> {relatedActors.map((relatedActor, index) => <>{index > 0 ? ", " : ""}<a href={actorArchivePath(relatedActor)}>{relatedActor.canonicalName}</a></>)}</>}
                 {event.relatedNegotiationIds.length > 0 && <><strong> Negotiations:</strong> {event.relatedNegotiationIds.map((id, index) => <>{index > 0 ? ", " : ""}<a href={negotiationPaths.get(id) ?? "/records/"}>{id}</a></>)}</>}
                 {event.relatedNoteIds.length > 0 && <><strong> Notes:</strong> {event.relatedNoteIds.map((id, index) => <>{index > 0 ? ", " : ""}<a href={notePaths.get(id) ?? "/notes/"}>{id}</a></>)}</>}
+                {seizureRecords.length > 0 && <><strong> Seizure banners:</strong> {seizureRecords.map((record, index) => <>{index > 0 ? ", " : ""}<a href={record.path}>{record.title}</a></>)}</>}
               </p>
             )}
             <p class="lineage-event-card__footer">

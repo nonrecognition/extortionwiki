@@ -1,0 +1,44 @@
+---
+import PageTabs from "../../../components/PageTabs.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { formatNumber } from "../../../lib/format";
+import { displaySeizureCategory, getActiveSeizureRecords, getSeizureDataset } from "../../../lib/seizures/load";
+
+const dataset = getSeizureDataset();
+const records = getActiveSeizureRecords();
+const categories = Object.entries(dataset.statistics.categories).sort(([left], [right]) => left.localeCompare(right));
+---
+
+<BaseLayout title="Seizure record categories" description="Category directory for the Website Seizure Banner Archive." pagefindIgnore>
+  <article class="knowledge-page directory-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">extortion.wiki</a></li><li><a href="/seizures/">Website seizure banners</a></li><li aria-current="page">Categories</li></ol></nav>
+    <header class="page-header">
+      <h1>Seizure record categories</h1>
+      <PageTabs kind="category" sourceHref={dataset.source.dataUrl} informationHref="/methodology/#seizure-taxonomy" />
+      <p class="page-lead">seized.fyi does not supply a category field. extortion.wiki therefore leaves records unclassified unless an explicit evidence-backed mapping establishes a category; title keywords are not silently converted into taxonomy.</p>
+    </header>
+    <div class="data-table-region">
+      <table class="archive-table">
+        <caption>Current reviewed category assignments</caption>
+        <thead><tr><th scope="col">Category</th><th scope="col">Records</th><th scope="col">Browse</th></tr></thead>
+        <tbody>
+          {categories.map(([category, count]) => (
+            <tr>
+              <th scope="row">{displaySeizureCategory(category === "unclassified" ? null : category)}</th>
+              <td class="mono">{formatNumber(count)}</td>
+              <td><a href={`/seizures/?category=${encodeURIComponent(category)}#complete-seizure-index-title`}>Filter complete table</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <section class="content-section" aria-labelledby="classified-records-title">
+      <h2 id="classified-records-title">Explicitly classified records</h2>
+      <ul>
+        {records.filter((record) => record.category).map((record) => (
+          <li><a href={record.path}>{record.title}</a> — {displaySeizureCategory(record.category)}; <span>{record.categoryBasis}</span></li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</BaseLayout>

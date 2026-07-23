@@ -6,3 +6,9 @@ data/sources/threatlabz-ransomware-notes/** -text
 data/media/originals/** -text
 public/assets/media/derived/** -text
 public/assets/media/fallback/** -text
+
+# seized.fyi originals, previews, and raw snapshots are hash-validated bytes.
+data/sources/seized-fyi/banners.json -text
+data/sources/seized-fyi/html/** -text
+public/assets/seizures/original/** -text
+public/assets/seizures/derived/** -text

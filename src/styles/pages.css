@@ -1249,6 +1249,210 @@
   text-align: center;
 }
 
+.seizure-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.seizure-gallery--related {
+  grid-template-columns: repeat(2, minmax(0, 22rem));
+}
+
+.seizure-card {
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.seizure-card:hover {
+  border-color: var(--color-link);
+}
+
+.seizure-card__media-link {
+  display: block;
+  color: inherit;
+  background: var(--color-surface-subtle);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.seizure-card__body {
+  padding: var(--space-3);
+}
+
+.seizure-card__body h3 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-document);
+  font-size: var(--font-size-medium);
+}
+
+.seizure-card__body dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.seizure-card__body dl div {
+  min-width: 0;
+}
+
+.seizure-card__body dt {
+  color: var(--color-text-secondary);
+  font: var(--font-size-x-small)/var(--line-height-small) var(--font-metadata);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.seizure-card__body dd {
+  overflow-wrap: anywhere;
+  margin: 0.1rem 0 0;
+  font-size: var(--font-size-small);
+}
+
+.seizure-media {
+  min-width: 0;
+  margin: 0;
+}
+
+.seizure-media__asset,
+.seizure-media__unavailable {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  aspect-ratio: 16 / 9;
+  background: var(--color-surface-subtle);
+  object-fit: contain;
+  object-position: center;
+}
+
+.seizure-media--compact .seizure-media__asset,
+.seizure-media--compact .seizure-media__unavailable {
+  height: 11rem;
+  aspect-ratio: 16 / 9;
+}
+
+.seizure-media--detailed {
+  max-width: 82rem;
+  padding: var(--space-3);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+}
+
+.seizure-media figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem var(--space-3);
+  padding-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.seizure-media figcaption > span {
+  display: block;
+}
+
+.seizure-media__unavailable {
+  min-height: 10rem;
+  padding: var(--space-5);
+  align-content: center;
+  text-align: center;
+}
+
+.seizure-media__unavailable span {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.seizure-media__status {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.seizure-table-thumbnail {
+  display: block;
+  width: 8rem;
+  height: 4.5rem;
+  background: var(--color-surface-subtle);
+  object-fit: contain;
+}
+
+.seizure-directory-table td:nth-child(1),
+.seizure-directory-table td:nth-child(4),
+.seizure-directory-table td:nth-child(5),
+.seizure-directory-table td:nth-child(6) {
+  white-space: nowrap;
+}
+
+.seizure-domain-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+  margin: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.seizure-domain-list li {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem var(--space-2);
+  padding: 0.45rem 0.6rem;
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
+}
+
+.seizure-domain-list li:nth-child(even) {
+  border-left: 0;
+}
+
+.seizure-domain-list code,
+.seizure-domain-list span {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.seizure-domain-list li > span:not(.record-status) {
+  width: 100%;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-x-small);
+}
+
+.domain-export-links {
+  display: flex;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  font-size: var(--font-size-small);
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+.pagination-controls button {
+  min-width: 7rem;
+}
+
+.compact-link-list {
+  columns: 2;
+  column-gap: var(--space-6);
+}
+
+.compact-link-list li {
+  break-inside: avoid;
+}
+
 .documentary-media-fallback .fallback-media-visual {
   aspect-ratio: 5 / 3;
 }

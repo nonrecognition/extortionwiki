@@ -1,0 +1,64 @@
+---
+import PageTabs from "../../../components/PageTabs.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { formatDateTime, formatNumber } from "../../../lib/format";
+import { getSeizureDataset, getSeizureImportReport, getSeizureReleases } from "../../../lib/seizures/load";
+
+const dataset = getSeizureDataset();
+const report = getSeizureImportReport();
+const releases = getSeizureReleases();
+---
+
+<BaseLayout title="Seizure archive releases" description="Snapshot history and synchronization report for the Website Seizure Banner Archive." pagefindIgnore>
+  <article class="knowledge-page directory-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">extortion.wiki</a></li><li><a href="/seizures/">Website seizure banners</a></li><li aria-current="page">Releases</li></ol></nav>
+    <header class="page-header">
+      <h1>Dataset snapshots and changelog</h1>
+      <PageTabs kind="special" sourceHref={dataset.source.dataUrl} informationHref="/attribution/#seized-fyi-source-record" />
+      <p class="page-lead">Versioned synchronization records for the complete seized.fyi collection. Removed upstream records are retained locally and reported rather than silently deleted.</p>
+    </header>
+    <section class="content-section" aria-labelledby="current-reconciliation-title">
+      <h2 id="current-reconciliation-title">Current reconciliation</h2>
+      <div class="data-table-region">
+        <table class="archive-table overview-table">
+          <caption class="visually-hidden">Current seized.fyi snapshot reconciliation</caption>
+          <tbody>
+            <tr><th scope="row">Upstream records</th><td>{formatNumber(report.summary.upstreamRecords)}</td><th scope="row">Imported metadata</th><td>{formatNumber(report.summary.importedMetadata)}</td></tr>
+            <tr><th scope="row">Locally archived media</th><td>{formatNumber(report.summary.locallyArchivedMedia)}</td><th scope="row">Metadata-only</th><td>{formatNumber(report.summary.metadataOnly)}</td></tr>
+            <tr><th scope="row">Failed</th><td>{formatNumber(report.summary.failed)}</td><th scope="row">Domains</th><td>{formatNumber(report.summary.associatedDomains)}</td></tr>
+            <tr><th scope="row">New</th><td>{formatNumber(report.changes.new.length)}</td><th scope="row">Changed</th><td>{formatNumber(report.changes.changed.length)}</td></tr>
+            <tr><th scope="row">Unchanged</th><td>{formatNumber(report.changes.unchanged.length)}</td><th scope="row">Removed upstream</th><td>{formatNumber(report.changes.removedUpstream.length)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="content-section" aria-labelledby="release-history-title">
+      <h2 id="release-history-title">Release history</h2>
+      <div class="data-table-region">
+        <table class="archive-table data-table">
+          <caption>Versioned Website Seizure Banner Archive snapshots</caption>
+          <thead><tr><th scope="col">Snapshot</th><th scope="col">Records</th><th scope="col">Domains</th><th scope="col">Media</th><th scope="col">Metadata-only</th><th scope="col">New</th><th scope="col">Changed</th><th scope="col">Removed</th><th scope="col">Snapshot hash</th></tr></thead>
+          <tbody>
+            {releases.map((release) => (
+              <tr>
+                <th scope="row">{formatDateTime(new Date(release.snapshotAt))}</th>
+                <td class="mono">{formatNumber(release.upstreamRecords)}</td>
+                <td class="mono">{formatNumber(release.associatedDomains)}</td>
+                <td class="mono">{formatNumber(release.locallyArchivedMedia)}</td>
+                <td class="mono">{formatNumber(release.metadataOnly)}</td>
+                <td class="mono">{formatNumber(release.new)}</td>
+                <td class="mono">{formatNumber(release.changed)}</td>
+                <td class="mono">{formatNumber(release.removedUpstream)}</td>
+                <td><code class="hash-value">{release.rawSnapshotHash}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="content-section" aria-labelledby="sync-policy-title">
+      <h2 id="sync-policy-title">Synchronization policy</h2>
+      <p>The maintainer command <code>npm run sync:seizures</code> downloads the structured JSON, validates every record, compares it with the previous snapshot, preserves disappeared historical records, downloads supported media, creates inert previews, and writes a complete issue report. The normal production build performs no network requests.</p>
+    </section>
+  </article>
+</BaseLayout>

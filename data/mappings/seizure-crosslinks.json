@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "mappings": [
+    {
+      "upstreamId": "7dbb1f7def3e59f796533fe6ae3f8d5a",
+      "category": "ransomware",
+      "actorIds": [
+        "actor-hive"
+      ],
+      "lineageEventIds": [
+        "event-hive-infrastructure-seized"
+      ],
+      "sourceIds": [
+        "source-doj-hive-disruption-2023"
+      ],
+      "rationale": "The seized.fyi record is explicitly titled Hive, preserves the Hive leak-site onion address, and has the same exact seizure date as the DOJ-sourced Hive infrastructure-seizure event.",
+      "reviewedAt": "2026-07-23T00:00:00.000Z"
+    }
+  ]
+}

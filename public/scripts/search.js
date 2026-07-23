@@ -5,6 +5,11 @@ const actorFilter = document.querySelector("#actor-filter");
 const yearFilter = document.querySelector("#year-filter");
 const familyFilter = document.querySelector("#family-filter");
 const formatFilter = document.querySelector("#format-filter");
+const seizureYearFilter = document.querySelector("#seizure-year-filter");
+const seizureMediaFilter = document.querySelector("#seizure-media-filter");
+const seizureCategoryFilter = document.querySelector("#seizure-category-filter");
+const seizureAgencyFilter = document.querySelector("#seizure-agency-filter");
+const seizureStatusFilter = document.querySelector("#seizure-status-filter");
 const statusElement = document.querySelector("#search-status");
 const activeFilters = document.querySelector("#active-filters");
 const results = document.querySelector("#search-results");
@@ -78,6 +83,7 @@ function inferredType(data, safeUrl) {
   if (typeof data.meta?.type === "string") return data.meta.type;
   if (safeUrl.startsWith("/negotiations/")) return "Negotiation";
   if (/^\/notes\/[^/]+\/[^/]+\/$/.test(safeUrl)) return "Ransomware note";
+  if (/^\/seizures\/[a-f0-9]{32}\/$/.test(safeUrl)) return "Seizure banner";
   if (safeUrl.startsWith("/actors/")) return "Threat actor";
   return "Research page";
 }
@@ -102,6 +108,15 @@ function metadataParts(data, type) {
       "Family: " + (typeof meta.family === "string" ? meta.family : "Unclassified"),
       "File: " + (typeof meta.filename === "string" ? meta.filename : "Not recorded"),
       "Format: " + (typeof meta.format === "string" ? meta.format : "Not recorded"),
+      "Archive ID: " + (typeof meta["archive-id"] === "string" ? meta["archive-id"] : "Not recorded")
+    ];
+  }
+  if (type === "Seizure banner") {
+    return [
+      "Date: " + (typeof meta.date === "string" ? meta.date : "Not recorded"),
+      "Domains: " + (typeof meta.domains === "string" ? meta.domains : "Not recorded"),
+      "Media: " + (typeof meta.format === "string" ? meta.format : "Not recorded"),
+      "Category: " + (typeof meta.category === "string" ? meta.category : "unclassified"),
       "Archive ID: " + (typeof meta["archive-id"] === "string" ? meta["archive-id"] : "Not recorded")
     ];
   }
@@ -156,11 +171,23 @@ function renderActiveFilters() {
   activeFilters.replaceChildren();
   const values = [];
   const corpus = fixedCorpus || corpusFilter?.value || "";
-  if (corpus) values.push("Corpus: " + (fixedCorpus === "ransomware-note" ? "Ransomware notes" : selectedLabel(corpusFilter)));
+  if (corpus) {
+    const fixedLabel = fixedCorpus === "ransomware-note"
+      ? "Ransomware notes"
+      : fixedCorpus === "seizure-banner"
+        ? "Website seizure banners"
+        : "";
+    values.push("Corpus: " + (fixedLabel || selectedLabel(corpusFilter)));
+  }
   if (actorFilter?.value) values.push("Threat actor: " + actorFilter.value);
   if (yearFilter?.value) values.push("Record year: " + yearFilter.value);
   if (familyFilter?.value) values.push("Note family: " + familyFilter.value);
   if (formatFilter?.value) values.push("Note format: " + formatFilter.value);
+  if (seizureYearFilter?.value) values.push("Seizure year: " + seizureYearFilter.value);
+  if (seizureMediaFilter?.value) values.push("Media type: " + seizureMediaFilter.value);
+  if (seizureCategoryFilter?.value) values.push("Category: " + seizureCategoryFilter.value);
+  if (seizureAgencyFilter?.value) values.push("Official publisher: " + seizureAgencyFilter.value);
+  if (seizureStatusFilter?.value) values.push("Archive status: " + seizureStatusFilter.value);
   if (values.length === 0) return;
   const label = document.createElement("span");
   label.textContent = "Active filters: ";
@@ -181,7 +208,12 @@ function hasSelectedFilter() {
     actorFilter?.value ||
     yearFilter?.value ||
     familyFilter?.value ||
-    formatFilter?.value
+    formatFilter?.value ||
+    seizureYearFilter?.value ||
+    seizureMediaFilter?.value ||
+    seizureCategoryFilter?.value ||
+    seizureAgencyFilter?.value ||
+    seizureStatusFilter?.value
   );
 }
 
@@ -221,6 +253,11 @@ function currentFilters() {
   if (yearFilter?.value) filters.year = yearFilter.value;
   if (familyFilter?.value) filters.family = familyFilter.value;
   if (formatFilter?.value) filters.format = formatFilter.value;
+  if (seizureYearFilter?.value) filters.year = seizureYearFilter.value;
+  if (seizureMediaFilter?.value) filters.format = seizureMediaFilter.value;
+  if (seizureCategoryFilter?.value) filters.category = seizureCategoryFilter.value;
+  if (seizureAgencyFilter?.value) filters.agency = seizureAgencyFilter.value;
+  if (seizureStatusFilter?.value) filters["archive-status"] = seizureStatusFilter.value;
   return filters;
 }
 
@@ -233,6 +270,11 @@ function updateLocation(query) {
   if (yearFilter?.value) params.set("year", yearFilter.value);
   if (familyFilter?.value) params.set("family", familyFilter.value);
   if (formatFilter?.value) params.set("format", formatFilter.value);
+  if (seizureYearFilter?.value) params.set("year", seizureYearFilter.value);
+  if (seizureMediaFilter?.value) params.set("media", seizureMediaFilter.value);
+  if (seizureCategoryFilter?.value) params.set("category", seizureCategoryFilter.value);
+  if (seizureAgencyFilter?.value) params.set("agency", seizureAgencyFilter.value);
+  if (seizureStatusFilter?.value) params.set("status", seizureStatusFilter.value);
   history.replaceState(null, "", location.pathname + "?" + params.toString());
 }
 
@@ -281,7 +323,18 @@ form?.addEventListener("submit", (event) => {
   void runSearch();
 });
 
-const filterControls = [corpusFilter, actorFilter, yearFilter, familyFilter, formatFilter];
+const filterControls = [
+  corpusFilter,
+  actorFilter,
+  yearFilter,
+  familyFilter,
+  formatFilter,
+  seizureYearFilter,
+  seizureMediaFilter,
+  seizureCategoryFilter,
+  seizureAgencyFilter,
+  seizureStatusFilter
+];
 filterControls.forEach((filter) => {
   filter?.addEventListener("change", () => {
     renderActiveFilters();
@@ -296,9 +349,13 @@ if (actorFilter && initial.get("actor")) actorFilter.value = initial.get("actor"
 if (yearFilter && initial.get("year")) yearFilter.value = initial.get("year");
 if (familyFilter && initial.get("family")) familyFilter.value = initial.get("family");
 if (formatFilter && initial.get("format")) formatFilter.value = initial.get("format");
+if (seizureYearFilter && initial.get("year")) seizureYearFilter.value = initial.get("year");
+if (seizureMediaFilter && initial.get("media")) seizureMediaFilter.value = initial.get("media");
+if (seizureCategoryFilter && initial.get("category")) seizureCategoryFilter.value = initial.get("category");
+if (seizureAgencyFilter && initial.get("agency")) seizureAgencyFilter.value = initial.get("agency");
+if (seizureStatusFilter && initial.get("status")) seizureStatusFilter.value = initial.get("status");
 renderActiveFilters();
 
 void loadPagefind().then(() => {
   if (queryInput?.value) void runSearch();
 });
-

@@ -6,11 +6,13 @@ import { formatDateTime, formatNumber } from "../lib/format";
 import { getLineageDataset } from "../lib/lineage/load";
 import { getActorMediaDataset } from "../lib/media/load";
 import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+import { getSeizureDataset } from "../lib/seizures/load";
 
 const dataset = getDataset();
 const notesDataset = getRansomwareNotesDataset();
 const lineageDataset = getLineageDataset();
 const mediaDataset = getActorMediaDataset();
+const seizureDataset = getSeizureDataset();
 ---
 
 <BaseLayout title="Methodology" description="How extortion.wiki validates, normalizes, secures, and indexes its corpora, lineage evidence, and documentary media.">
@@ -23,7 +25,7 @@ const mediaDataset = getActorMediaDataset();
       <h1>Archive methodology</h1>
       <PageTabs kind="article" sourceHref="https://github.com/Casualtek/Ransomchats" informationHref="/attribution/" />
       <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
-      <p class="page-lead">Separate build pipelines validate, normalize, and index the Ransomchats negotiations and ThreatLabz ransomware notes before Astro generates static pages. A source-linked lineage reference layer and reviewed documentary-media manifest remain separate from both primary corpora.</p>
+      <p class="page-lead">Separate build pipelines validate, normalize, and index Ransomchats negotiations, ThreatLabz ransomware notes, and the complete seized.fyi banner snapshot before Astro generates static pages. A source-linked lineage reference layer and reviewed documentary-media manifest remain independently counted.</p>
       <nav class="page-meta" aria-label="Page tools">
         <a href="#references">References</a>
         <a href="/attribution/">Dataset provenance</a>
@@ -38,6 +40,28 @@ const mediaDataset = getActorMediaDataset();
         <p>The site reads the source index during the static build. Zod validates index entries, conversation containers, and each message. Source paths are resolved below the dataset root; unsafe paths are rejected. Source files are never rewritten.</p>
         <p>Lineage actors, aliases, relationships, events, source records, and explicit MITRE mappings are stored as versioned local JSON. The optional MITRE synchronization script reads a pinned ATT&amp;CK release and writes a local subset; production builds never fetch MITRE or another intelligence service at runtime.</p>
         <p>A conversation needs a usable identifier and at least one valid message. Malformed or empty messages are excluded from message totals and reported during the build; conversations with no valid messages are excluded. The archive does not guess missing content. Guessing is already well represented elsewhere on the internet. This snapshot reported {formatNumber(dataset.issues.length)} normalization {dataset.issues.length === 1 ? "issue" : "issues"}.</p>
+      </section>
+
+      <section id="seizure-ingestion">
+        <h2>seized.fyi synchronization</h2>
+        <p><span class="mono">scripts/sync-seized-fyi.mjs</span> downloads the structured <span class="mono">banners.json</span> file, preserves its exact bytes, validates every array item independently, processes every valid record without a topic filter, downloads each supported media asset, detects its byte-signature MIME, calculates SHA-256, and creates a fixed local WebP preview. The current snapshot accounts for {formatNumber(seizureDataset.statistics.upstreamRecords)} records and {formatNumber(seizureDataset.statistics.associatedDomains)} associated domains.</p>
+        <p>Upstream-supplied names, filenames, MIME declarations, dimensions, article URLs, first-seen timestamps, domains, and media flags remain separately labeled. The display date is the date portion of the preserved first-seen timestamp; a missing display title is derived from the first domain and marked with that basis. Detected MIME, hashes, previews, publisher labels, category mappings, and cross-links are local derivations.</p>
+        <p>Synchronization compares stable upstream IDs, metadata fingerprints, and content hashes with the prior snapshot. New, changed, unchanged, removed-upstream, malformed, media-download-failed, and metadata-only results are written to a machine-readable report and human-readable changelog. Disappeared upstream records are retained historically rather than deleted.</p>
+      </section>
+
+      <section id="seizure-taxonomy">
+        <h2>Seizure taxonomy</h2>
+        <p>The upstream JSON supplies names, filenames, MIME declarations, dimensions, article URLs, first-seen timestamps, domains, and screenshot/video flags. It does not supply a category taxonomy. extortion.wiki therefore stores category as unknown unless an explicit evidence-backed mapping exists; it does not classify records through title keywords or a ransomware allowlist.</p>
+      </section>
+
+      <section id="seizure-enrichment">
+        <h2>Seizure source enrichment</h2>
+        <p>Article URLs remain upstream-derived metadata. An agency name is added only when an upstream article URL uses a reviewed authoritative publisher host such as justice.gov or europol.europa.eu. This identifies the source publisher; it does not infer sole operational responsibility. Actor and lineage links require a separate explicit mapping with source IDs and a written rationale.</p>
+      </section>
+
+      <section id="seizure-domains">
+        <h2>Affected-domain handling</h2>
+        <p>Every unique upstream domain value is retained as raw text alongside a normalized lowercase search value; repeated values within one record are represented once using their first upstream occurrence. Domains, subdomains, internationalized values, malformed historical text, and onion addresses are escaped and never made active. Large lists expose only the first 100 values in initial HTML; remaining values load from a same-origin static JSON export on request. Each record also has static TXT, JSON, and CSV downloads; TXT and JSON retain exact raw values, while CSV neutralizes spreadsheet-formula prefixes.</p>
       </section>
 
       <section id="normalization">
@@ -70,12 +94,12 @@ const mediaDataset = getActorMediaDataset();
 
       <section id="search-method">
         <h2>Search construction</h2>
-        <p>Pagefind constructs a static full-text index after Astro renders the site. Negotiation pages use the <span class="mono">negotiation</span> corpus tag with actor, canonical lineage, active alias, and year metadata. Ransomware-note pages use the <span class="mono">ransomware-note</span> corpus tag with family, filename, format, archive ID, and explicit canonical lineage metadata. The lineage directory and evidence-only profiles use the <span class="mono">reference</span> corpus. Global search can span both primary corpora plus reference pages; dedicated searches pin the appropriate corpus. Search executes locally in the browser.</p>
+        <p>Pagefind constructs a static full-text index after Astro renders the site. Negotiation pages use the <span class="mono">negotiation</span> corpus tag; ransomware-note pages use <span class="mono">ransomware-note</span>; seizure records use <span class="mono">seizure-banner</span> with title, date, year, domains, detected media type, category, official publisher, archive ID, and local status. Lineage and research pages use <span class="mono">reference</span>. Global search spans all collections; dedicated searches pin one corpus. Search executes locally in the browser.</p>
       </section>
 
       <section id="security">
         <h2>Document safety</h2>
-        <p>Astro renders negotiation and ransomware-note content as escaped text. HTML and HTA notes are shown only as source inside a selectable preformatted viewer. Source scripts, forms, event handlers, styles, images, frames, fonts, and remote resources are never embedded or loaded. Static security headers additionally restrict scripts, frames, objects, form targets, referrers, and cross-origin behavior.</p>
+        <p>Astro renders negotiation and ransomware-note content as escaped text. HTML and HTA notes are shown only as source inside a selectable preformatted viewer. seized.fyi records marked as HTML-page screenshots use only local inert captures; no active upstream HTML, scripts, forms, event handlers, styles, frames, fonts, or remote resources are embedded. Video has controls and never autoplays; GIF records use a static preview until the original is explicitly opened.</p>
       </section>
 
       <section id="media-review">
@@ -100,6 +124,8 @@ const mediaDataset = getActorMediaDataset();
         <ul>
           <li><a href="https://github.com/Casualtek/Ransomchats" rel="noreferrer">Casualtek/Ransomchats source repository</a></li>
           <li><a href={notesDataset.source.repository} rel="noreferrer">ThreatLabz/ransomware_notes source repository</a></li>
+          <li><a href={seizureDataset.source.aboutUrl} rel="noreferrer">seized.fyi About and dataset description</a></li>
+          <li><a href={seizureDataset.source.dataUrl} rel="noreferrer">seized.fyi structured banners.json</a></li>
           <li><a href="/lineage/">Actor lineage and alias timeline directory</a></li>
           <li><a href="https://attack.mitre.org/resources/versions/" rel="noreferrer">MITRE ATT&amp;CK version history</a></li>
           <li><a href="/attribution/">Dataset attribution, license, and snapshot record</a></li>
@@ -136,6 +162,8 @@ const mediaDataset = getActorMediaDataset();
           <tr><th scope="row">Lineage entities</th><td>{formatNumber(lineageDataset.actors.length)}</td></tr>
           <tr><th scope="row">Lineage relationships</th><td>{formatNumber(lineageDataset.relationships.length)}</td></tr>
           <tr><th scope="row">Approved media</th><td>{formatNumber(mediaDataset.media.length)}</td></tr>
+          <tr><th scope="row">Seizure records</th><td>{formatNumber(seizureDataset.statistics.importedMetadata)}</td></tr>
+          <tr><th scope="row">Seizure domains</th><td>{formatNumber(seizureDataset.statistics.associatedDomains)}</td></tr>
           <tr><th scope="row">Output</th><td>Static Astro HTML</td></tr>
           <tr><th scope="row">Search</th><td>Pagefind</td></tr>
         </tbody>

@@ -1,0 +1,105 @@
+---
+import GlobalSearch from "../../../components/GlobalSearch.astro";
+import PageTabs from "../../../components/PageTabs.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { formatNumber } from "../../../lib/format";
+import { displaySeizureCategory, getPublishedSeizureRecords, getSeizureDataset } from "../../../lib/seizures/load";
+
+const dataset = getSeizureDataset();
+const records = getPublishedSeizureRecords();
+const years = [...new Set(records.map((record) => record.seizureDate.slice(0, 4)))].sort((left, right) => right.localeCompare(left));
+const mediaTypes = [...new Set(records.map((record) => record.mediaType))].sort();
+const categories = [...new Set(records.map((record) => record.category ?? "unclassified"))].sort();
+const agencies = [...new Set(records.flatMap((record) => record.agencies.map((agency) => agency.name)))].sort();
+---
+
+<BaseLayout title="Search website seizure banners" description="Local full-text search restricted to the Website Seizure Banner Archive." pagefindIgnore>
+  <article class="knowledge-page search-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol><li><a href="/">extortion.wiki</a></li><li><a href="/seizures/">Website seizure banners</a></li><li aria-current="page">Search</li></ol>
+    </nav>
+    <header class="page-header">
+      <h1>Search website seizure banners</h1>
+      <PageTabs kind="special" sourceHref="/methodology/#seizure-ingestion" informationHref="/attribution/#seized-fyi-source-record" />
+      <p class="site-origin">From extortion.wiki, the website seizure banner archive</p>
+      <p class="page-lead">Search {formatNumber(dataset.statistics.importedMetadata)} seizure records by title, affected domain, year, official publisher, media type, or explicitly reviewed category. Results are restricted to this independent collection.</p>
+      <nav class="page-meta" aria-label="Seizure search tools">
+        <a href="/seizures/">Browse all records</a>
+        <a href="/seizures/domains/">Domain browser</a>
+        <a href="/search/">Search all corpora</a>
+      </nav>
+    </header>
+
+    <section class="search-interface" aria-labelledby="search-interface-title">
+      <h2 id="search-interface-title">Search the collection</h2>
+      <GlobalSearch
+        formId="archive-search"
+        inputId="search-query"
+        placeholder="Search banners, domains, operations, or publishers…"
+        buttonLabel="Search"
+        label="Search terms"
+        prominent
+        fixedCorpus="seizure-banner"
+      />
+      <fieldset class="search-filters">
+        <legend>Refine seizure-banner results</legend>
+        <div class="filter-field">
+          <label for="seizure-year-filter">Year</label>
+          <select id="seizure-year-filter">
+            <option value="">All years</option>
+            {years.map((year) => <option value={year}>{year}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="seizure-media-filter">Detected media type</label>
+          <select id="seizure-media-filter">
+            <option value="">All media types</option>
+            {mediaTypes.map((mediaType) => <option value={mediaType}>{mediaType}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="seizure-category-filter">Category</label>
+          <select id="seizure-category-filter">
+            <option value="">All categories</option>
+            {categories.map((category) => <option value={category}>{displaySeizureCategory(category === "unclassified" ? null : category)}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="seizure-agency-filter">Official publisher</label>
+          <select id="seizure-agency-filter">
+            <option value="">All verified publishers</option>
+            {agencies.map((agency) => <option value={agency}>{agency}</option>)}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="seizure-status-filter">Archive status</label>
+          <select id="seizure-status-filter">
+            <option value="">All statuses</option>
+            <option value="archived">Locally archived</option>
+            <option value="metadata-only">Metadata-only</option>
+            <option value="removed-upstream">Removed upstream, retained</option>
+          </select>
+        </div>
+      </fieldset>
+      <p class="interface-note">Search runs locally through Pagefind. Domain values are indexed as compact search-only text and never turned into active links.</p>
+    </section>
+
+    <div class="search-status-line">
+      <p class="search-status" id="search-status" role="status" aria-live="polite">Searching the local index…</p>
+      <div class="active-filters" id="active-filters" aria-label="Active filters"></div>
+    </div>
+    <section class="search-results-section" aria-labelledby="search-results-title">
+      <h2 id="search-results-title">Search results</h2>
+      <div class="archive-search-results search-results" id="search-results" aria-label="Search results">
+        <p class="search-instructions">Results are labeled “Seizure banner” and retain their archive ID, date, domain count, media type, and category.</p>
+      </div>
+    </section>
+    <noscript>
+      <div class="archive-notice archive-notice--warning">
+        <h2>Full-text search needs JavaScript</h2>
+        <p>Browse the <a href="/seizures/">complete seizure table</a> or download domain lists from individual records.</p>
+      </div>
+    </noscript>
+  </article>
+  <script is:inline type="module" src="/scripts/search.js"></script>
+</BaseLayout>

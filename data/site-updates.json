@@ -2,6 +2,62 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "2026-07-23-website-seizure-banner-archive",
+      "date": "2026-07-23",
+      "title": "Website Seizure Banner Archive introduced",
+      "summary": "The complete seized.fyi snapshot is now available as a separate documentary collection without a ransomware-only scope filter.",
+      "changes": [
+        {
+          "kind": "data",
+          "area": "Complete snapshot",
+          "description": "Imported every valid seized.fyi metadata record and affected-domain value in the current snapshot, including records unrelated to ransomware or existing threat actors."
+        },
+        {
+          "kind": "added",
+          "area": "Local media archive",
+          "description": "Preserved supported originals locally, generated inert WebP previews, recorded SHA-256 hashes, and separated metadata-only records from locally archived media."
+        },
+        {
+          "kind": "added",
+          "area": "Routes and exports",
+          "description": "Added a complete collection directory, static record pages, search, category, agency, year, domain, release routes, and per-record TXT, JSON, and CSV domain exports."
+        },
+        {
+          "kind": "added",
+          "area": "Search",
+          "description": "Indexed seizure records as a separate Pagefind corpus with title, date, domains, media, category, official-publisher, actor, and archive-status metadata."
+        },
+        {
+          "kind": "security",
+          "area": "Untrusted media",
+          "description": "Kept affected domains inert, prohibited hotlinks and active HTML, disabled autoplay, used static animation and video posters, and validated all local asset hashes and byte signatures."
+        },
+        {
+          "kind": "added",
+          "area": "Provenance and cross-links",
+          "description": "Documented seized.fyi attribution and rights-review boundaries while limiting actor and lineage cross-links to explicit reviewed mappings."
+        }
+      ],
+      "links": [
+        {
+          "label": "Browse seizure banners",
+          "href": "/seizures/"
+        },
+        {
+          "label": "Search seizure banners",
+          "href": "/seizures/search/"
+        },
+        {
+          "label": "Dataset releases",
+          "href": "/seizures/releases/"
+        },
+        {
+          "label": "Source and rights review",
+          "href": "/attribution/#seized-fyi-source-record"
+        }
+      ]
+    },
+    {
       "id": "2026-07-23-actor-lineage-evidence",
       "date": "2026-07-23",
       "title": "Actor lineage and alias timeline introduced",
@@ -30,7 +86,7 @@
         {
           "kind": "security",
           "area": "Documentary media",
-          "description": "Published 12 locally archived documentary visuals plus 4 manually authored fallback assets, with editorial rights review and fail-closed validation for attribution, hashes, hotlinks, unsafe formats, unsupported identity claims, and AI-generated images."
+          "description": "Published 12 locally archived documentary visuals plus one universal neutral fallback image, with editorial rights review and fail-closed validation for attribution, hashes, hotlinks, unsafe formats, unsupported identity claims, and AI-generated images."
         },
         {
           "kind": "added",

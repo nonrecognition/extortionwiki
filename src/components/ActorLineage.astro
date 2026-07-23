@@ -13,10 +13,12 @@ import {
   relationshipTypeLabel
 } from "../lib/lineage/normalize";
 import { getMediaForActor } from "../lib/media/load";
+import { getSeizureRecordsForActor } from "../lib/seizures/load";
 import ActorMediaGallery from "./ActorMediaGallery.astro";
 import ConfidenceLabel from "./ConfidenceLabel.astro";
 import LineageTimeline from "./LineageTimeline.astro";
 import LineageSources from "./LineageSources.astro";
+import SeizureCard from "./SeizureCard.astro";
 
 interface Props {
   archiveActorSlug?: string;
@@ -59,6 +61,7 @@ const externalSources = view
 const statusLabel = actor?.status === "unknown"
   ? "Not established"
   : actor?.status ? actor.status.slice(0, 1).toLocaleUpperCase() + actor.status.slice(1) : "Not researched";
+const relatedSeizures = actor ? getSeizureRecordsForActor(actor.actorId) : [];
 ---
 
 <section class="content-section actor-lineage-section" aria-labelledby="actor-lineage-title">
@@ -185,6 +188,19 @@ const statusLabel = actor?.status === "unknown"
       </section>
     </div>
   </section>
+
+  {relatedSeizures.length > 0 && (
+    <section class="lineage-subsection" aria-labelledby="actor-seizure-banners-title">
+      <div class="section-heading-row">
+        <h3 id="actor-seizure-banners-title">Website seizure banners</h3>
+        <a href="/seizures/">Complete seizure archive</a>
+      </div>
+      <p>Explicit reviewed mappings connect the following seized.fyi records to this actor or a sourced lineage event. Seizure counts remain separate from negotiation, note, actor, and lineage statistics.</p>
+      <div class="seizure-gallery seizure-gallery--related">
+        {relatedSeizures.map((record) => <SeizureCard record={record} />)}
+      </div>
+    </section>
+  )}
 
   <section class="lineage-subsection" aria-labelledby="actor-mitre-title">
     <h3 id="actor-mitre-title">MITRE ATT&amp;CK integration</h3>

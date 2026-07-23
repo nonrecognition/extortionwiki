@@ -2,6 +2,7 @@
 import { getDataset } from "../lib/dataset";
 import { formatDate, formatNumber } from "../lib/format";
 import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+import { getSeizureDataset } from "../lib/seizures/load";
 
 interface Props {
   currentPath: string;
@@ -10,12 +11,14 @@ interface Props {
 const { currentPath } = Astro.props;
 const dataset = getDataset();
 const notesDataset = getRansomwareNotesDataset();
+const seizureDataset = getSeizureDataset();
 const sourceItems = [
   { href: "/", label: "Main page" },
   { href: "/actors/", label: "Threat actors" },
   { href: "/lineage/", label: "Actor lineage" },
   { href: "/records/", label: "Negotiation records" },
   { href: "/notes/", label: "Ransomware notes" },
+  { href: "/seizures/", label: "Website seizures" },
   { href: "/search/", label: "Search archive" },
   { href: "/about/", label: "About" },
   { href: "/updates/", label: "Updates" },
@@ -78,9 +81,10 @@ const items = sourceItems.map((item) => ({
           ))}
           <li><a href="https://github.com/Casualtek/Ransomchats" rel="noreferrer">Negotiation source</a></li>
           <li><a href={notesDataset.source.repository} rel="noreferrer">Ransomware-notes source</a></li>
+          <li><a href={seizureDataset.source.site} rel="noreferrer">Seizure-banner source</a></li>
         </ul>
       </nav>
-      <p>{formatNumber(dataset.statistics.conversations)} negotiations · {formatNumber(notesDataset.statistics.notes)} notes · snapshots {formatDate(dataset.sourceUpdatedAt)} / {formatDate(new Date(notesDataset.source.snapshotAt))}</p>
+      <p>{formatNumber(dataset.statistics.conversations)} negotiations · {formatNumber(notesDataset.statistics.notes)} notes · {formatNumber(seizureDataset.statistics.importedMetadata)} seizure banners · snapshots {formatDate(dataset.sourceUpdatedAt)} / {formatDate(new Date(notesDataset.source.snapshotAt))} / {formatDate(new Date(seizureDataset.source.snapshotAt))}</p>
     </details>
   </div>
 </header>

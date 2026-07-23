@@ -7,9 +7,11 @@ import { getDataset } from "../lib/dataset";
 import { formatDate, formatDateTime, formatNumber } from "../lib/format";
 
 import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+import { getSeizureDataset } from "../lib/seizures/load";
 const dataset = getDataset();
 const recent = dataset.conversations.slice(0, 12);
 const notesDataset = getRansomwareNotesDataset();
+const seizureDataset = getSeizureDataset();
 const datedRecords = dataset.conversations.filter((conversation) => conversation.date !== null);
 const earliestRecord = datedRecords.at(-1) ?? null;
 const latestRecord = datedRecords.at(0) ?? null;
@@ -22,24 +24,24 @@ const actorGroups = alphabet
   .filter((group) => group.actors.length > 0);
 ---
 
-<BaseLayout title="extortion.wiki" description="Search two primary corpora: documented ransomware negotiations and archived ransomware notes.">
+<BaseLayout title="extortion.wiki" description="Search ransomware negotiations, ransomware notes, actor lineage, and a complete website seizure-banner collection.">
   <article class="knowledge-page home-page">
     <header class="page-header page-header--home">
       <h1>extortion.wiki</h1>
       <PageTabs kind="main" sourceHref="https://github.com/Casualtek/Ransomchats" informationHref="/attribution/" />
       <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
-      <p class="page-subtitle">Ransomware Negotiations and Notes Research Archive</p>
+      <p class="page-subtitle">Ransomware and Enforcement Documentary Archive</p>
       <nav class="page-meta" aria-label="Page tools">
         <a href="/about/">About this archive</a>
         <a href="/attribution/">Dataset snapshot</a>
         <a href="/updates/">Archive updates</a>
-        <span>Snapshots {formatDate(dataset.sourceUpdatedAt)} / {formatDate(new Date(notesDataset.source.snapshotAt))}</span>
+        <span>Snapshots {formatDate(dataset.sourceUpdatedAt)} / {formatDate(new Date(notesDataset.source.snapshotAt))} / {formatDate(new Date(seizureDataset.source.snapshotAt))}</span>
       </nav>
     </header>
 
     <section class="lead-section" aria-labelledby="archive-introduction-title">
       <h2 class="visually-hidden" id="archive-introduction-title">Archive introduction</h2>
-      <p class="page-lead">extortion.wiki contains two searchable primary-source corpora: documented ransomware negotiations and archived ransomware notes. Both support research, incident response, journalism, and historical analysis while retaining separate provenance, routes, search filters, and statistics.</p>
+      <p class="page-lead">extortion.wiki contains two ransomware-focused primary-source corpora—documented negotiations and archived ransom notes—plus evidence-backed actor lineage and a broader documentary collection of website seizure banners. Every collection retains separate provenance, routes, search filters, and statistics.</p>
       <p>Records are presented in normalized static documents. Claims remain claims, URLs remain inert, and inconsistent source data is documented rather than quietly transformed into confidence.</p>
     </section>
 
@@ -49,7 +51,7 @@ const actorGroups = alphabet
       <h2 id="archive-collections-title">Archive collections</h2>
       <div class="data-table-region" tabindex="0" role="region" aria-label="Primary archive collections">
         <table class="archive-table archive-collections-table">
-          <caption>Two independently attributed and counted primary corpora</caption>
+          <caption>Independently attributed and counted archive collections</caption>
           <thead><tr><th scope="col">Collection</th><th scope="col">Description</th><th scope="col">Records</th><th scope="col">Browse</th><th scope="col">Search</th></tr></thead>
           <tbody>
             <tr>
@@ -58,6 +60,13 @@ const actorGroups = alphabet
               <td class="mono">{formatNumber(dataset.statistics.conversations)} negotiations</td>
               <td><a href="/records/">Browse negotiations</a></td>
               <td><a href="/search/?corpus=negotiation">Search negotiations</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Website seizure banners</th>
+              <td>Government and law-enforcement seizure banners and unique seizure pages archived across cybercrime, fraud, piracy, illicit markets, ransomware, and other enforcement actions.</td>
+              <td class="mono">{formatNumber(seizureDataset.statistics.importedMetadata)} banners · {formatNumber(seizureDataset.statistics.associatedDomains)} domains</td>
+              <td><a href="/seizures/">Browse seizure banners</a></td>
+              <td><a href="/seizures/search/">Search seizure banners</a></td>
             </tr>
             <tr>
               <th scope="row">Ransomware notes</th>
@@ -77,7 +86,7 @@ const actorGroups = alphabet
       <h2 id="archive-search-title">Search the archive</h2>
       <GlobalSearch
         inputId="homepage-query"
-        placeholder="Search negotiations, notes, actors, filenames, or identifiers…"
+        placeholder="Search negotiations, notes, seizures, domains, actors, or identifiers…"
         buttonLabel="Search"
         label="Search all archive material"
         prominent
@@ -150,7 +159,7 @@ const actorGroups = alphabet
         </section>
         <section>
           <h3>Dataset attribution</h3>
-          <p>Negotiations come from Casualtek/Ransomchats; ransomware notes come from Zscaler ThreatLabz. <a href="/attribution/">Both source records, snapshots, and licenses</a> remain visible, and their statistics are never combined.</p>
+          <p>Negotiations come from Casualtek/Ransomchats; ransomware notes come from Zscaler ThreatLabz; seizure-banner metadata comes from seized.fyi. <a href="/attribution/">Source records, snapshots, licenses, and rights-review boundaries</a> remain visible, and their statistics are never combined.</p>
         </section>
         <section>
           <h3>Legal use</h3>

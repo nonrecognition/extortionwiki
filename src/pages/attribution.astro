@@ -7,14 +7,16 @@ import { formatDateTime, formatNumber } from "../lib/format";
 import { getLineageDataset } from "../lib/lineage/load";
 import { getActorMediaDataset } from "../lib/media/load";
 import { getRansomwareNotesDataset } from "../lib/ransomware-notes";
+import { getSeizureDataset } from "../lib/seizures/load";
 
 const dataset = getDataset();
 const notesDataset = getRansomwareNotesDataset();
 const lineageDataset = getLineageDataset();
 const mediaDataset = getActorMediaDataset();
+const seizureDataset = getSeizureDataset();
 ---
 
-<BaseLayout title="Dataset and attribution" description="Provenance, snapshots, processing boundaries, and preserved license terms for both extortion.wiki primary corpora.">
+<BaseLayout title="Dataset and attribution" description="Provenance, snapshots, processing boundaries, licenses, and rights-review records for extortion.wiki documentary collections.">
   <article class="knowledge-page article-page">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol><li><a href="/">extortion.wiki</a></li><li aria-current="page">Dataset</li></ol>
@@ -24,10 +26,11 @@ const mediaDataset = getActorMediaDataset();
       <h1 data-pagefind-meta="title">Dataset and attribution</h1>
       <PageTabs kind="article" informationHref="#source-record" />
       <p class="site-origin">From extortion.wiki, the ransomware documentary archive</p>
-      <p class="page-lead">extortion.wiki provides independent static browsing interfaces for two separately sourced corpora: Casualtek/Ransomchats negotiations and Zscaler ThreatLabz ransomware notes. Attribution, snapshots, validation, routes, search filters, and statistics remain corpus-specific.</p>
+      <p class="page-lead">extortion.wiki provides independent static browsing interfaces for two ransomware-focused corpora—Casualtek/Ransomchats negotiations and Zscaler ThreatLabz ransomware notes—plus actor-lineage evidence and the broader Website Seizure Banner Archive sourced from seized.fyi. Attribution, snapshots, validation, routes, search filters, and statistics remain collection-specific.</p>
       <nav class="page-meta" aria-label="Page tools">
         <a href="#source-record">Ransomchats source</a>
         <a href="#threatlabz-source-record">ThreatLabz notes source</a>
+        <a href="#seized-fyi-source-record">seized.fyi source</a>
         <a href="#lineage-source-record">Lineage sources</a>
         <a href="#license-notice">Preserved licenses</a>
       </nav>
@@ -100,20 +103,50 @@ const mediaDataset = getActorMediaDataset();
         <p>Ransomware notes form a separate corpus from the negotiation dataset. Note families and note files are not added to threat-actor, negotiation, or message totals, and negotiation records are not added to note statistics.</p>
       </section>
 
+      <section id="seized-fyi-source-record">
+        <h2>seized.fyi source and rights-review record</h2>
+        <div class="data-table-region" tabindex="0" role="region" aria-label="Website seizure banner archive provenance">
+          <table class="archive-table definition-table">
+            <caption>Website Seizure Banner Archive provenance</caption>
+            <tbody>
+              <tr><th scope="row">Upstream archive</th><td><a href={seizureDataset.source.site} rel="noreferrer">seized.fyi</a></td></tr>
+              <tr><th scope="row">Structured dataset</th><td><a href={seizureDataset.source.dataUrl} rel="noreferrer">seized.fyi/banners.json</a></td></tr>
+              <tr><th scope="row">Upstream role</th><td>Collector and publisher of the structured banner index and associated media endpoints; seized.fyi does not necessarily create the government or law-enforcement banners themselves.</td></tr>
+              <tr><th scope="row">Snapshot</th><td>{formatDateTime(new Date(seizureDataset.source.snapshotAt))}</td></tr>
+              <tr><th scope="row">Synchronized</th><td>{formatDateTime(new Date(seizureDataset.source.importedAt))}</td></tr>
+              <tr><th scope="row">Raw snapshot hash</th><td><code class="hash-value">{seizureDataset.source.rawSnapshotHash}</code></td></tr>
+              <tr><th scope="row">Metadata records</th><td>{formatNumber(seizureDataset.statistics.importedMetadata)} of {formatNumber(seizureDataset.statistics.upstreamRecords)} upstream records</td></tr>
+              <tr><th scope="row">Locally archived media</th><td>{formatNumber(seizureDataset.statistics.locallyArchivedMedia)}</td></tr>
+              <tr><th scope="row">Metadata-only / failed</th><td>{formatNumber(seizureDataset.statistics.metadataOnly)} / {formatNumber(seizureDataset.statistics.failed)}</td></tr>
+              <tr><th scope="row">Associated domains</th><td>{formatNumber(seizureDataset.statistics.associatedDomains)}</td></tr>
+              <tr><th scope="row">Detected media types</th><td>{Object.keys(seizureDataset.statistics.mediaTypes).join(", ")}</td></tr>
+              <tr><th scope="row">Database availability</th><td>{seizureDataset.source.reuseReview.databaseStatement}</td></tr>
+              <tr><th scope="row">Database license</th><td>No separate license identified.</td></tr>
+              <tr><th scope="row">Media license</th><td>No blanket media license identified; per-item and original-publisher rights may apply.</td></tr>
+              <tr><th scope="row">Local handling</th><td>Unmodified JSON snapshot, complete metadata normalization, byte-signature detection, SHA-256 verification, local originals, static WebP previews, and no runtime upstream requests.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The <a href={seizureDataset.source.aboutUrl} rel="noreferrer">seized.fyi About page</a> explicitly offers the JSON database for download and describes the project as an attempt to archive every website seizure banner image or page created by government agencies. It also states that domain lists are not always complete and that takedowns without an image or unique page design are outside its scope.</p>
+        <p>{seizureDataset.source.reuseReview.rightsStatement} The review found no separate conventional terms, privacy, license, or robots document; those paths resolve to the application rather than distinct policies.</p>
+        <p>Records marked upstream as screenshots are treated as captures of HTML seizure pages. extortion.wiki never embeds or executes active upstream HTML. Animated images use static previews by default; video never autoplays; all ordinary display paths are local.</p>
+        <p>The collection is broader than ransomware and receives independent statistics. Records unrelated to extortion remain published without fake actor mappings. Category and actor enrichment is optional and requires an explicit reviewed mapping.</p>
+      </section>
+
       <section id="citation-boundary">
         <h2>Attribution boundary</h2>
-        <p>extortion.wiki does not claim authorship of the transcripts, ransomware notes, upstream parsers, indexes, redactions, or source collection. Cite the applicable upstream repository alongside the stable internal archive URL. Cross-links between a note family and a negotiation actor exist only when the explicit alias mapping records that relationship.</p>
+        <p>extortion.wiki does not claim authorship of the transcripts, ransomware notes, seizure banners, upstream parsers, indexes, redactions, or source collection. Cite the applicable upstream archive alongside the stable internal archive URL. Cross-links exist only when an explicit mapping records the relationship.</p>
       </section>
 
       <section id="normalization-record">
         <h2>Archive processing</h2>
-        <p>Ransomchats JSON is parsed and normalized for transcript presentation. ThreatLabz files are copied byte-for-byte into a local source snapshot, decoded into a separate presentation field, hashed with SHA-256, and normalized separately for search. Original note content is never emitted as executable HTML; even HTML and HTA files appear as escaped source text.</p>
+        <p>Ransomchats JSON is parsed and normalized for transcript presentation. ThreatLabz files are copied byte-for-byte into a local source snapshot, decoded into a separate presentation field, hashed with SHA-256, and normalized separately for search. seized.fyi JSON and media are snapshotted separately; byte signatures, upstream MIME declarations, local hashes, safe previews, domains, source URLs, and change status remain traceable. Original note or seizure-page content is never emitted as executable HTML.</p>
         <p>The production build requires no runtime GitHub fetch. The <a href="/methodology/">methodology</a> describes the static document and search boundaries.</p>
       </section>
 
       <section id="limitations">
         <h2>Known limitations</h2>
-        <p>Both upstream corpora vary in naming, dates, structure, and completeness. A source family label is not independent attribution. A cross-corpus alias is a navigation aid, not proof that similarly named operations share operators, infrastructure, or history.</p>
+        <p>Upstream collections vary in naming, dates, structure, and completeness. A source family label is not independent attribution. A cross-corpus alias is a navigation aid, not proof that similarly named operations share operators, infrastructure, or history. seized.fyi specifically warns that its associated-domain lists may be incomplete.</p>
       </section>
 
       <section id="license-notice">
@@ -129,7 +162,7 @@ const mediaDataset = getActorMediaDataset();
 
       <section id="revision-record">
         <h2>Revision information</h2>
-        <p>Negotiation routes and statistics are recalculated from the validated Ransomchats data during production builds. Ransomware-note routes and statistics are generated from the commit-pinned ThreatLabz snapshot by <span class="mono">scripts/sync-ransomware-notes.mjs</span> and verified offline before rendering.</p>
+        <p>Negotiation routes and statistics are recalculated from the validated Ransomchats data during production builds. Ransomware-note routes and statistics are generated from the commit-pinned ThreatLabz snapshot by <span class="mono">scripts/sync-ransomware-notes.mjs</span>. Seizure routes and statistics are generated from the local seized.fyi snapshot by <span class="mono">scripts/sync-seized-fyi.mjs</span>. Both synchronized collections are verified offline before rendering.</p>
       </section>
     </div>
   </article>
@@ -140,11 +173,13 @@ const mediaDataset = getActorMediaDataset();
       <ul>
         <li><a href="#source-record">Ransomchats source record</a></li>
         <li><a href="#threatlabz-source-record">ThreatLabz source record</a></li>
+        <li><a href="#seized-fyi-source-record">seized.fyi source record</a></li>
         <li><a href="#lineage-source-record">Lineage evidence record</a></li>
         <li><a href="#license-notice">Ransomchats license</a></li>
         <li><a href="#threatlabz-license-notice">ThreatLabz license</a></li>
         <li><a href="/records/">Browse negotiations</a></li>
         <li><a href="/notes/">Browse ransomware notes</a></li>
+        <li><a href="/seizures/">Browse seizure banners</a></li>
         <li><a href="/methodology/">Archive methodology</a></li>
       </ul>
     </nav>
@@ -160,6 +195,8 @@ const mediaDataset = getActorMediaDataset();
           <tr><th scope="row">Note families</th><td>{formatNumber(notesDataset.statistics.families)}</td></tr>
           <tr><th scope="row">Lineage relationships</th><td>{formatNumber(lineageDataset.relationships.length)}</td></tr>
           <tr><th scope="row">Approved documentary media</th><td>{formatNumber(mediaDataset.media.length)}</td></tr>
+          <tr><th scope="row">Seizure banners</th><td>{formatNumber(seizureDataset.statistics.importedMetadata)}</td></tr>
+          <tr><th scope="row">Seizure domains</th><td>{formatNumber(seizureDataset.statistics.associatedDomains)}</td></tr>
           <tr><th scope="row">Validation</th><td>Zod and offline integrity checks</td></tr>
         </tbody>
       </table>

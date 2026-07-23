@@ -473,7 +473,14 @@ for (const file of htmlFiles) {
     if (record.archiveStatus === "archived") {
       assert(Boolean(record.localOriginalPath && record.localPreviewPath), `${name}: archived record lacks local asset paths`);
       assert(!record.localOriginalPath || html.includes(record.localOriginalPath), `${name}: local original link is missing`);
-      assert(!record.localPreviewPath || html.includes(record.localPreviewPath), `${name}: local preview is missing`);
+      const detailedMediaPath = record.localPosterPath ?? record.localOriginalPath;
+      assert(
+        !detailedMediaPath
+          || html.includes(`src="${detailedMediaPath}"`)
+          || html.includes(`poster="${detailedMediaPath}"`),
+        `${name}: full-resolution image or high-resolution static poster is missing`
+      );
+      assert(!record.localPosterPath || html.includes(record.localPosterPath), `${name}: high-resolution poster is missing`);
     }
     if (record.sourceContentType === "text/html") {
       assert(html.includes("Safe screenshot or screen capture of an HTML seizure page."), `${name}: HTML capture is not clearly labeled`);

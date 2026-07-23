@@ -53,6 +53,23 @@ test("all discovered raster, animation, and video formats have archived examples
   }
 });
 
+test("animated images and videos have local high-resolution static posters", async () => {
+  const animatedRecords = activeRecords.filter((record) =>
+    record.mediaType === "image/gif"
+    || record.mediaType === "video/mp4"
+    || record.mediaType === "video/webm"
+  );
+  assert.equal(animatedRecords.length, 38);
+  for (const record of animatedRecords) {
+    assert(record.localPosterPath, `${record.id}: high-resolution poster path is missing`);
+    assert(record.posterHash, `${record.id}: high-resolution poster hash is missing`);
+    assert(record.posterWidth >= record.previewWidth, `${record.id}: poster is smaller than its thumbnail`);
+    assert(record.posterWidth <= 1920, `${record.id}: poster exceeds the width policy`);
+    const bytes = await readFile(new URL(`../public${record.localPosterPath}`, import.meta.url));
+    assert.equal(detectMediaType(bytes), "image/webp");
+  }
+});
+
 test("HTML seizure pages are represented only by inert upstream screenshots", async () => {
   const htmlCaptures = activeRecords.filter((record) => record.sourceContentType === "text/html");
   assert.equal(htmlCaptures.length, 34);
@@ -85,6 +102,10 @@ test("metadata-only records require an exact reason and valid accounting fields"
   fixture.previewHash = null;
   fixture.previewWidth = null;
   fixture.previewHeight = null;
+  fixture.localPosterPath = null;
+  fixture.posterHash = null;
+  fixture.posterWidth = null;
+  fixture.posterHeight = null;
   fixture.rightsStatus = "metadata-only";
   fixture.archiveStatus = "metadata-only";
   fixture.metadataOnlyReason = "Upstream media was unavailable during the synchronization fixture.";
@@ -213,11 +234,13 @@ test("actor enrichment is explicit and unrelated records remain independently pu
 });
 
 test("browser renderers use local data, bounded pagination, and safe DOM APIs", async () => {
-  const [domainBrowser, recordLoader, searchClient, source] = await Promise.all([
+  const [domainBrowser, recordLoader, searchClient, source, mediaRenderer, pageStyles] = await Promise.all([
     readFile(new URL("../public/scripts/seizure-domains.js", import.meta.url), "utf8"),
     readFile(new URL("../public/scripts/seizure-record.js", import.meta.url), "utf8"),
     readFile(new URL("../public/scripts/search.js", import.meta.url), "utf8"),
-    readFile(new URL("../scripts/lib/seized-fyi-sync.mjs", import.meta.url), "utf8")
+    readFile(new URL("../scripts/lib/seized-fyi-sync.mjs", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/SeizureMedia.astro", import.meta.url), "utf8"),
+    readFile(new URL("../src/styles/pages.css", import.meta.url), "utf8")
   ]);
   assert.match(domainBrowser, /const pageSize = 100/);
   assert.match(domainBrowser, /textContent/);
@@ -227,4 +250,10 @@ test("browser renderers use local data, bounded pagination, and safe DOM APIs", 
   assert.match(searchClient, /Seizure banner/);
   assert.doesNotMatch(`${domainBrowser}\n${recordLoader}`, /innerHTML|insertAdjacentHTML/);
   assert.doesNotMatch(source, /ransomwareAllowlist|actorAllowlist|topicFilter/);
+  assert.match(source, /representativeFrame \? \["thumbnail=100"\]/);
+  assert.match(mediaRenderer, /useFullResolutionImage = detailed && !video && !animated/);
+  assert.match(mediaRenderer, /useHighResolutionPoster = detailed && \(video \|\| animated\)/);
+  assert.match(mediaRenderer, /record\.localPreviewPath[\s\S]*record\.localOriginalPath/);
+  assert.match(mediaRenderer, /srcset=\{imageSrcset\}/);
+  assert.match(pageStyles, /\.seizure-media--detailed \.seizure-media__asset\s*\{[\s\S]*width: auto;[\s\S]*max-width: 100%;[\s\S]*aspect-ratio: auto;/);
 });

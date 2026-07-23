@@ -18,6 +18,36 @@ const archived = record.localOriginalPath
 const video = isVideoSeizureMedia(record);
 const animated = isAnimatedSeizureMedia(record);
 const alt = `${record.title} website seizure banner`;
+const previewPath = record.localPreviewPath ?? "";
+const originalPath = record.localOriginalPath ?? "";
+const posterPath = record.localPosterPath ?? "";
+const previewWidth = record.previewWidth ?? record.width;
+const previewHeight = record.previewHeight ?? record.height;
+const posterWidth = record.posterWidth ?? previewWidth;
+const posterHeight = record.posterHeight ?? previewHeight;
+const useFullResolutionImage = detailed && !video && !animated && Boolean(originalPath);
+const useHighResolutionPoster = detailed && (video || animated) && Boolean(posterPath);
+const imagePath = useFullResolutionImage
+  ? originalPath
+  : useHighResolutionPoster
+    ? posterPath
+    : previewPath;
+const imageWidth = useFullResolutionImage
+  ? record.width
+  : useHighResolutionPoster
+    ? posterWidth
+    : previewWidth;
+const imageHeight = useFullResolutionImage
+  ? record.height
+  : useHighResolutionPoster
+    ? posterHeight
+    : previewHeight;
+const imageSrcset = useFullResolutionImage && record.width > previewWidth
+  ? `${previewPath} ${previewWidth}w, ${originalPath} ${record.width}w`
+  : `${imagePath} ${imageWidth}w`;
+const imageSizes = compact
+  ? "(max-width: 46rem) calc(100vw - 2rem), 22rem"
+  : "(max-width: 84rem) calc(100vw - 2rem), 80rem";
 ---
 
 <figure class:list={["seizure-media", { "seizure-media--compact": compact, "seizure-media--detailed": detailed }]}>
@@ -28,7 +58,7 @@ const alt = `${record.title} website seizure banner`;
           class="seizure-media__asset"
           controls
           preload="metadata"
-          poster={record.localPreviewPath}
+          poster={useHighResolutionPoster ? posterPath : previewPath}
           width={record.width}
           height={record.height}
           aria-label={`${record.title} archived seizure-page video`}
@@ -39,12 +69,12 @@ const alt = `${record.title} website seizure banner`;
       ) : (
         <img
           class="seizure-media__asset"
-          src={record.localPreviewPath}
-          srcset={`${record.localPreviewPath} ${record.previewWidth}w`}
-          sizes={compact ? "(max-width: 46rem) 100vw, 22rem" : "(max-width: 64rem) 100vw, 60rem"}
+          src={imagePath}
+          srcset={imageSrcset}
+          sizes={imageSizes}
           alt={alt}
-          width={record.previewWidth}
-          height={record.previewHeight}
+          width={imageWidth}
+          height={imageHeight}
           loading={loading}
           decoding="async"
         />
@@ -52,6 +82,8 @@ const alt = `${record.title} website seizure banner`;
       {!compact && (
         <figcaption>
           <span>{record.sourceContentType === "text/html" ? "Safe screenshot or screen capture of an HTML seizure page." : "Local documentary preview of the complete seizure banner."}</span>
+          {detailed && animated && <span>High-resolution static poster; the archived animation starts only when opened explicitly.</span>}
+          {detailed && video && <span>High-resolution static poster; video playback never starts automatically.</span>}
           <span>Upstream archive: <a href={record.upstreamRecordUrl} rel="noreferrer">seized.fyi</a>.</span>
           {detailed && record.localOriginalPath && !video && (
             <span>

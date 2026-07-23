@@ -38,6 +38,8 @@ export const SEIZURE_DERIVED_DIRECTORY = "public/assets/seizures/derived";
 export const SEIZURE_PRIVATE_HTML_DIRECTORY = "data/sources/seized-fyi/html";
 export const MAX_SEIZURE_MEDIA_BYTES = 25 * 1024 * 1024;
 export const MAX_SEIZED_FYI_JSON_BYTES = 10 * 1024 * 1024;
+export const SEIZURE_THUMBNAIL_MAX_WIDTH = 640;
+export const SEIZURE_POSTER_MAX_WIDTH = 1920;
 
 const OFFICIAL_PUBLISHERS = Object.freeze({
   "justice.gov": "U.S. Department of Justice",
@@ -205,17 +207,25 @@ async function requireMediaTools() {
   }
 }
 
-async function generatePreview(originalPath, previewPath) {
+async function generatePreview(originalPath, previewPath, {
+  maxWidth,
+  quality,
+  representativeFrame = false
+}) {
   const temporaryPath = `${previewPath}.tmp-${process.pid}-${Math.random().toString(16).slice(2)}.webp`;
+  const filters = [
+    ...(representativeFrame ? ["thumbnail=100"] : []),
+    `scale='min(${maxWidth},iw)':-2:flags=lanczos`
+  ];
   try {
     await execFileAsync("ffmpeg", [
       "-y",
       "-loglevel", "error",
       "-i", originalPath,
       "-frames:v", "1",
-      "-vf", "scale='min(640,iw)':-2:flags=lanczos",
+      "-vf", filters.join(","),
       "-c:v", "libwebp",
-      "-quality", "78",
+      "-quality", String(quality),
       temporaryPath
     ], { maxBuffer: 8 * 1024 * 1024 });
     await rename(temporaryPath, previewPath);
@@ -225,6 +235,10 @@ async function generatePreview(originalPath, previewPath) {
   const bytes = await readFile(previewPath);
   const dimensions = await probeDimensions(previewPath);
   return { bytes, ...dimensions };
+}
+
+export function requiresHighResolutionPoster(mediaType) {
+  return mediaType === "image/gif" || mediaType === "video/mp4" || mediaType === "video/webm";
 }
 
 function crosslinkFor(upstreamId, crosslinks) {
@@ -280,6 +294,10 @@ function normalizeBaseRecord(upstream, importedAt, snapshotAt, crosslinks) {
     previewHash: null,
     previewWidth: null,
     previewHeight: null,
+    localPosterPath: null,
+    posterHash: null,
+    posterWidth: null,
+    posterHeight: null,
     category: mapping?.category ?? null,
     categoryBasis: mapping ? `Explicit mapping reviewed ${mapping.reviewedAt}; ${mapping.rationale}` : null,
     agencies: sources.agencies,
@@ -315,6 +333,8 @@ async function archiveMedia({
   const originalFilesystemPath = resolve(projectRoot, "public", originalPublicPath.slice(1));
   const previewPublicPath = `/assets/seizures/derived/${baseRecord.upstreamId}-640.webp`;
   const previewFilesystemPath = resolve(projectRoot, "public", previewPublicPath.slice(1));
+  const posterPublicPath = `/assets/seizures/derived/${baseRecord.upstreamId}-poster.webp`;
+  const posterFilesystemPath = resolve(projectRoot, "public", posterPublicPath.slice(1));
   const privateHtmlPath = resolve(projectRoot, SEIZURE_PRIVATE_HTML_DIRECTORY, upstream.filename);
   let bytes;
   let detectedMediaType;
@@ -336,12 +356,23 @@ async function archiveMedia({
     detectedMediaType = detectMediaType(bytes);
     if (!detectedMediaType) throw new Error("unsupported or unrecognized content signature");
   } catch (error) {
+    const previousNeedsPoster = previousRecord
+      ? requiresHighResolutionPoster(previousRecord.mediaType)
+      : false;
+    const previousPosterAvailable = !previousNeedsPoster || Boolean(
+      previousRecord?.localPosterPath
+      && previousRecord.posterHash
+      && previousRecord.posterWidth
+      && previousRecord.posterHeight
+      && await pathExists(resolve(projectRoot, "public", previousRecord.localPosterPath.slice(1)))
+    );
     if (
       previousRecord?.archiveStatus === "archived"
       && previousRecord.localOriginalPath
       && previousRecord.localPreviewPath
       && await pathExists(resolve(projectRoot, "public", previousRecord.localOriginalPath.slice(1)))
       && await pathExists(resolve(projectRoot, "public", previousRecord.localPreviewPath.slice(1)))
+      && previousPosterAvailable
     ) {
       return {
         record: {
@@ -354,6 +385,10 @@ async function archiveMedia({
           previewHash: previousRecord.previewHash,
           previewWidth: previousRecord.previewWidth,
           previewHeight: previousRecord.previewHeight,
+          localPosterPath: previousRecord.localPosterPath,
+          posterHash: previousRecord.posterHash,
+          posterWidth: previousRecord.posterWidth,
+          posterHeight: previousRecord.posterHeight,
           rightsStatus: "documentary-archive-reviewed",
           archiveStatus: "archived",
           metadataOnlyReason: null,
@@ -397,7 +432,22 @@ async function archiveMedia({
   await writeFile(originalFilesystemPath, bytes);
 
   try {
-    const preview = await generatePreview(originalFilesystemPath, previewFilesystemPath);
+    const preview = await generatePreview(originalFilesystemPath, previewFilesystemPath, {
+      maxWidth: SEIZURE_THUMBNAIL_MAX_WIDTH,
+      quality: 78
+    });
+    let poster = null;
+    if (requiresHighResolutionPoster(detectedMediaType)) {
+      await assertSafeWriteTarget(projectRoot, posterFilesystemPath);
+      poster = await generatePreview(originalFilesystemPath, posterFilesystemPath, {
+        maxWidth: SEIZURE_POSTER_MAX_WIDTH,
+        quality: 90,
+        representativeFrame: true
+      });
+    }
+    if (!poster && previousRecord?.localPosterPath) {
+      await rm(resolve(projectRoot, "public", previousRecord.localPosterPath.slice(1)), { force: true });
+    }
     return {
       record: {
         ...baseRecord,
@@ -409,6 +459,10 @@ async function archiveMedia({
         previewHash: sha256(preview.bytes),
         previewWidth: preview.width,
         previewHeight: preview.height,
+        localPosterPath: poster ? posterPublicPath : null,
+        posterHash: poster ? sha256(poster.bytes) : null,
+        posterWidth: poster?.width ?? null,
+        posterHeight: poster?.height ?? null,
         rightsStatus: "documentary-archive-reviewed",
         archiveStatus: "archived",
         metadataOnlyReason: null,
@@ -417,6 +471,8 @@ async function archiveMedia({
       issue: null
     };
   } catch (error) {
+    await rm(previewFilesystemPath, { force: true });
+    await rm(posterFilesystemPath, { force: true });
     return {
       record: {
         ...baseRecord,

@@ -13,7 +13,14 @@ import {
   SeizureImportReportSchema,
   SeizureReleasesSchema
 } from "../src/lib/seizures/schema.mjs";
-import { detectMediaType, normalizedDomain, sha256 } from "./lib/seized-fyi-sync.mjs";
+import {
+  detectMediaType,
+  normalizedDomain,
+  requiresHighResolutionPoster,
+  SEIZURE_POSTER_MAX_WIDTH,
+  SEIZURE_THUMBNAIL_MAX_WIDTH,
+  sha256
+} from "./lib/seized-fyi-sync.mjs";
 
 const root = process.cwd();
 const canonicalRoot = realpathSync(root);
@@ -163,12 +170,23 @@ if (datasetResult.success && reportResult.success && releasesResult.success && c
     assert(record.category !== null || record.categoryBasis === null, `${record.id}: unclassified record has an unsupported category basis.`);
     assert(record.officialSources.length + record.secondarySources.length === record.articleUrls.length, `${record.id}: upstream article URLs were not fully partitioned.`);
     assert(record.agencies.every((agency) => record.officialSources.some((source) => source.url === agency.sourceUrl && source.publisher === agency.name)), `${record.id}: agency enrichment lacks its official upstream source.`);
-    assert(!/^https?:/iu.test(record.localOriginalPath ?? "") && !/^https?:/iu.test(record.localPreviewPath ?? ""), `${record.id}: remote hotlink in local path.`);
-    assert(!/\.svg$/iu.test(record.localOriginalPath ?? "") && !/\.svg$/iu.test(record.localPreviewPath ?? ""), `${record.id}: unsafe SVG entered seizure media.`);
+    assert(
+      ![record.localOriginalPath, record.localPreviewPath, record.localPosterPath].some((path) => /^https?:/iu.test(path ?? "")),
+      `${record.id}: remote hotlink in local path.`
+    );
+    assert(
+      ![record.localOriginalPath, record.localPreviewPath, record.localPosterPath].some((path) => /\.svg$/iu.test(path ?? "")),
+      `${record.id}: unsafe SVG entered seizure media.`
+    );
 
     if (hasLocalMedia) {
       const original = safeLocalFile(record.localOriginalPath, record.id);
       const preview = safeLocalFile(record.localPreviewPath, record.id);
+      const requiresPoster = requiresHighResolutionPoster(record.mediaType);
+      assert(
+        !requiresPoster || Boolean(record.localPosterPath && record.posterHash && record.posterWidth && record.posterHeight),
+        `${record.id}: animated or video media lacks a high-resolution static poster.`
+      );
       if (original) {
         assert(sha256(original) === record.contentHash, `${record.id}: original hash mismatch.`);
         assert(original.length === record.byteLength, `${record.id}: original byte length mismatch.`);
@@ -186,7 +204,21 @@ if (datasetResult.success && reportResult.success && releasesResult.success && c
         assert(Boolean(dimensions), `${record.id}: preview is not a safe WebP.`);
         if (dimensions) {
           assert(dimensions.width === record.previewWidth && dimensions.height === record.previewHeight, `${record.id}: preview dimensions mismatch.`);
-          assert(dimensions.width <= 640, `${record.id}: preview exceeds the 640-pixel width policy.`);
+          assert(dimensions.width <= SEIZURE_THUMBNAIL_MAX_WIDTH, `${record.id}: preview exceeds the thumbnail width policy.`);
+        }
+      }
+      if (record.localPosterPath) {
+        const poster = safeLocalFile(record.localPosterPath, `${record.id} poster`);
+        assert(requiresPoster, `${record.id}: static media has an unnecessary high-resolution poster.`);
+        if (poster) {
+          assert(sha256(poster) === record.posterHash, `${record.id}: poster hash mismatch.`);
+          const dimensions = webpDimensions(poster);
+          assert(Boolean(dimensions), `${record.id}: poster is not a safe WebP.`);
+          if (dimensions) {
+            assert(dimensions.width === record.posterWidth && dimensions.height === record.posterHeight, `${record.id}: poster dimensions mismatch.`);
+            assert(dimensions.width <= SEIZURE_POSTER_MAX_WIDTH, `${record.id}: poster exceeds the high-resolution width policy.`);
+            assert(dimensions.width >= record.previewWidth, `${record.id}: high-resolution poster is smaller than its thumbnail.`);
+          }
         }
       }
     } else {
@@ -225,7 +257,11 @@ if (datasetResult.success && reportResult.success && releasesResult.success && c
   const originalFiles = readdirSync(resolve(root, "public/assets/seizures/original"));
   const previewFiles = readdirSync(resolve(root, "public/assets/seizures/derived"));
   assert(originalFiles.length === dataset.records.filter((record) => record.localOriginalPath).length, "Original asset directory contains missing or orphaned files.");
-  assert(previewFiles.length === dataset.records.filter((record) => record.localPreviewPath).length, "Preview directory contains missing or orphaned files.");
+  assert(
+    previewFiles.length === dataset.records.filter((record) => record.localPreviewPath).length
+      + dataset.records.filter((record) => record.localPosterPath).length,
+    "Derived asset directory contains missing or orphaned files."
+  );
   assert(mismatchedMime === dataset.records.filter((record) => record.localOriginalPath && record.mediaType !== record.upstreamMediaType).length, "MIME mismatch accounting failed.");
   warnings.push(`${mismatchedMime} upstream MIME/extension declarations differ from byte signatures; both values are preserved.`);
 }
@@ -237,5 +273,5 @@ if (failures.length > 0) {
 }
 
 const dataset = datasetResult.data;
-console.log(`Seizure-banner validation passed: ${dataset.statistics.upstreamRecords} upstream record(s), ${dataset.statistics.importedMetadata} metadata record(s), ${dataset.statistics.locallyArchivedMedia} local media record(s), ${dataset.statistics.metadataOnly} metadata-only, ${dataset.statistics.failed} failed, ${dataset.statistics.associatedDomains} associated domain(s), ${Object.keys(dataset.statistics.mediaTypes).length} detected media type(s); reconciliation, raw snapshot, paths, byte signatures, hashes, previews, attribution, HTML safety, optional crosslinks, and no-topic-filter policy verified.`);
+console.log(`Seizure-banner validation passed: ${dataset.statistics.upstreamRecords} upstream record(s), ${dataset.statistics.importedMetadata} metadata record(s), ${dataset.statistics.locallyArchivedMedia} local media record(s), ${dataset.records.filter((record) => record.localPosterPath).length} high-resolution poster(s), ${dataset.statistics.metadataOnly} metadata-only, ${dataset.statistics.failed} failed, ${dataset.statistics.associatedDomains} associated domain(s), ${Object.keys(dataset.statistics.mediaTypes).length} detected media type(s); reconciliation, raw snapshot, paths, byte signatures, hashes, previews, posters, attribution, HTML safety, optional crosslinks, and no-topic-filter policy verified.`);
 warnings.forEach((warning) => console.log(`Warning: ${warning}`));

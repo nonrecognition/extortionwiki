@@ -102,6 +102,10 @@ export const SeizureRecordSchema = z.object({
   previewHash: Sha256Schema.nullable(),
   previewWidth: z.number().int().positive().nullable(),
   previewHeight: z.number().int().positive().nullable(),
+  localPosterPath: z.string().regex(/^\/assets\/seizures\/derived\/[a-f0-9]{32}-poster\.webp$/).nullable().default(null),
+  posterHash: Sha256Schema.nullable().default(null),
+  posterWidth: z.number().int().positive().nullable().default(null),
+  posterHeight: z.number().int().positive().nullable().default(null),
   category: z.string().min(1).nullable(),
   categoryBasis: z.string().min(1).nullable(),
   agencies: z.array(SeizureAgencySchema),
@@ -138,6 +142,22 @@ export const SeizureRecordSchema = z.object({
   }
   if (record.archiveStatus === "metadata-only" && !record.metadataOnlyReason) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Metadata-only records require a reason." });
+  }
+  const posterFields = [
+    record.localPosterPath,
+    record.posterHash,
+    record.posterWidth,
+    record.posterHeight
+  ];
+  const populatedPosterFields = posterFields.filter((value) => value !== null).length;
+  if (populatedPosterFields !== 0 && populatedPosterFields !== posterFields.length) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "High-resolution poster metadata must be complete or entirely absent." });
+  }
+  const requiresPoster = record.mediaType === "image/gif"
+    || record.mediaType === "video/mp4"
+    || record.mediaType === "video/webm";
+  if (record.archiveStatus === "archived" && requiresPoster && populatedPosterFields !== posterFields.length) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Archived animations and videos require a high-resolution static poster." });
   }
   if (record.category === null && record.categoryBasis !== null) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Unclassified records cannot have a category basis." });

@@ -52,6 +52,10 @@ export interface SeizureRecord {
   previewHash: string | null;
   previewWidth: number | null;
   previewHeight: number | null;
+  localPosterPath: string | null;
+  posterHash: string | null;
+  posterWidth: number | null;
+  posterHeight: number | null;
   category: string | null;
   categoryBasis: string | null;
   agencies: SeizureAgency[];

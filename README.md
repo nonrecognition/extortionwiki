@@ -1,32 +1,86 @@
-# Ransomchats
-Here you'll find real world ransomware negotiations normalised as JSON files. 
-Ransomware negotiations are usually not shared widely, limiting the understanding of the process. 
-This project aims at changing that, in a respectful manner for the victims of cyberattacks: chats are anonymized as long as the victim hasn't been publicly disclosed, either by the attackers or in the media. 
+<div align="center">
 
-You have copies of negotiations? 
-You're more than welcome to contibute. 
-You can find some parsers ready to use to help you with that. Or you can send me an e-mail: **valery@proton.me**
-If you want to contribute ransom chats yourself, note than none will published without your clear agreement to their parsing and redaction.
+# Extortion Wiki — Ransomware, Archived.
 
-Thanks **[@thomfredev](https://twitter.com/thomfredev)** for the [reading app](https://github.com/thomfre/ransomchats-viewer) that's been running here for the first two years of this project : **[ransomch.at](https://ransomch.at/)**
-(thanks as well for the help getting it built properly)
+</div>
 
-Thanks **[@JMousqueton](https://github.com/JMousqueton/ransomware.live)** for including the chats in **[ransomware.live](https://www.ransomware.live/#/negotiations)**.
+A living archive of ransomware extortion chats, seizure records, actor lineage, and
+ransom notes. Most of this stuff disappears from the internet the moment a gang
+rebrands or a server gets seized. We hoard it so you don't have to.
 
-Thanks **[@g0njxa](https://github.com/g0njxa)**, **[Rakesh Krishnan](https://theravenfile.com)**, **[@JMousqueton](https://github.com/JMousqueton/ransomware.live)** and **[eCime.ch](https://ecrime.ch)** for ransom chats you contributed.
+> Do you trust threat actors to keep their own receipts? Neither do we.
 
-Thanks as well **Calvin So**'s for his stylometric analysis **[here](https://medium.com/@callyso0414/tracing-ransomware-threat-actors-through-stylometric-analysis-and-chat-log-examination-23f0f84abba8)** and **[there](https://medium.com/@callyso0414/tracing-ransomware-threat-actors-through-stylometric-analysis-and-chat-log-examination-part-2-2928cf497e5a)** and **PCMag Middle East** for **[theirs](https://me.pcmag.com/en/ransomware-protection/18858/haggling-with-hackers-surprising-lessons-from-50-negotiations-with-ransomware-gangs)**, and **SEC4U** for **[theirs](https://www.neteye-blog.com/2023/09/ransomware-negotiation-dos-and-donts/)**. 
+---
 
-**Anastasia Sentsova**, from Analyst1, also used LockBit's chats in her research **["Negotiating with LockBit: Uncovering the Evolution of Operations and Newly Established Rules"](https://analyst1.com/blog-negotiating-with-lockbit-uncovering-the-evolution-of-operations-and-newly-established-rules/)**.
+## What's in here
 
-**John Hammond**, from Huntress Labs, made a **[full video](https://www.youtube.com/watch?v=Yj28OEeDDzk)** on ransomware negotiations using the chats in this repository.
+- **Negotiation transcripts** — full chat logs between ransomware crews and
+  victims. Real conversations, real numbers, real tactics. Anonymized where the
+  victim hasn't been publicly outed.
+- **Ransom notes** — the raw `.hta`, `.html`, and `.txt` droppings ransomware
+  leaves on infected machines. Decoded and searchable.
+- **Seizure records** — law enforcement takedown banners, seizure notices, and
+  the metadata around them. When a gang's infrastructure gets yeeted, we keep a
+  copy.
+- **Actor lineage** — who spawned who. Ransomware groups split, rebrand, and
+  merge like a bad soap opera. We trace the family tree.
+- **Documentary media** — screenshots, negotiation panels, blog posts. Visual
+  evidence that the chat logs are real.
 
-**Mikko Hypponen**, CRO of WithSecure, mentioned this project during his **[keynote](https://www.youtube.com/watch?v=Ap8gWBNQ24g)** at RSA Conference 2024.
+## Why
 
-Also take a look at **Anastasia Sentsova** and **Jon DiMaggio**'s **[analysis](https://analyst1.com/ransomware-extortion-activity-in-2024-a-year-in-review/)** of some specifics of negotiations with Akira.
+Because threat intel shouldn't live behind a vendor paywall. Most ransomware
+negotiation data never surfaces — victims don't publish it, researchers guard
+it, and gangs delete it when it stops being useful. The ones that do leak are
+scattered across Telegram channels, Twitter threads, and academic papers.
 
-**Jean-Yves Marion**, head of DefMal project at Lorraine University, mentioned this project in his research paper **[Ransomware: Extortion Is My Business](https://cacm.acm.org/research/ransomware-extortion-is-my-business/)**.
+We normalize all of it into machine-readable JSON so you can actually work
+with it instead of squinting at screenshots.
 
-You can also experience ransomware negotiation with a custom made ChatGPT, **[trained on this dataset by Ellis Stannard](https://ellisstannard.medium.com/ransomchatgpt-ransomware-negotiation-simulator-ee8cab041b53)**. **[Antonio Brandao](https://www.linkedin.com/feed/update/urn:li:activity:7282123358224195586/)** also developed a **[Ransomware negotiations simulator](https://github.com/toniall/ransomchat)**.
+## Structure
 
-<a href="https://www.buymeacoffee.com/casualtek" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+```
+/
+├── <Group>/                  # Negotiation transcripts per group (Akira, LockBit, …)
+├── data/
+│   ├── generated/            # Compiled JSON indices for notes, lineage, media
+│   └── sources/              # Raw source material (ransom notes, seizure data)
+├── public/
+│   └── media/                # Seizure banners, documentary screenshots
+├── scripts/                  # Sync, validation, and index generation
+└── src/                      # Astro site source
+```
+
+## The Site
+
+This repo powers **[extortion.wiki](https://extortion.wiki)** — a static
+site that makes all of the above browsable and searchable. Built with Astro,
+deployed on Cloudflare Pages.
+
+No database. No backend. No analytics. No cookies. The search index gets
+generated at build time. It works without JavaScript too.
+
+---
+
+## Contributing
+
+Got chats? Got notes? Got seizure banners we're missing? Pull requests are
+welcome. So are tips, leaks, and "you didn't hear this from me" style DMs.
+
+If you prefer a quieter approach, contact us at
+**[hey@pjx.wtf](mailto:hey@pjx.wtf)**.
+
+## License
+
+MIT — do whatever you want with the data and the code. Just don't pretend
+you wrote it.
+
+## Made by
+
+**[nonrecognition](https://github.com/nonrecognition)**
+
+---
+
+> [!TIP]
+> The entire site works without JavaScript. Try disabling it — search,
+> navigation, transcripts, everything still renders. We're not animals.
